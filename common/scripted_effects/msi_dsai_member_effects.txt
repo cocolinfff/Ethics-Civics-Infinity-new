@@ -843,11 +843,16 @@ msi_dsai_ms_planet_assign_selected = {
 }
 
 # ---------------------------------------------------------------------------
-# 轮值主席跳过：若当前主席国被首都割据地块封锁，则顺延一位
+# 轮值主席跳过：若当前主席国被首都割据地块封锁，或不在活动议席内，则顺延一位
 # ---------------------------------------------------------------------------
 msi_dsai_ms_chair_skip = {
 	if = {
-		limit = { msi_dsai_ms_chair_blocked = yes }
+		limit = {
+			OR = {
+				msi_dsai_ms_chair_blocked = yes
+				NOT = { msi_dsai_ms_chair_in_seat = yes }
+			}
+		}
 		change_variable = { which = msi_dsai_ms_chair value = 1 }
 		if = {
 			limit = { check_variable = { which = msi_dsai_ms_chair value > 8 } }
@@ -858,8 +863,9 @@ msi_dsai_ms_chair_skip = {
 }
 
 # ---------------------------------------------------------------------------
-# 轮值主席推进：每年 +1，满 10 年顺延到下一国（1→2→…→5→1）
-# 顺延后跳过被首都割据地块封锁的成员国（最多检查 5 次，覆盖连续封锁）
+# 轮值主席推进：每年 +1，满 10 年顺延到下一国（1→2→…→8→1）
+# 顺延后跳过被首都割据地块封锁的成员国，以及不在活动议席内的成员国（最多检查 8 次）
+# 兜底：循环结束后若仍不在席，直接落到第一席
 # ---------------------------------------------------------------------------
 
 msi_dsai_ms_chair_advance = {
@@ -880,6 +886,11 @@ msi_dsai_ms_chair_advance = {
 		msi_dsai_ms_chair_skip = yes
 		msi_dsai_ms_chair_skip = yes
 		msi_dsai_ms_chair_skip = yes
+		if = {
+			limit = { NOT = { msi_dsai_ms_chair_in_seat = yes } }
+			set_variable = { which = msi_dsai_ms_chair value = msi_dsai_ms_seat_1 }
+		}
+		msi_dsai_ms_chair_buff_sync = yes
 	}
 }
 
@@ -1303,4 +1314,25 @@ msi_dsai_ms_chair_buff_sync = {
 	if = { limit = { check_variable = { which = msi_dsai_ms_chair value = 6 } } add_modifier = { modifier = msi_dsai_ms_chair_buff_6 } }
 	if = { limit = { check_variable = { which = msi_dsai_ms_chair value = 7 } } add_modifier = { modifier = msi_dsai_ms_chair_buff_7 } }
 	if = { limit = { check_variable = { which = msi_dsai_ms_chair value = 8 } } add_modifier = { modifier = msi_dsai_ms_chair_buff_8 } }
+}
+# concede benefits: target gains, initiator loses
+msi_dsai_ms_woo_target = {
+	if = { limit = { check_variable = { which = msi_dsai_ms_target value = 1 } } msi_dsai_ms_sat_change = { VAR = msi_dsai_ms_sat_1 VALUE = @msi_dsai_ms_sat_woo } }
+	if = { limit = { check_variable = { which = msi_dsai_ms_target value = 2 } } msi_dsai_ms_sat_change = { VAR = msi_dsai_ms_sat_2 VALUE = @msi_dsai_ms_sat_woo } }
+	if = { limit = { check_variable = { which = msi_dsai_ms_target value = 3 } } msi_dsai_ms_sat_change = { VAR = msi_dsai_ms_sat_3 VALUE = @msi_dsai_ms_sat_woo } }
+	if = { limit = { check_variable = { which = msi_dsai_ms_target value = 4 } } msi_dsai_ms_sat_change = { VAR = msi_dsai_ms_sat_4 VALUE = @msi_dsai_ms_sat_woo } }
+	if = { limit = { check_variable = { which = msi_dsai_ms_target value = 5 } } msi_dsai_ms_sat_change = { VAR = msi_dsai_ms_sat_5 VALUE = @msi_dsai_ms_sat_woo } }
+	if = { limit = { check_variable = { which = msi_dsai_ms_target value = 6 } } msi_dsai_ms_sat_change = { VAR = msi_dsai_ms_sat_6 VALUE = @msi_dsai_ms_sat_woo } }
+	if = { limit = { check_variable = { which = msi_dsai_ms_target value = 7 } } msi_dsai_ms_sat_change = { VAR = msi_dsai_ms_sat_7 VALUE = @msi_dsai_ms_sat_woo } }
+	if = { limit = { check_variable = { which = msi_dsai_ms_target value = 8 } } msi_dsai_ms_sat_change = { VAR = msi_dsai_ms_sat_8 VALUE = @msi_dsai_ms_sat_woo } }
+	if = { limit = { check_variable = { which = msi_dsai_ms_selected value = 1 } } msi_dsai_ms_sat_change = { VAR = msi_dsai_ms_sat_1 VALUE = -@msi_dsai_ms_sat_woo } }
+	if = { limit = { check_variable = { which = msi_dsai_ms_selected value = 2 } } msi_dsai_ms_sat_change = { VAR = msi_dsai_ms_sat_2 VALUE = -@msi_dsai_ms_sat_woo } }
+	if = { limit = { check_variable = { which = msi_dsai_ms_selected value = 3 } } msi_dsai_ms_sat_change = { VAR = msi_dsai_ms_sat_3 VALUE = -@msi_dsai_ms_sat_woo } }
+	if = { limit = { check_variable = { which = msi_dsai_ms_selected value = 4 } } msi_dsai_ms_sat_change = { VAR = msi_dsai_ms_sat_4 VALUE = -@msi_dsai_ms_sat_woo } }
+	if = { limit = { check_variable = { which = msi_dsai_ms_selected value = 5 } } msi_dsai_ms_sat_change = { VAR = msi_dsai_ms_sat_5 VALUE = -@msi_dsai_ms_sat_woo } }
+	if = { limit = { check_variable = { which = msi_dsai_ms_selected value = 6 } } msi_dsai_ms_sat_change = { VAR = msi_dsai_ms_sat_6 VALUE = -@msi_dsai_ms_sat_woo } }
+	if = { limit = { check_variable = { which = msi_dsai_ms_selected value = 7 } } msi_dsai_ms_sat_change = { VAR = msi_dsai_ms_sat_7 VALUE = -@msi_dsai_ms_sat_woo } }
+	if = { limit = { check_variable = { which = msi_dsai_ms_selected value = 8 } } msi_dsai_ms_sat_change = { VAR = msi_dsai_ms_sat_8 VALUE = -@msi_dsai_ms_sat_woo } }
+	add_modifier = { modifier = msi_dsai_ms_wooed years = 5 }
+	msi_dsai_ms_sat_sync = yes
 }
