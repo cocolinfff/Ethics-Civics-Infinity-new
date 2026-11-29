@@ -35,7 +35,7 @@ $lines[$idx] = $fix[0]
 
 **铁律**：脚本体内不出现中文字面量。注释写成英文，或者干脆不写。
 
-**复发记录**：2026-11-28 又发现 `common/on_actions/msi_dsai_member_on_actions.txt` 整体乱码，且部分注释行被合并（行尾合并会连带吞掉紧跟的事件挂接）。已整份重写，用 `read` 工具（UTF-8）复核通过。结论：**任何一次脚本读写之后，都要用 `read` 工具重新读一遍目标文件**，不能只看脚本自己的输出是「成功」。
+**复发记录**：2026-11-28 又发现 `common/on_actions/msi_dsai_member_on_actions.txt` 整体乱码，且部分注释行被合并（行尾合并会连带吞掉紧跟的事件挂接）。已整份重写，用 `read` 工具（UTF-8）复核通过。结论：**任何一次脚本读写之后，都要用 `read` 工具重新读一遍目标文件**，不能只看脚本自己的输出是“成功”。
 
 ### 1.2 大段替换的结束边界只能靠“目标函数闭合”，禁止从文件末尾反向搜索
 
@@ -286,7 +286,7 @@ if = { limit = { 当前状态 = N } add_modifier = 新 }
 
 ### 6.5 轮值主席必须受活动议席约束
 
-**事故**：8 国全员轮换主席（每年 +1、10 年一换），而活动议席只有 3 席。`chair_skip` 只跳过「首都割据地块封锁」，不检查是否在席，于是第一次轮换后主席有 5/8 概率落到席外成员国——玩家看到「主席不是执行委员会成员」。
+**事故**：8 国全员轮换主席（每年 +1、10 年一换），而活动议席只有 3 席。`chair_skip` 只跳过“首都割据地块封锁”，不检查是否在席，于是第一次轮换后主席有 5/8 概率落到席外成员国——玩家看到“主席不是执行委员会成员”。
 
 **修复三件套**：
 
@@ -294,7 +294,7 @@ if = { limit = { 当前状态 = N } add_modifier = 新 }
 2. `chair_skip` 的跳过条件改成 `OR = { 首都封锁; NOT = { chair_in_seat } }`；
 3. `chair_advance` 在 8 次顺延之后加兜底：仍不在席就落到 `seat_1`，再同步主席增益。
 
-**通用教训**：任何「按编号轮换」的机制，都要先确认它的取值范围与真正有资格的集合一致。3 席对 8 国这种规模差，必然在轮换中暴露。
+**通用教训**：任何“按编号轮换”的机制，都要先确认它的取值范围与真正有资格的集合一致。3 席对 8 国这种规模差，必然在轮换中暴露。
 
 ---
 
@@ -414,6 +414,265 @@ spriteType = {
 - 理念/起源的类型（决定放哪个文件、名字加哪种颜色码）——用户标注，不推断；
 - “修正”还是“效果”——用户标注，不推断；
 - 大段删除后是否需要恢复——先备份原文件到 `.bak` 再动手。
+
+---
+
+## 12. 4.6 事件与效果的语法红线（本轮实测）
+
+这些是全在加载期把游戏打崩过的写法，每一条都有实测崩溃记录。
+
+### 12.1 `news_event` 这个事件类型不存在
+
+Stellaris 4.6 原版 `events/` 里 **0 处** `news_event`。事件类型只有 `country_event`、`planet_event`、`pop_event`、`fleet_event`、`ship_event`、`carrier_event`、`system_event`、`observer_event`。
+
+本轮把“成员国解体”定义成 `news_event`，进主菜单前必崩：`EXCEPTION_ACCESS_VIOLATION`，error.log 里没有任何指向该文件的解析错误。
+
+**规则**：新闻式事件用 `country_event` + `picture` 即可，不要发明事件类型。
+
+### 12.2 效果里的引用必须真的存在
+
+两类引用缺失都会崩在加载期，而且日志往往不给具体文件：
+
+| 场景 | 写法 | 结果 |
+|---|---|---|
+| 调用了不存在的 scripted effect | `msi_dsai_ms_rebel_check = { N = 1 }`（函数已删） | 加载崩溃 |
+| 效果里触发不存在的事件 | `news_event = { id = msi_ms.51 }`（事件已删） | 加载崩溃 |
+| 按钮/决定里引用不存在的事件 | `country_event = { id = msi_ms.52 }` | 不崩（警告级） |
+
+**规则**：停用文件做二分时，**引用同一文件的东西必须一起停**，否则“缺引用”本身会变成新的崩因，把排查带偏。
+
+### 12.3 `homeworld` 只接受 yes / no
+
+```
+homeworld = this      # 报错：accepts only yes or no as values
+homeworld = yes       # 正确：把当前星球标记为新国家的首都
+```
+
+写 `create_country` 时，在星球作用域里先写 `homeworld = yes`，再 `create_country`。
+
+### 12.4 负数脚本变量不能写成 `-@x`
+
+```
+VALUE = -@msi_dsai_ms_sat_woo        # 报错：Failed to parse ... as an event target
+VALUE = @msi_dsai_ms_sat_woo_neg     # 正确：预定义 @msi_dsai_ms_sat_woo_neg = -15
+```
+
+引擎会把 `-@...` 当成事件目标去解析。扣数值一律先定义负值脚本变量。
+
+### 12.5 `create_country` 的最小可用写法（原版示例提炼）
+
+```
+homeworld = yes
+create_country = {
+    name = "NAME_XXX"
+    species = random
+    type = adversary
+    auto_delete = no
+    flag = {
+        icon = { category = "zoological" file = "flag_zoological_10.dds" }
+        background = { category = "backgrounds" file = "new_dawn.dds" }
+        colors = { "red" "black" "null" "null" }
+    }
+    effect = {
+        declare_war = {
+            target = event_target:xxx
+            name = { key = "NAME_XXX_WAR" }
+            attacker_war_goal = "wg_plunder"
+        }
+    }
+}
+```
+
+战争目标选 `wg_plunder`（对任意国家可用）；`wg_independence` 属于附庸类，新国家不是附庸时用不了。
+
+---
+
+### 12.6 星球遍历一律用 `every_owned_colony`
+
+**用户设定（2026-11-29）**：本项目所有“遍历自家殖民地”的脚本，统一写 `every_owned_colony` / `random_owned_colony` / `any_owned_colony`，不再使用 `every_owned_planet` / `random_owned_planet` / `any_owned_planet`。
+
+理由：
+
+- `*_owned_colony` 只给已殖民星球，语义直接，不需要再补 `limit = { is_colony = yes }` 这层过滤；
+- 主权修正、叛军夺星、舰队停靠、满意度统计这些场景要的都是殖民地，不是荒芜行星或空间站；
+- 一旦用了 `*_owned_planet`，就得手写 `is_colony = yes` 兜底，漏写就会把非殖民地也算进来。
+
+例外（必须保留行星语义）：找荒芜行星、气态巨行星这类“非殖民地目标”时，用 `random_planet_within_border` 等行星选择器，不能换成 colony。
+
+审计器不报这类问题，只能靠人读；本项已列入动工前必读清单。
+
+---
+
+### 12.7 `random < 0.x` 不是触发器
+
+4.6 里 **没有** `random` 这个 trigger，原版 0 处使用。写在 `limit = { }` 里会得到：
+
+```
+Error in scripted trigger, cannot find: random
+```
+
+这条报错会打断整个 scripted effect 的执行，后面的内容全部不生效，但**不会**让游戏崩溃，只表现为“功能无声消失”。
+
+正确的概率写法（在效果侧）：
+
+```txt
+every_owned_colony = {
+    limit = { has_modifier = msi_dsai_pm_ms_joint }
+    random_list = {
+        20 = { set_owner = ... }
+        80 = { }
+    }
+}
+```
+
+`random_list` 是 effect，能在星球作用域内逐个判定。概率与 `random < 0.2` 等价。
+
+### 12.8 `create_country` 必须站在星球上
+
+`create_country` 需要 **planet scope**。写在国家作用域会报：
+
+```
+Creating a country that needs at least one colony requires this effect to be in a planet scope
+```
+
+报错后建国静默失败，后续 `set_owner = event_target:新国家` 找不到目标，转移跳过；而 `remove_modifier` 照常执行——于是**主权凭空消失，地还在玩家手里**。这个症状很好认：主权修正没了、没新国家、没战争。
+
+两个必须遵守的点：
+
+1. **建国与转移放在同一支里**：`if = { limit = { exists = event_target:新国家 } ...转移... }`，建国失败就不转移，避免主权被剥掉。
+2. **新国家用 `last_created_country` 抓**，不要用外层 `save_event_target_as` 中转：
+
+```txt
+random_owned_colony = {
+    limit = { has_modifier = msi_dsai_pm_ms_member_$N$ }
+    create_country = { ... }
+    last_created_country = { save_event_target_as = msi_rebel_new }
+}
+```
+
+### 12.9 叛军建国模板（实测跑通）
+
+```txt
+# 1. 判断有无可夺的殖民地
+if = {
+    limit = { any_owned_colony = { has_modifier = msi_dsai_pm_ms_member_$N$ } }
+    # 2. 在随机一颗主权殖民地上建国（planet scope）
+    random_owned_colony = {
+        limit = { has_modifier = msi_dsai_pm_ms_member_$N$ }
+        create_country = {
+            name = random
+            species = root.species          # 沿用原国主流物种
+            type = default                  # 普通国家；adversary 会带特殊政体
+            auto_delete = no
+            flag = random
+            authority = auth_democratic
+            civics = random
+            ethos = random
+            effect = { shift_ethic = ethic_fanatic_militarist }   # 建国后改思潮
+        }
+        last_created_country = { save_event_target_as = msi_rebel_new }
+    }
+    # 3. 所有主权殖民地归新国家
+    if = {
+        limit = { exists = event_target:msi_rebel_new }
+        every_owned_colony = {
+            limit = { has_modifier = msi_dsai_pm_ms_member_$N$ }
+            set_owner = event_target:msi_rebel_new
+            set_controller = event_target:msi_rebel_new
+            remove_modifier = msi_dsai_pm_ms_member_$N$
+        }
+        event_target:msi_rebel_new = {
+            declare_war = {
+                target = event_target:msi_rebel_old_owner
+                name = { key = "NAME_MSI_REBEL_WAR" }
+                attacker_war_goal = "wg_independence"
+            }
+        }
+    }
+}
+```
+
+要点：`homeworld` 不要写。原版 `homeworld` 只出现在 `create_species` 的参数里，当独立 effect 用是非法写法。建都在 planet scope 内由 `create_country` 自己处理。
+
+### 12.10 面板列表的状态行用“互斥两行”实现
+
+`success_text` 是**按顺序全部拼接**，不能在同一位置二选一。要让某一行在两种状态间切换，就把两行写成相邻的一对，各自带互斥条件：
+
+```txt
+success_text = {
+    text = msi_dsai_ms_ov_line_1
+    check_variable = { which = msi_dsai_ms_selected value = 0 }
+    NOT = { check_variable = { which = msi_dsai_ms_dead_1 value = 1 } }
+}
+success_text = {
+    text = msi_dsai_ms_ov_line_dead_1
+    check_variable = { which = msi_dsai_ms_selected value = 0 }
+    check_variable = { which = msi_dsai_ms_dead_1 value = 1 }
+}
+```
+
+拼接顺序天然保证位置固定，两条只会命中一条。
+
+### 12.11 判读“功能无声消失”的三步
+
+遇到“本该发生的事没发生”，按这个顺序查：
+
+1. **看 `error.log` 的运行期段**（不是加载段）：搜 `Error in scripted trigger`、`Wrong scope for effect`、`Creating a country`。这类错误不崩游戏，只在日志里留一行，很容易漏。
+2. **找被跳过的语句**：效果链一旦报错就中断，报错点之前的语句生效、之后的全部不生效。用日志里的行号定位中断位置。
+3. **确认作用域**：`set_owner`、`create_country`、`declare_war` 各有作用域要求，作用域错时静默失败。
+
+---
+
+## 13. 加载期崩溃的二分法（本轮实战记录）
+
+### 13.1 症状特征
+
+- 崩在进主菜单之前，`EXCEPTION_ACCESS_VIOLATION`，多次崩溃地址一致；
+- `error.log` 里没有本模组文件的解析错误，只有别的模组的老问题；
+- `setup.log` 最后一条是行星类型加载，之后十几秒无日志即崩。
+
+这种形态说明是**数据解析期**的问题，靠日志定位不到，只能二分。
+
+### 13.2 本轮有效的切分顺序
+
+1. 停整份事件文件 → 能进：范围锁在事件；
+2. 恢复事件，停 01:09 前后每一批改动（十六份修正 → 决议 → 本地化 → 事件 52 → 事件 49/51）；
+3. 停效果文件里两组新代码（满意度年度增长 / 叛乱）→ 能进；
+4. 恢复增长 → 能进；恢复叛乱入口 → 崩；拆到“调用缺失”→ 能进；恢复极简检查函数 → 崩；
+5. 摘新闻分支、保留事件 51 → 仍崩；查原版发现 `news_event` 不存在 → 改成 `country_event`。
+
+### 13.3 三条判读经验
+
+- **“删调用能进”不等于调用无害**：也可能是被调用的定义本身有错，删掉调用只是绕开；
+- **“加回能进”才算结论**：每一步都以“恢复后能进”为确认标准，不靠推断；
+- **二分时注意缺口反噬**：停用 A 后引用 A 的 B 会变成新崩因，必须一起停（见 12.2）。
+
+---
+
+## 14. 记忆与检查制度（用户设定，2026-11-29）
+
+### 14.1 记忆文件位置
+
+项目记忆统一放在 `docs/` 下，人读与检查以这里为准：
+
+| 文件 | 内容 |
+|---|---|
+| `docs/msi_dsai_project_memory.md` | 术语表、上下文资产、动工前必读清单（自 `.mem/config.md` 迁入） |
+| `docs/msi_dsai_modding_skills.md` | 本文，13 节技能与红线 |
+| `docs/msi_dsai_news_writing_notes.md` | 通讯社消息体写作方法（事件文本用，含模板与自检清单） |
+
+`.mem/config.md` 保留为写作插件的运行配置（档位、自动维护区），内容与 `docs/msi_dsai_project_memory.md` 同步；两处不一致时以 `docs/` 为准。
+
+### 14.2 每次动工前必须过一遍
+
+1. 读 `docs/msi_dsai_project_memory.md` 的“动工前必读清单”；
+2. 读本文件第 12 节语法红线；
+3. 读本文件第 2 节五重校验；
+4. 先审计拿基线，再动手。
+
+### 14.3 事故处理
+
+违反红线（例如用 `news_event`、写 `-@变量`、引用不存在的事件）按事故处理：先回滚到能启动的状态，再按第 13 节二分法定位，最后把新踩到的坑补进第 12 节。
 
 ---
 

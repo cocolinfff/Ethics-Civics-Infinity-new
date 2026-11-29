@@ -1,3 +1,143 @@
+msi_dsai_ms_rebel_spawn = {
+	random_owned_colony = {
+		limit = { has_modifier = msi_dsai_pm_ms_member_$MEMBER$ }
+		create_country = {
+			name = random
+			species = root.species
+			type = default
+			auto_delete = no
+			flag = random
+			authority = auth_democratic
+			civics = random
+			ethos = random
+			effect = {
+				shift_ethic = $ETHIC$
+			}
+		}
+		last_created_country = { save_event_target_as = msi_rebel_new }
+	}
+}
+
+msi_dsai_ms_rebel_check = {
+	if = {
+		limit = {
+			check_variable = { which = msi_dsai_ms_sat_$N$ value = 0 }
+			NOT = { check_variable = { which = msi_dsai_ms_chair value = $N$ } }
+			NOT = { check_variable = { which = msi_dsai_ms_dead_$N$ value = 1 } }
+		}
+		save_event_target_as = msi_rebel_old_owner
+		if = {
+			limit = { any_owned_colony = { has_modifier = msi_dsai_pm_ms_member_$N$ } }
+			# spawn the rebel state on one of its sovereign colonies
+			if = { limit = { check_variable = { which = msi_dsai_ms_ethic_$N$ value = 1 } } msi_dsai_ms_rebel_spawn = { MEMBER = $N$ ETHIC = ethic_fanatic_militarist } }
+			else_if = { limit = { check_variable = { which = msi_dsai_ms_ethic_$N$ value = 2 } } msi_dsai_ms_rebel_spawn = { MEMBER = $N$ ETHIC = ethic_fanatic_pacifist } }
+			else_if = { limit = { check_variable = { which = msi_dsai_ms_ethic_$N$ value = 3 } } msi_dsai_ms_rebel_spawn = { MEMBER = $N$ ETHIC = ethic_fanatic_xenophile } }
+			else_if = { limit = { check_variable = { which = msi_dsai_ms_ethic_$N$ value = 4 } } msi_dsai_ms_rebel_spawn = { MEMBER = $N$ ETHIC = ethic_fanatic_xenophobe } }
+			else_if = { limit = { check_variable = { which = msi_dsai_ms_ethic_$N$ value = 5 } } msi_dsai_ms_rebel_spawn = { MEMBER = $N$ ETHIC = ethic_fanatic_materialist } }
+			else_if = { limit = { check_variable = { which = msi_dsai_ms_ethic_$N$ value = 6 } } msi_dsai_ms_rebel_spawn = { MEMBER = $N$ ETHIC = ethic_fanatic_spiritualist } }
+			else_if = { limit = { check_variable = { which = msi_dsai_ms_ethic_$N$ value = 7 } } msi_dsai_ms_rebel_spawn = { MEMBER = $N$ ETHIC = ethic_fanatic_egalitarian } }
+			else_if = { limit = { check_variable = { which = msi_dsai_ms_ethic_$N$ value = 8 } } msi_dsai_ms_rebel_spawn = { MEMBER = $N$ ETHIC = ethic_fanatic_authoritarian } }
+			else = { msi_dsai_ms_rebel_spawn = { MEMBER = $N$ ETHIC = ethic_fanatic_egalitarian } }
+			if = {
+				limit = { exists = event_target:msi_rebel_new }
+				# all sovereign colonies join the rebel state
+				every_owned_colony = {
+					limit = { has_modifier = msi_dsai_pm_ms_member_$N$ }
+					set_owner = event_target:msi_rebel_new
+					set_controller = event_target:msi_rebel_new
+					remove_modifier = msi_dsai_pm_ms_member_$N$
+				}
+				# in-seat members: a fifth of joint colonies defect too
+				if = {
+					limit = { msi_dsai_ms_in_seat_$N$ = yes }
+					every_owned_colony = {
+						limit = {
+							has_modifier = msi_dsai_pm_ms_joint
+							NOT = { is_capital = yes }
+						}
+						random_list = {
+							20 = {
+								set_owner = event_target:msi_rebel_new
+								set_controller = event_target:msi_rebel_new
+								remove_modifier = msi_dsai_pm_ms_joint
+							}
+							80 = { }
+						}
+					}
+				}
+				# declare war on the old country
+				event_target:msi_rebel_new = {
+				establish_communications_no_message = event_target:msi_rebel_old_owner
+					declare_war = {
+						target = event_target:msi_rebel_old_owner
+						name = { key = "NAME_MSI_REBEL_WAR" }
+						attacker_war_goal = "wg_independence"
+					}
+				}
+			}
+		# one news event per member state
+		set_variable = { which = msi_dsai_ms_rebel_member value = $N$ }
+		if = { limit = { check_variable = { which = msi_dsai_ms_rebel_member value = 1 } } country_event = { id = msi_ms.60 } }
+		else_if = { limit = { check_variable = { which = msi_dsai_ms_rebel_member value = 2 } } country_event = { id = msi_ms.61 } }
+		else_if = { limit = { check_variable = { which = msi_dsai_ms_rebel_member value = 3 } } country_event = { id = msi_ms.62 } }
+		else_if = { limit = { check_variable = { which = msi_dsai_ms_rebel_member value = 4 } } country_event = { id = msi_ms.63 } }
+		else_if = { limit = { check_variable = { which = msi_dsai_ms_rebel_member value = 5 } } country_event = { id = msi_ms.64 } }
+		else_if = { limit = { check_variable = { which = msi_dsai_ms_rebel_member value = 6 } } country_event = { id = msi_ms.65 } }
+		else_if = { limit = { check_variable = { which = msi_dsai_ms_rebel_member value = 7 } } country_event = { id = msi_ms.66 } }
+		else = { country_event = { id = msi_ms.67 } }
+			# seat replacement (skip once five members are extinct)
+			if = {
+				limit = { msi_dsai_ms_in_seat_$N$ = yes }
+				if = {
+					limit = { check_variable = { which = msi_dsai_ms_dead_count value < 5 } }
+					set_variable = { which = msi_dsai_ms_replacement value = 0 }
+					random_list = {
+						1 = { set_variable = { which = msi_dsai_ms_replacement value = 1 } modifier = { factor = 0 OR = { msi_dsai_ms_in_seat_1 = yes check_variable = { which = msi_dsai_ms_dead_1 value = 1 } } } }
+						1 = { set_variable = { which = msi_dsai_ms_replacement value = 2 } modifier = { factor = 0 OR = { msi_dsai_ms_in_seat_2 = yes check_variable = { which = msi_dsai_ms_dead_2 value = 1 } } } }
+						1 = { set_variable = { which = msi_dsai_ms_replacement value = 3 } modifier = { factor = 0 OR = { msi_dsai_ms_in_seat_3 = yes check_variable = { which = msi_dsai_ms_dead_3 value = 1 } } } }
+						1 = { set_variable = { which = msi_dsai_ms_replacement value = 4 } modifier = { factor = 0 OR = { msi_dsai_ms_in_seat_4 = yes check_variable = { which = msi_dsai_ms_dead_4 value = 1 } } } }
+						1 = { set_variable = { which = msi_dsai_ms_replacement value = 5 } modifier = { factor = 0 OR = { msi_dsai_ms_in_seat_5 = yes check_variable = { which = msi_dsai_ms_dead_5 value = 1 } } } }
+						1 = { set_variable = { which = msi_dsai_ms_replacement value = 6 } modifier = { factor = 0 OR = { msi_dsai_ms_in_seat_6 = yes check_variable = { which = msi_dsai_ms_dead_6 value = 1 } } } }
+						1 = { set_variable = { which = msi_dsai_ms_replacement value = 7 } modifier = { factor = 0 OR = { msi_dsai_ms_in_seat_7 = yes check_variable = { which = msi_dsai_ms_dead_7 value = 1 } } } }
+						1 = { set_variable = { which = msi_dsai_ms_replacement value = 8 } modifier = { factor = 0 OR = { msi_dsai_ms_in_seat_8 = yes check_variable = { which = msi_dsai_ms_dead_8 value = 1 } } } }
+					}
+					if = { limit = { check_variable = { which = msi_dsai_ms_replacement value = 1 } check_variable = { which = msi_dsai_ms_dead_1 value = 1 } } set_variable = { which = msi_dsai_ms_replacement value = 0 } }
+					if = { limit = { check_variable = { which = msi_dsai_ms_replacement value = 2 } check_variable = { which = msi_dsai_ms_dead_2 value = 1 } } set_variable = { which = msi_dsai_ms_replacement value = 0 } }
+					if = { limit = { check_variable = { which = msi_dsai_ms_replacement value = 3 } check_variable = { which = msi_dsai_ms_dead_3 value = 1 } } set_variable = { which = msi_dsai_ms_replacement value = 0 } }
+					if = { limit = { check_variable = { which = msi_dsai_ms_replacement value = 4 } check_variable = { which = msi_dsai_ms_dead_4 value = 1 } } set_variable = { which = msi_dsai_ms_replacement value = 0 } }
+					if = { limit = { check_variable = { which = msi_dsai_ms_replacement value = 5 } check_variable = { which = msi_dsai_ms_dead_5 value = 1 } } set_variable = { which = msi_dsai_ms_replacement value = 0 } }
+					if = { limit = { check_variable = { which = msi_dsai_ms_replacement value = 6 } check_variable = { which = msi_dsai_ms_dead_6 value = 1 } } set_variable = { which = msi_dsai_ms_replacement value = 0 } }
+					if = { limit = { check_variable = { which = msi_dsai_ms_replacement value = 7 } check_variable = { which = msi_dsai_ms_dead_7 value = 1 } } set_variable = { which = msi_dsai_ms_replacement value = 0 } }
+					if = { limit = { check_variable = { which = msi_dsai_ms_replacement value = 8 } check_variable = { which = msi_dsai_ms_dead_8 value = 1 } } set_variable = { which = msi_dsai_ms_replacement value = 0 } }
+					if = {
+						limit = { check_variable = { which = msi_dsai_ms_replacement value > 0 } }
+						if = { limit = { check_variable = { which = msi_dsai_ms_seat_1 value = $N$ } } set_variable = { which = msi_dsai_ms_seat_1 value = msi_dsai_ms_replacement } }
+						else_if = { limit = { check_variable = { which = msi_dsai_ms_seat_2 value = $N$ } } set_variable = { which = msi_dsai_ms_seat_2 value = msi_dsai_ms_replacement } }
+						else_if = { limit = { check_variable = { which = msi_dsai_ms_seat_3 value = $N$ } } set_variable = { which = msi_dsai_ms_seat_3 value = msi_dsai_ms_replacement } }
+					}
+				}
+			}
+		}
+		else = {
+			# no sovereign colony: dissolution notice for non-seat members
+			if = {
+				limit = { NOT = { msi_dsai_ms_in_seat_$N$ = yes } }
+			if = { limit = { check_variable = { which = msi_dsai_ms_rebel_member value = 0 } } set_variable = { which = msi_dsai_ms_rebel_member value = $N$ } }
+			if = { limit = { check_variable = { which = msi_dsai_ms_rebel_member value = 1 } } country_event = { id = msi_ms.70 } }
+			else_if = { limit = { check_variable = { which = msi_dsai_ms_rebel_member value = 2 } } country_event = { id = msi_ms.71 } }
+			else_if = { limit = { check_variable = { which = msi_dsai_ms_rebel_member value = 3 } } country_event = { id = msi_ms.72 } }
+			else_if = { limit = { check_variable = { which = msi_dsai_ms_rebel_member value = 4 } } country_event = { id = msi_ms.73 } }
+			else_if = { limit = { check_variable = { which = msi_dsai_ms_rebel_member value = 5 } } country_event = { id = msi_ms.74 } }
+			else_if = { limit = { check_variable = { which = msi_dsai_ms_rebel_member value = 6 } } country_event = { id = msi_ms.75 } }
+			else_if = { limit = { check_variable = { which = msi_dsai_ms_rebel_member value = 7 } } country_event = { id = msi_ms.76 } }
+			else = { country_event = { id = msi_ms.77 } }
+			}
+		}
+		set_variable = { which = msi_dsai_ms_dead_$N$ value = 1 }
+		msi_dsai_ms_sat_sync = yes
+		msi_dsai_ms_chair_buff_sync = yes
+	}
+}
 # ============================================================================
 # 成员国管理 —— 共用效果
 #
@@ -22,6 +162,7 @@ msi_dsai_ms_init = {
 		set_country_flag = msi_dsai_ms_initialized
 
 		set_variable = { which = msi_dsai_ms_selected value = 1 }
+		set_variable = { which = msi_dsai_ms_biennial_timer value = 0 }
 
 		set_variable = { which = msi_dsai_ms_sat_1 value = @msi_dsai_ms_sat_start }
 		set_variable = { which = msi_dsai_ms_sat_2 value = @msi_dsai_ms_sat_start }
@@ -34,7 +175,7 @@ msi_dsai_ms_init = {
 
 		# 初始思潮（编号见 msi_dsai_member_events.txt 的思潮选项）：
 		# 合众联邦 多元主义(7) / 人民阵线 合作主义(3) / 钢铁国度 干涉主义(1)
-		# 联合帝国 竞争主义(4) / 贸易同盟 实用主义(10)
+		# 联殖王室 竞争主义(4) / 贸易同盟 实用主义(10)
 		set_variable = { which = msi_dsai_ms_ethic_1 value = 7 }
 		set_variable = { which = msi_dsai_ms_ethic_2 value = 3 }
 		set_variable = { which = msi_dsai_ms_ethic_3 value = 1 }
@@ -78,7 +219,7 @@ msi_dsai_ms_init = {
 		msi_dsai_ms_recount_colonies = yes
 		msi_dsai_ms_sat_sync = yes
 
-		# 活动议席：和平共处起源优先锁定人民阵线、联合学院、神圣领域；
+		# 活动议席：和平共处起源优先锁定人民阵线、真理学院、神圣领域；
 		# 其次 human_1 标记锁定合众联邦、人民阵线、钢铁国度；其余随机。
 		set_variable = { which = msi_dsai_ms_seat_1 value = 0 }
 		set_variable = { which = msi_dsai_ms_seat_2 value = 0 }
@@ -166,65 +307,56 @@ msi_dsai_ms_recount_colonies = {
 	set_variable = { which = msi_dsai_ms_planets_8 value = 0 }
 	set_variable = { which = msi_dsai_ms_planets_joint value = 0 }
 
-	every_owned_planet = {
+	every_owned_colony = {
 		limit = {
-			is_colony = yes
 			check_variable = { which = msi_dsai_ms_owner value = 1 }
 		}
 		owner = { change_variable = { which = msi_dsai_ms_planets_1 value = 1 } }
 	}
-	every_owned_planet = {
+	every_owned_colony = {
 		limit = {
-			is_colony = yes
 			check_variable = { which = msi_dsai_ms_owner value = 2 }
 		}
 		owner = { change_variable = { which = msi_dsai_ms_planets_2 value = 1 } }
 	}
-	every_owned_planet = {
+	every_owned_colony = {
 		limit = {
-			is_colony = yes
 			check_variable = { which = msi_dsai_ms_owner value = 3 }
 		}
 		owner = { change_variable = { which = msi_dsai_ms_planets_3 value = 1 } }
 	}
-	every_owned_planet = {
+	every_owned_colony = {
 		limit = {
-			is_colony = yes
 			check_variable = { which = msi_dsai_ms_owner value = 4 }
 		}
 		owner = { change_variable = { which = msi_dsai_ms_planets_4 value = 1 } }
 	}
-	every_owned_planet = {
+	every_owned_colony = {
 		limit = {
-			is_colony = yes
 			check_variable = { which = msi_dsai_ms_owner value = 5 }
 		}
 		owner = { change_variable = { which = msi_dsai_ms_planets_5 value = 1 } }
 	}
-	every_owned_planet = {
+	every_owned_colony = {
 		limit = {
-			is_colony = yes
 			check_variable = { which = msi_dsai_ms_owner value = 6 }
 		}
 		owner = { change_variable = { which = msi_dsai_ms_planets_6 value = 1 } }
 	}
-	every_owned_planet = {
+	every_owned_colony = {
 		limit = {
-			is_colony = yes
 			check_variable = { which = msi_dsai_ms_owner value = 7 }
 		}
 		owner = { change_variable = { which = msi_dsai_ms_planets_7 value = 1 } }
 	}
-	every_owned_planet = {
+	every_owned_colony = {
 		limit = {
-			is_colony = yes
 			check_variable = { which = msi_dsai_ms_owner value = 8 }
 		}
 		owner = { change_variable = { which = msi_dsai_ms_planets_8 value = 1 } }
 	}
-	every_owned_planet = {
+	every_owned_colony = {
 		limit = {
-			is_colony = yes
 			has_modifier = msi_dsai_pm_ms_joint
 		}
 		owner = { change_variable = { which = msi_dsai_ms_planets_joint value = 1 } }
@@ -283,7 +415,7 @@ msi_dsai_ms_sat_sync = {
 
 	# 成员国 1
 	if = {
-		limit = { check_variable = { which = msi_dsai_ms_sat_1 value >= @msi_dsai_ms_sat_loyal } }
+		limit = { NOT = { check_variable = { which = msi_dsai_ms_dead_1 value = 1 } } check_variable = { which = msi_dsai_ms_sat_1 value >= @msi_dsai_ms_sat_loyal } }
 		add_modifier = { modifier = msi_dsai_ms_sat_1_loyal }
 	}
 	else_if = {
@@ -300,7 +432,7 @@ msi_dsai_ms_sat_sync = {
 
 	# 成员国 2
 	if = {
-		limit = { check_variable = { which = msi_dsai_ms_sat_2 value >= @msi_dsai_ms_sat_loyal } }
+		limit = { NOT = { check_variable = { which = msi_dsai_ms_dead_2 value = 1 } } check_variable = { which = msi_dsai_ms_sat_2 value >= @msi_dsai_ms_sat_loyal } }
 		add_modifier = { modifier = msi_dsai_ms_sat_2_loyal }
 	}
 	else_if = {
@@ -317,7 +449,7 @@ msi_dsai_ms_sat_sync = {
 
 	# 成员国 3
 	if = {
-		limit = { check_variable = { which = msi_dsai_ms_sat_3 value >= @msi_dsai_ms_sat_loyal } }
+		limit = { NOT = { check_variable = { which = msi_dsai_ms_dead_3 value = 1 } } check_variable = { which = msi_dsai_ms_sat_3 value >= @msi_dsai_ms_sat_loyal } }
 		add_modifier = { modifier = msi_dsai_ms_sat_3_loyal }
 	}
 	else_if = {
@@ -334,7 +466,7 @@ msi_dsai_ms_sat_sync = {
 
 	# 成员国 4
 	if = {
-		limit = { check_variable = { which = msi_dsai_ms_sat_4 value >= @msi_dsai_ms_sat_loyal } }
+		limit = { NOT = { check_variable = { which = msi_dsai_ms_dead_4 value = 1 } } check_variable = { which = msi_dsai_ms_sat_4 value >= @msi_dsai_ms_sat_loyal } }
 		add_modifier = { modifier = msi_dsai_ms_sat_4_loyal }
 	}
 	else_if = {
@@ -351,7 +483,7 @@ msi_dsai_ms_sat_sync = {
 
 	# 成员国 5
 	if = {
-		limit = { check_variable = { which = msi_dsai_ms_sat_5 value >= @msi_dsai_ms_sat_loyal } }
+		limit = { NOT = { check_variable = { which = msi_dsai_ms_dead_5 value = 1 } } check_variable = { which = msi_dsai_ms_sat_5 value >= @msi_dsai_ms_sat_loyal } }
 		add_modifier = { modifier = msi_dsai_ms_sat_5_loyal }
 	}
 	else_if = {
@@ -366,7 +498,7 @@ msi_dsai_ms_sat_sync = {
 		add_modifier = { modifier = msi_dsai_ms_sat_5_hostile }
 	}
 	if = {
-		limit = { check_variable = { which = msi_dsai_ms_sat_6 value >= @msi_dsai_ms_sat_loyal } }
+		limit = { NOT = { check_variable = { which = msi_dsai_ms_dead_6 value = 1 } } check_variable = { which = msi_dsai_ms_sat_6 value >= @msi_dsai_ms_sat_loyal } }
 		add_modifier = { modifier = msi_dsai_ms_sat_6_loyal }
 	}
 	else_if = {
@@ -381,7 +513,7 @@ msi_dsai_ms_sat_sync = {
 		add_modifier = { modifier = msi_dsai_ms_sat_6_hostile }
 	}
 	if = {
-		limit = { check_variable = { which = msi_dsai_ms_sat_7 value >= @msi_dsai_ms_sat_loyal } }
+		limit = { NOT = { check_variable = { which = msi_dsai_ms_dead_7 value = 1 } } check_variable = { which = msi_dsai_ms_sat_7 value >= @msi_dsai_ms_sat_loyal } }
 		add_modifier = { modifier = msi_dsai_ms_sat_7_loyal }
 	}
 	else_if = {
@@ -396,7 +528,7 @@ msi_dsai_ms_sat_sync = {
 		add_modifier = { modifier = msi_dsai_ms_sat_7_hostile }
 	}
 	if = {
-		limit = { check_variable = { which = msi_dsai_ms_sat_8 value >= @msi_dsai_ms_sat_loyal } }
+		limit = { NOT = { check_variable = { which = msi_dsai_ms_dead_8 value = 1 } } check_variable = { which = msi_dsai_ms_sat_8 value >= @msi_dsai_ms_sat_loyal } }
 		add_modifier = { modifier = msi_dsai_ms_sat_8_loyal }
 	}
 	else_if = {
@@ -447,11 +579,15 @@ msi_dsai_ms_planet_assign_1 = {
 		owner = { msi_dsai_ms_sat_change = { VAR = msi_dsai_ms_sat_1 VALUE = 5 } }
 	}
 
+	remove_modifier = msi_dsai_pm_ms_joint
 	remove_modifier = msi_dsai_pm_ms_member_1
 	remove_modifier = msi_dsai_pm_ms_member_2
 	remove_modifier = msi_dsai_pm_ms_member_3
 	remove_modifier = msi_dsai_pm_ms_member_4
 	remove_modifier = msi_dsai_pm_ms_member_5
+	remove_modifier = msi_dsai_pm_ms_member_6
+	remove_modifier = msi_dsai_pm_ms_member_7
+	remove_modifier = msi_dsai_pm_ms_member_8
 	add_modifier = { modifier = msi_dsai_pm_ms_member_1 }
 	set_variable = { which = msi_dsai_ms_owner value = 1 }
 
@@ -488,11 +624,15 @@ msi_dsai_ms_planet_assign_2 = {
 		owner = { msi_dsai_ms_sat_change = { VAR = msi_dsai_ms_sat_2 VALUE = 5 } }
 	}
 
+	remove_modifier = msi_dsai_pm_ms_joint
 	remove_modifier = msi_dsai_pm_ms_member_1
 	remove_modifier = msi_dsai_pm_ms_member_2
 	remove_modifier = msi_dsai_pm_ms_member_3
 	remove_modifier = msi_dsai_pm_ms_member_4
 	remove_modifier = msi_dsai_pm_ms_member_5
+	remove_modifier = msi_dsai_pm_ms_member_6
+	remove_modifier = msi_dsai_pm_ms_member_7
+	remove_modifier = msi_dsai_pm_ms_member_8
 	add_modifier = { modifier = msi_dsai_pm_ms_member_2 }
 	set_variable = { which = msi_dsai_ms_owner value = 2 }
 
@@ -529,11 +669,15 @@ msi_dsai_ms_planet_assign_3 = {
 		owner = { msi_dsai_ms_sat_change = { VAR = msi_dsai_ms_sat_3 VALUE = 5 } }
 	}
 
+	remove_modifier = msi_dsai_pm_ms_joint
 	remove_modifier = msi_dsai_pm_ms_member_1
 	remove_modifier = msi_dsai_pm_ms_member_2
 	remove_modifier = msi_dsai_pm_ms_member_3
 	remove_modifier = msi_dsai_pm_ms_member_4
 	remove_modifier = msi_dsai_pm_ms_member_5
+	remove_modifier = msi_dsai_pm_ms_member_6
+	remove_modifier = msi_dsai_pm_ms_member_7
+	remove_modifier = msi_dsai_pm_ms_member_8
 	add_modifier = { modifier = msi_dsai_pm_ms_member_3 }
 	set_variable = { which = msi_dsai_ms_owner value = 3 }
 
@@ -543,7 +687,7 @@ msi_dsai_ms_planet_assign_3 = {
 	}
 }
 
-# 授予成员国 4：联合帝国
+# 授予成员国 4：联殖王室
 msi_dsai_ms_planet_assign_4 = {
 	if = {
 		limit = { check_variable = { which = msi_dsai_ms_owner value = 1 } }
@@ -570,11 +714,15 @@ msi_dsai_ms_planet_assign_4 = {
 		owner = { msi_dsai_ms_sat_change = { VAR = msi_dsai_ms_sat_4 VALUE = 5 } }
 	}
 
+	remove_modifier = msi_dsai_pm_ms_joint
 	remove_modifier = msi_dsai_pm_ms_member_1
 	remove_modifier = msi_dsai_pm_ms_member_2
 	remove_modifier = msi_dsai_pm_ms_member_3
 	remove_modifier = msi_dsai_pm_ms_member_4
 	remove_modifier = msi_dsai_pm_ms_member_5
+	remove_modifier = msi_dsai_pm_ms_member_6
+	remove_modifier = msi_dsai_pm_ms_member_7
+	remove_modifier = msi_dsai_pm_ms_member_8
 	add_modifier = { modifier = msi_dsai_pm_ms_member_4 }
 	set_variable = { which = msi_dsai_ms_owner value = 4 }
 
@@ -611,11 +759,15 @@ msi_dsai_ms_planet_assign_5 = {
 		owner = { msi_dsai_ms_sat_change = { VAR = msi_dsai_ms_sat_5 VALUE = 5 } }
 	}
 
+	remove_modifier = msi_dsai_pm_ms_joint
 	remove_modifier = msi_dsai_pm_ms_member_1
 	remove_modifier = msi_dsai_pm_ms_member_2
 	remove_modifier = msi_dsai_pm_ms_member_3
 	remove_modifier = msi_dsai_pm_ms_member_4
 	remove_modifier = msi_dsai_pm_ms_member_5
+	remove_modifier = msi_dsai_pm_ms_member_6
+	remove_modifier = msi_dsai_pm_ms_member_7
+	remove_modifier = msi_dsai_pm_ms_member_8
 	add_modifier = { modifier = msi_dsai_pm_ms_member_5 }
 	set_variable = { which = msi_dsai_ms_owner value = 5 }
 
@@ -900,6 +1052,7 @@ msi_dsai_ms_chair_advance = {
 msi_dsai_ms_yearly_check = {
 	msi_dsai_ms_recount_colonies = yes
 	msi_dsai_ms_chair_advance = yes
+	msi_dsai_ms_rebel_breakout = yes
 
 	# 各国"落后门槛" = 本国殖民地数 + 3
 	set_variable = { which = msi_dsai_ms_gap_1 value = msi_dsai_ms_planets_1 }
@@ -1052,6 +1205,31 @@ msi_dsai_ms_yearly_check = {
 		msi_dsai_ms_sat_change = { VAR = msi_dsai_ms_sat_8 VALUE = @msi_dsai_ms_sat_chair_bonus }
 	}
 
+
+	if = { limit = { check_variable = { which = msi_dsai_ms_chair value = 1 } check_variable = { which = msi_dsai_ms_sat_1 value < 100 } } change_variable = { which = msi_dsai_ms_sat_1 value = 1 } }
+	if = { limit = { check_variable = { which = msi_dsai_ms_chair value = 2 } check_variable = { which = msi_dsai_ms_sat_2 value < 100 } } change_variable = { which = msi_dsai_ms_sat_2 value = 1 } }
+	if = { limit = { check_variable = { which = msi_dsai_ms_chair value = 3 } check_variable = { which = msi_dsai_ms_sat_3 value < 100 } } change_variable = { which = msi_dsai_ms_sat_3 value = 1 } }
+	if = { limit = { check_variable = { which = msi_dsai_ms_chair value = 4 } check_variable = { which = msi_dsai_ms_sat_4 value < 100 } } change_variable = { which = msi_dsai_ms_sat_4 value = 1 } }
+	if = { limit = { check_variable = { which = msi_dsai_ms_chair value = 5 } check_variable = { which = msi_dsai_ms_sat_5 value < 100 } } change_variable = { which = msi_dsai_ms_sat_5 value = 1 } }
+	if = { limit = { check_variable = { which = msi_dsai_ms_chair value = 6 } check_variable = { which = msi_dsai_ms_sat_6 value < 100 } } change_variable = { which = msi_dsai_ms_sat_6 value = 1 } }
+	if = { limit = { check_variable = { which = msi_dsai_ms_chair value = 7 } check_variable = { which = msi_dsai_ms_sat_7 value < 100 } } change_variable = { which = msi_dsai_ms_sat_7 value = 1 } }
+	if = { limit = { check_variable = { which = msi_dsai_ms_chair value = 8 } check_variable = { which = msi_dsai_ms_sat_8 value < 100 } } change_variable = { which = msi_dsai_ms_sat_8 value = 1 } }
+
+	# seat members other than the chair gain +1 every two years
+	change_variable = { which = msi_dsai_ms_biennial_timer value = 1 }
+	if = {
+		limit = { check_variable = { which = msi_dsai_ms_biennial_timer value >= 2 } }
+		set_variable = { which = msi_dsai_ms_biennial_timer value = 0 }
+		if = { limit = { NOT = { check_variable = { which = msi_dsai_ms_chair value = 1 } } msi_dsai_ms_in_seat_1 = yes check_variable = { which = msi_dsai_ms_sat_1 value < 100 } } change_variable = { which = msi_dsai_ms_sat_1 value = 1 } }
+		if = { limit = { NOT = { check_variable = { which = msi_dsai_ms_chair value = 2 } } msi_dsai_ms_in_seat_2 = yes check_variable = { which = msi_dsai_ms_sat_2 value < 100 } } change_variable = { which = msi_dsai_ms_sat_2 value = 1 } }
+		if = { limit = { NOT = { check_variable = { which = msi_dsai_ms_chair value = 3 } } msi_dsai_ms_in_seat_3 = yes check_variable = { which = msi_dsai_ms_sat_3 value < 100 } } change_variable = { which = msi_dsai_ms_sat_3 value = 1 } }
+		if = { limit = { NOT = { check_variable = { which = msi_dsai_ms_chair value = 4 } } msi_dsai_ms_in_seat_4 = yes check_variable = { which = msi_dsai_ms_sat_4 value < 100 } } change_variable = { which = msi_dsai_ms_sat_4 value = 1 } }
+		if = { limit = { NOT = { check_variable = { which = msi_dsai_ms_chair value = 5 } } msi_dsai_ms_in_seat_5 = yes check_variable = { which = msi_dsai_ms_sat_5 value < 100 } } change_variable = { which = msi_dsai_ms_sat_5 value = 1 } }
+		if = { limit = { NOT = { check_variable = { which = msi_dsai_ms_chair value = 6 } } msi_dsai_ms_in_seat_6 = yes check_variable = { which = msi_dsai_ms_sat_6 value < 100 } } change_variable = { which = msi_dsai_ms_sat_6 value = 1 } }
+		if = { limit = { NOT = { check_variable = { which = msi_dsai_ms_chair value = 7 } } msi_dsai_ms_in_seat_7 = yes check_variable = { which = msi_dsai_ms_sat_7 value < 100 } } change_variable = { which = msi_dsai_ms_sat_7 value = 1 } }
+		if = { limit = { NOT = { check_variable = { which = msi_dsai_ms_chair value = 8 } } msi_dsai_ms_in_seat_8 = yes check_variable = { which = msi_dsai_ms_sat_8 value < 100 } } change_variable = { which = msi_dsai_ms_sat_8 value = 1 } }
+	}
+
 	msi_dsai_ms_sat_sync = yes
 }
 
@@ -1134,7 +1312,14 @@ msi_dsai_ms_sanction_apply = {
 		msi_dsai_ms_sat_change = { VAR = msi_dsai_ms_sat_8 VALUE = @msi_dsai_ms_sat_sanction }
 	}
 
-	add_modifier = { modifier = msi_dsai_ms_sanctioned days = 3600 }
+	if = { limit = { check_variable = { which = msi_dsai_ms_target value = 1 } } add_modifier = { modifier = msi_dsai_ms_sanctioned_1 days = 3600 } }
+	if = { limit = { check_variable = { which = msi_dsai_ms_target value = 2 } } add_modifier = { modifier = msi_dsai_ms_sanctioned_2 days = 3600 } }
+	if = { limit = { check_variable = { which = msi_dsai_ms_target value = 3 } } add_modifier = { modifier = msi_dsai_ms_sanctioned_3 days = 3600 } }
+	if = { limit = { check_variable = { which = msi_dsai_ms_target value = 4 } } add_modifier = { modifier = msi_dsai_ms_sanctioned_4 days = 3600 } }
+	if = { limit = { check_variable = { which = msi_dsai_ms_target value = 5 } } add_modifier = { modifier = msi_dsai_ms_sanctioned_5 days = 3600 } }
+	if = { limit = { check_variable = { which = msi_dsai_ms_target value = 6 } } add_modifier = { modifier = msi_dsai_ms_sanctioned_6 days = 3600 } }
+	if = { limit = { check_variable = { which = msi_dsai_ms_target value = 7 } } add_modifier = { modifier = msi_dsai_ms_sanctioned_7 days = 3600 } }
+	if = { limit = { check_variable = { which = msi_dsai_ms_target value = 8 } } add_modifier = { modifier = msi_dsai_ms_sanctioned_8 days = 3600 } }
 	msi_dsai_ms_sat_sync = yes
 }
 
@@ -1227,26 +1412,40 @@ msi_dsai_ms_cleanup = {
 	remove_modifier = msi_dsai_ms_sat_8_cold
 	remove_modifier = msi_dsai_ms_sat_8_hostile
 
-	remove_modifier = msi_dsai_ms_wooed
-	remove_modifier = msi_dsai_ms_sanctioned
+	remove_modifier = msi_dsai_ms_wooed_1
+	remove_modifier = msi_dsai_ms_wooed_2
+	remove_modifier = msi_dsai_ms_wooed_3
+	remove_modifier = msi_dsai_ms_wooed_4
+	remove_modifier = msi_dsai_ms_wooed_5
+	remove_modifier = msi_dsai_ms_wooed_6
+	remove_modifier = msi_dsai_ms_wooed_7
+	remove_modifier = msi_dsai_ms_wooed_8
+	remove_modifier = msi_dsai_ms_sanctioned_1
+	remove_modifier = msi_dsai_ms_sanctioned_2
+	remove_modifier = msi_dsai_ms_sanctioned_3
+	remove_modifier = msi_dsai_ms_sanctioned_4
+	remove_modifier = msi_dsai_ms_sanctioned_5
+	remove_modifier = msi_dsai_ms_sanctioned_6
+	remove_modifier = msi_dsai_ms_sanctioned_7
+	remove_modifier = msi_dsai_ms_sanctioned_8
 	remove_modifier = msi_dsai_ms_ethic_reform
 
 	if = {
 		limit = { exists = capital_scope }
 		capital_scope = {
+			remove_modifier = msi_dsai_pm_ms_joint
 			remove_modifier = msi_dsai_pm_ms_member_1
 			remove_modifier = msi_dsai_pm_ms_member_2
 			remove_modifier = msi_dsai_pm_ms_member_3
 			remove_modifier = msi_dsai_pm_ms_member_4
 			remove_modifier = msi_dsai_pm_ms_member_5
-			remove_modifier = msi_dsai_pm_ms_joint
 			remove_modifier = msi_dsai_pm_ms_member_6
 			remove_modifier = msi_dsai_pm_ms_member_7
 			remove_modifier = msi_dsai_pm_ms_member_8
 		}
 	}
 
-	every_owned_planet = {
+	every_owned_colony = {
 		remove_modifier = msi_dsai_pm_ms_member_1
 		remove_modifier = msi_dsai_pm_ms_member_2
 		remove_modifier = msi_dsai_pm_ms_member_3
@@ -1258,6 +1457,44 @@ msi_dsai_ms_cleanup = {
 		remove_modifier = msi_dsai_pm_ms_member_8
 		set_variable = { which = msi_dsai_ms_owner value = 0 }
 	}
+
+	# 主席增益（八份）一并卸除
+	remove_modifier = msi_dsai_ms_chair_buff_1
+	remove_modifier = msi_dsai_ms_chair_buff_2
+	remove_modifier = msi_dsai_ms_chair_buff_3
+	remove_modifier = msi_dsai_ms_chair_buff_4
+	remove_modifier = msi_dsai_ms_chair_buff_5
+	remove_modifier = msi_dsai_ms_chair_buff_6
+	remove_modifier = msi_dsai_ms_chair_buff_7
+	remove_modifier = msi_dsai_ms_chair_buff_8
+
+	# 变量复位：已消亡标记、计数、各类临时目标与统计
+	set_variable = { which = msi_dsai_ms_dead_1 value = 0 }
+	set_variable = { which = msi_dsai_ms_dead_2 value = 0 }
+	set_variable = { which = msi_dsai_ms_dead_3 value = 0 }
+	set_variable = { which = msi_dsai_ms_dead_4 value = 0 }
+	set_variable = { which = msi_dsai_ms_dead_5 value = 0 }
+	set_variable = { which = msi_dsai_ms_dead_6 value = 0 }
+	set_variable = { which = msi_dsai_ms_dead_7 value = 0 }
+	set_variable = { which = msi_dsai_ms_dead_8 value = 0 }
+	set_variable = { which = msi_dsai_ms_dead_count value = 0 }
+	set_variable = { which = msi_dsai_ms_target value = 0 }
+	set_variable = { which = msi_dsai_ms_replacement value = 0 }
+	set_variable = { which = msi_dsai_ms_tp_count value = 0 }
+	set_variable = { which = msi_dsai_ms_replaced value = 0 }
+	set_variable = { which = msi_dsai_ms_selected value = 0 }
+	set_variable = { which = msi_dsai_ms_biennial_timer value = 0 }
+
+	# 殖民地统计清零
+	set_variable = { which = msi_dsai_ms_planets_1 value = 0 }
+	set_variable = { which = msi_dsai_ms_planets_2 value = 0 }
+	set_variable = { which = msi_dsai_ms_planets_3 value = 0 }
+	set_variable = { which = msi_dsai_ms_planets_4 value = 0 }
+	set_variable = { which = msi_dsai_ms_planets_5 value = 0 }
+	set_variable = { which = msi_dsai_ms_planets_6 value = 0 }
+	set_variable = { which = msi_dsai_ms_planets_7 value = 0 }
+	set_variable = { which = msi_dsai_ms_planets_8 value = 0 }
+	set_variable = { which = msi_dsai_ms_planets_joint value = 0 }
 
 	remove_country_flag = msi_dsai_ms_initialized
 }
@@ -1293,7 +1530,14 @@ msi_dsai_ms_sanction_target = {
 	if = { limit = { check_variable = { which = msi_dsai_ms_selected value = 6 } } msi_dsai_ms_sat_change = { VAR = msi_dsai_ms_sat_6 VALUE = @msi_dsai_ms_sat_woo } }
 	if = { limit = { check_variable = { which = msi_dsai_ms_selected value = 7 } } msi_dsai_ms_sat_change = { VAR = msi_dsai_ms_sat_7 VALUE = @msi_dsai_ms_sat_woo } }
 	if = { limit = { check_variable = { which = msi_dsai_ms_selected value = 8 } } msi_dsai_ms_sat_change = { VAR = msi_dsai_ms_sat_8 VALUE = @msi_dsai_ms_sat_woo } }
-	add_modifier = { modifier = msi_dsai_ms_sanctioned days = 3600 }
+	if = { limit = { check_variable = { which = msi_dsai_ms_target value = 1 } } add_modifier = { modifier = msi_dsai_ms_sanctioned_1 days = 3600 } }
+	if = { limit = { check_variable = { which = msi_dsai_ms_target value = 2 } } add_modifier = { modifier = msi_dsai_ms_sanctioned_2 days = 3600 } }
+	if = { limit = { check_variable = { which = msi_dsai_ms_target value = 3 } } add_modifier = { modifier = msi_dsai_ms_sanctioned_3 days = 3600 } }
+	if = { limit = { check_variable = { which = msi_dsai_ms_target value = 4 } } add_modifier = { modifier = msi_dsai_ms_sanctioned_4 days = 3600 } }
+	if = { limit = { check_variable = { which = msi_dsai_ms_target value = 5 } } add_modifier = { modifier = msi_dsai_ms_sanctioned_5 days = 3600 } }
+	if = { limit = { check_variable = { which = msi_dsai_ms_target value = 6 } } add_modifier = { modifier = msi_dsai_ms_sanctioned_6 days = 3600 } }
+	if = { limit = { check_variable = { which = msi_dsai_ms_target value = 7 } } add_modifier = { modifier = msi_dsai_ms_sanctioned_7 days = 3600 } }
+	if = { limit = { check_variable = { which = msi_dsai_ms_target value = 8 } } add_modifier = { modifier = msi_dsai_ms_sanctioned_8 days = 3600 } }
 	msi_dsai_ms_sat_sync = yes
 }
 # 轮值主席 buff 同步：移除全部旧的，按当前主席挂载对应 buff
@@ -1325,14 +1569,42 @@ msi_dsai_ms_woo_target = {
 	if = { limit = { check_variable = { which = msi_dsai_ms_target value = 6 } } msi_dsai_ms_sat_change = { VAR = msi_dsai_ms_sat_6 VALUE = @msi_dsai_ms_sat_woo } }
 	if = { limit = { check_variable = { which = msi_dsai_ms_target value = 7 } } msi_dsai_ms_sat_change = { VAR = msi_dsai_ms_sat_7 VALUE = @msi_dsai_ms_sat_woo } }
 	if = { limit = { check_variable = { which = msi_dsai_ms_target value = 8 } } msi_dsai_ms_sat_change = { VAR = msi_dsai_ms_sat_8 VALUE = @msi_dsai_ms_sat_woo } }
-	if = { limit = { check_variable = { which = msi_dsai_ms_selected value = 1 } } msi_dsai_ms_sat_change = { VAR = msi_dsai_ms_sat_1 VALUE = -@msi_dsai_ms_sat_woo } }
-	if = { limit = { check_variable = { which = msi_dsai_ms_selected value = 2 } } msi_dsai_ms_sat_change = { VAR = msi_dsai_ms_sat_2 VALUE = -@msi_dsai_ms_sat_woo } }
-	if = { limit = { check_variable = { which = msi_dsai_ms_selected value = 3 } } msi_dsai_ms_sat_change = { VAR = msi_dsai_ms_sat_3 VALUE = -@msi_dsai_ms_sat_woo } }
-	if = { limit = { check_variable = { which = msi_dsai_ms_selected value = 4 } } msi_dsai_ms_sat_change = { VAR = msi_dsai_ms_sat_4 VALUE = -@msi_dsai_ms_sat_woo } }
-	if = { limit = { check_variable = { which = msi_dsai_ms_selected value = 5 } } msi_dsai_ms_sat_change = { VAR = msi_dsai_ms_sat_5 VALUE = -@msi_dsai_ms_sat_woo } }
-	if = { limit = { check_variable = { which = msi_dsai_ms_selected value = 6 } } msi_dsai_ms_sat_change = { VAR = msi_dsai_ms_sat_6 VALUE = -@msi_dsai_ms_sat_woo } }
-	if = { limit = { check_variable = { which = msi_dsai_ms_selected value = 7 } } msi_dsai_ms_sat_change = { VAR = msi_dsai_ms_sat_7 VALUE = -@msi_dsai_ms_sat_woo } }
-	if = { limit = { check_variable = { which = msi_dsai_ms_selected value = 8 } } msi_dsai_ms_sat_change = { VAR = msi_dsai_ms_sat_8 VALUE = -@msi_dsai_ms_sat_woo } }
-	add_modifier = { modifier = msi_dsai_ms_wooed years = 5 }
+	if = { limit = { check_variable = { which = msi_dsai_ms_selected value = 1 } } msi_dsai_ms_sat_change = { VAR = msi_dsai_ms_sat_1 VALUE = @msi_dsai_ms_sat_woo_neg } }
+	if = { limit = { check_variable = { which = msi_dsai_ms_selected value = 2 } } msi_dsai_ms_sat_change = { VAR = msi_dsai_ms_sat_2 VALUE = @msi_dsai_ms_sat_woo_neg } }
+	if = { limit = { check_variable = { which = msi_dsai_ms_selected value = 3 } } msi_dsai_ms_sat_change = { VAR = msi_dsai_ms_sat_3 VALUE = @msi_dsai_ms_sat_woo_neg } }
+	if = { limit = { check_variable = { which = msi_dsai_ms_selected value = 4 } } msi_dsai_ms_sat_change = { VAR = msi_dsai_ms_sat_4 VALUE = @msi_dsai_ms_sat_woo_neg } }
+	if = { limit = { check_variable = { which = msi_dsai_ms_selected value = 5 } } msi_dsai_ms_sat_change = { VAR = msi_dsai_ms_sat_5 VALUE = @msi_dsai_ms_sat_woo_neg } }
+	if = { limit = { check_variable = { which = msi_dsai_ms_selected value = 6 } } msi_dsai_ms_sat_change = { VAR = msi_dsai_ms_sat_6 VALUE = @msi_dsai_ms_sat_woo_neg } }
+	if = { limit = { check_variable = { which = msi_dsai_ms_selected value = 7 } } msi_dsai_ms_sat_change = { VAR = msi_dsai_ms_sat_7 VALUE = @msi_dsai_ms_sat_woo_neg } }
+	if = { limit = { check_variable = { which = msi_dsai_ms_selected value = 8 } } msi_dsai_ms_sat_change = { VAR = msi_dsai_ms_sat_8 VALUE = @msi_dsai_ms_sat_woo_neg } }
+	if = { limit = { check_variable = { which = msi_dsai_ms_target value = 1 } } add_modifier = { modifier = msi_dsai_ms_wooed_1 years = 5 } }
+	if = { limit = { check_variable = { which = msi_dsai_ms_target value = 2 } } add_modifier = { modifier = msi_dsai_ms_wooed_2 years = 5 } }
+	if = { limit = { check_variable = { which = msi_dsai_ms_target value = 3 } } add_modifier = { modifier = msi_dsai_ms_wooed_3 years = 5 } }
+	if = { limit = { check_variable = { which = msi_dsai_ms_target value = 4 } } add_modifier = { modifier = msi_dsai_ms_wooed_4 years = 5 } }
+	if = { limit = { check_variable = { which = msi_dsai_ms_target value = 5 } } add_modifier = { modifier = msi_dsai_ms_wooed_5 years = 5 } }
+	if = { limit = { check_variable = { which = msi_dsai_ms_target value = 6 } } add_modifier = { modifier = msi_dsai_ms_wooed_6 years = 5 } }
+	if = { limit = { check_variable = { which = msi_dsai_ms_target value = 7 } } add_modifier = { modifier = msi_dsai_ms_wooed_7 years = 5 } }
+	if = { limit = { check_variable = { which = msi_dsai_ms_target value = 8 } } add_modifier = { modifier = msi_dsai_ms_wooed_8 years = 5 } }
 	msi_dsai_ms_sat_sync = yes
+}
+# rebellion: a member at zero satisfaction breaks away from the original country
+# rebellion: a member at zero satisfaction breaks away from the original country
+msi_dsai_ms_rebel_breakout = {
+	set_variable = { which = msi_dsai_ms_dead_count value = 0 }
+	if = { limit = { check_variable = { which = msi_dsai_ms_dead_1 value = 1 } } change_variable = { which = msi_dsai_ms_dead_count value = 1 } }
+	if = { limit = { check_variable = { which = msi_dsai_ms_dead_2 value = 1 } } change_variable = { which = msi_dsai_ms_dead_count value = 1 } }
+	if = { limit = { check_variable = { which = msi_dsai_ms_dead_3 value = 1 } } change_variable = { which = msi_dsai_ms_dead_count value = 1 } }
+	if = { limit = { check_variable = { which = msi_dsai_ms_dead_4 value = 1 } } change_variable = { which = msi_dsai_ms_dead_count value = 1 } }
+	if = { limit = { check_variable = { which = msi_dsai_ms_dead_5 value = 1 } } change_variable = { which = msi_dsai_ms_dead_count value = 1 } }
+	if = { limit = { check_variable = { which = msi_dsai_ms_dead_6 value = 1 } } change_variable = { which = msi_dsai_ms_dead_count value = 1 } }
+	if = { limit = { check_variable = { which = msi_dsai_ms_dead_7 value = 1 } } change_variable = { which = msi_dsai_ms_dead_count value = 1 } }
+	if = { limit = { check_variable = { which = msi_dsai_ms_dead_8 value = 1 } } change_variable = { which = msi_dsai_ms_dead_count value = 1 } }
+	msi_dsai_ms_rebel_check = { N = 1 }
+	msi_dsai_ms_rebel_check = { N = 2 }
+	msi_dsai_ms_rebel_check = { N = 3 }
+	msi_dsai_ms_rebel_check = { N = 4 }
+	msi_dsai_ms_rebel_check = { N = 5 }
+	msi_dsai_ms_rebel_check = { N = 6 }
+	msi_dsai_ms_rebel_check = { N = 7 }
+	msi_dsai_ms_rebel_check = { N = 8 }
 }
