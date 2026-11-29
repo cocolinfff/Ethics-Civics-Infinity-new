@@ -20,9 +20,16 @@ msi_dsai_wupingheng_refresh = {
 
 		every_owned_leader = {
 			limit = { is_councilor = yes }
-			change_variable = {
-				which = msi_dsai_wupingheng_count
-				value = value:leader_num_negative_leader_trait_tiers
+			# change_variable 改的是「当前 scope 自己」的变量。原先在领袖 scope 里
+			# 直接改 msi_dsai_wupingheng_count，只会写到每个领袖身上，
+			# 国家变量恒为 0，五档判定永远不成立。
+			# 回到国家 scope 累加，value 用 prev 指回该领袖再取层数
+			# （同原版 forceofwill_events.txt 的 root / prev.value 写法）。
+			owner = {
+				change_variable = {
+					which = msi_dsai_wupingheng_count
+					value = prev.value:leader_num_negative_leader_trait_tiers
+				}
 			}
 		}
 
