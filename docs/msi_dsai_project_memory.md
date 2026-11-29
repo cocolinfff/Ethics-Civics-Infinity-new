@@ -68,6 +68,24 @@
 - **2026-11-29**：`docs/学习笔记/04_原版planet与colony用法.md` 完成（763 行 / 12 章）——planet / colony / carrier 三层关系、迭代器与触发器全表、“原版 0 处”易错名对照、colony_type 选择机制与 `@stickiness`、自动化三目录、殖民 on_action 钩子、5 个可抄模板。
 - **2026-11-29**：同上笔记第五章扩充为 `carrier_event` 专项比对——定义 1115 : 14、调用 774 : 1；`planet_event` 14 个定义全 `hide_window` 无窗口能力；`pre_triggers` 实测只有 `carrier_event`（208）与 `country_event`（3）在用；三类事件字段对照表；载体边界实测含恒星（`nomads.4500`）。
 - **2026-11-29**：`docs/学习笔记/05_长句文本风格与行文规范.md` 完成（317 行 / 12 章）——原版 vs 本模组句法基线（原版平均 30.1 字、60+ 字占 3.6%；模组 41～45 字、占 14～21%）、长句三条结构公式、SKILL 五种文体、长句骨架七条、禁用清单与实测命中率、破折号两用、半文言适用边界、四组改写对照、12 条自检。
+- **2026-11-29**：莉莉丝·米娅三十年后续事件建成——`events/msi_dsai_lilith_gift_events.txt`（namespace `msi_dsai_lilith`，`.1` 定时检查领袖 flag `lilith_mia`、`.2` 赠舰）、`common/global_ship_designs/msi_dsai_paragon_designs.txt`（`NAME_Avatar`，`ship_size = large_ship_fallen_empire`，照抄 `NAME_Beta` 配置）。挂钩在用户手写 `events/lilith_mia_events.txt` 的 `lilith_mia.15` 两个 option（HIRE / DISMISS）里，各加 `set_leader_flag = lilith_mia` 与 `country_event = { id = msi_dsai_lilith.1 days = 10800 }`。因 `large_ship_fallen_empire` 是 `is_designable = no`，用 `create_ship = { design = NAME_Avatar }` 直接引用全局设计，不经 `create_ship_design`。本地化并入两个 `传奇领袖文本覆盖_l_*.yml`（各 315 key）。
+- **2026-11-29（更正上一条）**：莉莉丝赠礼改为 `years = 30` 计时（原 `days = 10800`，`country_event` 调用支持 `years` 参数，原版 `infernals.2531` 等有先例）；舰船改引用原版全局设计 `NAME_Eternal`（`ship_size = massive_ship_fallen_empire`），自建设计文件 `common/global_ship_designs/msi_dsai_paragon_designs.txt` 已删除；本地化移除 `NAME_Avatar`（各 314 key），事件文本改为“永恒”/“the Eternal”。
+- **2026-11-29**：计时单位约定——用户说“经过 xx 年”用 `years = xx`，说“经过 xx 日/天”用 `days = xx`，不跨单位换算；规则已写入 `~/.dsh/AGENTS.md`「事件计时的单位按用户说法走」。
+- **2026-11-29**：`msi_dsai_lilith.2` 按原版典范领袖事件风格重写（样本：`paragon.30` 凝望者、`paragon.31` 飞船）——标题改具象名词「永恒」；desc 改为先叙述发现再引对话；引语缩短；删掉煽情句。改 5 个 key（name/desc/a/b/b.response），中英同步，两文件各 314 key。
+- **2026-11-29**：`msi_dsai_lilith.2` 二次重写并调整事件格式——`msi_dsai_lilith.1` 保存领袖实时引用 `msi_dsai_lilith_leader`；`.2` 加 `trigger = { exists = event_target:msi_dsai_lilith_leader }`、`picture_event_data`（portrait + `room = ethic_spaceship_room`）、`immediate` 设 `gift_shown`；选项 a 加 `custom_tooltip`（`.a.tooltip`，引用 `$NAME_Eternal$`）。标题改「交付 / Handover」。两文件各 315 key。
+- **2026-11-29**：按当前中文重译 `msi_dsai_lilith.2` 英文 6 个 key（name/desc/a/a.tooltip/b/b.response）——英文标题 Handover，装备词用 energy lances / disruptors / dark matter deflectors；英文文件 315 key、`\\n` 0、`\"` 89。
+- **2026-11-29**：用户手改了中文版 `msi_dsai_lilith.2`（星港海关恐慌、入港请求、学生旗舰等新内容），英文按新版重译：desc 三段改为海关恐慌 + 入港请求 + 台词；b 改为 “What is this ship?”；b.response 补上“教廷最先进主力舰、舰队长是她的学生、留下旗舰”一段。英文文件 315 key、`\\n` 0、`\"` 85。
+- **2026-11-29**：分析本模组手写领袖事件格式（样本 `lilith_mia.15`、`ethic_paragon.51000`、`ethic_easter.3`）——对话正文不加引号；动作/神态用 `§H...§!` 包裹并独立成段（前后 `\n\n`）；`catch_phrase` 是例外，仍用中文引号。据此去掉 AM-001 与苏共 12 个对话类 key 的引号（中文 `“”`、英文 `\"`），两文件各 315 key、`\\n` 0。
+- **2026-11-29**：`docs/学习笔记/06_领袖事件文本格式.md` 完成——手写样本 163 key 实测：56 个 desc/response 中 8 个含中文引号且全为术语强调、23 个用 `§H`、7 个 catch_phrase 中 6 个带引号；记录三类段落结构、颜色码分工、段落节奏、与原版 paragon 的差异、7 条自检清单、AM-001/苏 12 key 改写前后对照。
+- **2026-11-29**：`msi_dsai_am001.11` 改为第三人称报告体——标题“接触报告 / Contact Report”，主体由“我们”换成“调查组”，按“报告抬头 → 目标位置与外形 → 接驳与首次通讯 → 自述记录 → 承认异常现象 → 调查组建议”组织；台词按用户手写版原样保留，作通讯记录引出；选项改为“安排一次面谈 / 要求提供证据”。4 个 key，中英同步，两文件仍各 315 key。
+- **2026-11-29**：按用户手改后的中文重译 `msi_dsai_am001.12` 全部 10 个 key——关键差异：处理速度“四亿倍”译 four hundred million times（旧译 forty thousand 有误）；desc 开头改 “Forget it.”；a.response 补“Do you really not remember?”与“The frequency was terrifying, you know?”；c.response 精简为三句。英文 315 key、`\\n` 0。
+- **2026-11-29**：`msi_dsai_su.10` 加人类物种差分文本——事件 desc 拆成两个 triggered 块（`owner = { is_human_species = yes }` → 新 key `msi_dsai_su.10.desc.human`；其余走原 `msi_dsai_su.10.desc`）。差分内容：人类帝国辨认出墙上字是字迹模糊的中文，测年结果比人类文明最早记录更早。两文件各 316 key。
+- **2026-11-29**：`msi_dsai_su.11` 同样加人类差分——新 key `msi_dsai_su.11.desc.human`：人类帝国认出休眠舱按人类身形制造、舱门内侧有中文“请按时醒来”、舱壁测年比人类文明更早。同时英文主文本按用户手改后的中文同步（name → Ancient Stasis Pod、desc 重译、a → Bring her back.）。两文件各 317 key。
+- **2026-11-29**：`msi_dsai_su.12.desc` 的占位“科学官xxx”改为 `科学官[leader.GetName]`，英文 `Science Officer [leader.GetName]`；写法取自原版考古事件 `arcsite.2000`（fleet_event 中 `leader` 即执行考古任务的科研船领袖）。英文 name/desc 同时按当前中文同步（name → Myriad Years）。两文件各 317 key。
+- **2026-11-29**：`msi_dsai_su.13.desc` 按手写风格重写（笔记 06 三条：对话无引号、`§H` 动作独立成段、短句）——加冷气涌出与“看手→抬眼”的动作细节，第二节 `§H` 写“她把这几句话重复了三遍”，收尾沿用留白式短句。英文同步；b 选项改为 Take the data and let her return to stasis.。两文件各 317 key。
+- **2026-11-29（用户规则修正）**：**密集分段 + `§H` 动作神态只用于领袖对话事件**（招募窗口、与领袖面谈，如 `lilith_mia.15`、`msi_dsai_am001.12`）；考古阶段、异常、遭遇等普通事件按常规写：2～3 段、叙述连贯、`§H` 0～1 处、台词以转述或短引为主。已据此把 `msi_dsai_su.13.desc` 从 9 段收敛为 3 段；`docs/学习笔记/06_领袖事件文本格式.md` 第五节改为类型对照表，自检清单增至 8 条（首条即判断事件类型）。
+- **2026-11-29**：按当前中文重译 `msi_dsai_su.10` 全部 4 个 key（name/desc/desc.human/a），英文同步改为 2～3 段普通事件写法，去掉旧的 `§H` 动作段；human 差分同步（认出中文、字迹模糊、测年更早）。两文件各 317 key。
+- **2026-11-29**：按当前中文重译 `msi_dsai_su.11.desc.human`——用户已把中文差分简化为“与主文本同结构、只把雌性哺乳动物换成人类女性”，英文旧版仍带“舱体按人类身形/请按时醒来/测年”三段，已删掉并按新中文重译。两文件各 317 key。
 
 ---
 

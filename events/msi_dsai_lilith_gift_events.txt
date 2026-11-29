@@ -1,0 +1,92 @@
+# Lilith Mia follow-up: 30 years after she joins, she hands over the Eternal.
+# The timer starts in lilith_mia.15 (HIRE / DISMISS options), which also sets the
+# leader flag lilith_mia used to verify she is still in service.
+
+namespace = msi_dsai_lilith
+
+# Hidden check. Fires 30 years after Lilith joins the empire.
+country_event = {
+	id = msi_dsai_lilith.1
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		any_owned_leader = { has_leader_flag = lilith_mia }
+		exists = capital_scope
+	}
+
+	immediate = {
+		# Keep a live reference so the gift event can show her portrait.
+		any_owned_leader = {
+			limit = { has_leader_flag = lilith_mia }
+			save_global_event_target_as = msi_dsai_lilith_leader
+		}
+		country_event = { id = msi_dsai_lilith.2 }
+	}
+}
+
+# The gift itself.
+country_event = {
+	id = msi_dsai_lilith.2
+	title = "msi_dsai_lilith.2.name"
+	desc = "msi_dsai_lilith.2.desc"
+	picture = GFX_evt_ship_in_orbit
+	show_sound = event_ship_thrusters
+	location = capital_scope
+
+	is_triggered_only = yes
+
+	trigger = {
+		exists = event_target:msi_dsai_lilith_leader
+	}
+
+	picture_event_data = {
+		portrait = event_target:msi_dsai_lilith_leader
+		room = ethic_spaceship_room
+	}
+
+	immediate = {
+		set_country_flag = msi_dsai_lilith_gift_shown
+	}
+
+	option = {
+		name = msi_dsai_lilith.2.a
+		custom_tooltip = msi_dsai_lilith.2.a.tooltip
+		hidden_effect = {
+			set_country_flag = msi_dsai_lilith_gift_received
+			# Vanilla global design NAME_Eternal (massive_ship_fallen_empire).
+			# The size is is_designable = no, so it is referenced directly instead
+			# of being copied through create_ship_design.
+			create_fleet = {
+				name = "NAME_Eternal"
+				settings = {
+					can_upgrade = no
+					can_change_composition = no
+					can_change_leader = yes
+					can_disband = yes
+					spawn_debris = yes
+				}
+				effect = {
+					set_owner = root
+					create_ship = {
+						design = NAME_Eternal
+						name = "NAME_Eternal"
+						prefix = no
+						upgradable = no
+					}
+					set_location = {
+						target = root.capital_scope
+						distance = 1
+						angle = random
+					}
+				}
+			}
+		}
+	}
+
+	option = {
+		name = msi_dsai_lilith.2.b
+		response_text = msi_dsai_lilith.2.b.response
+		is_dialog_only = yes
+	}
+}
