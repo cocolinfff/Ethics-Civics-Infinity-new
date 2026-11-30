@@ -57,6 +57,9 @@
 | 概念标签适用范围 | 只给六类理念：主题理念 / 政治结构 / 次主题理念 / 国民文化 / 宗教教义 / 独特技术 | 企业理念、格式塔理念、原版覆盖版也硬挂 | 用户设定 2026-11-30；实测 172/406 挂、234 不挂 | 高 |
 | demand 的 potential 语义 | 决定该条诉求是否出现在派系界面；同 title 的多条 demand 不会自动合并 | 以为同 title 的几个 demand 只显示一条 | 原版 `common/pop_faction_types/99_documentation.txt` 第 83 行；原版 14 个派系文件同 faction 内同 title 重复 0 组 | 高 |
 | 派系诉求档位互斥 | 同一派系内同 title 的多条 demand，potential 必须两两互斥；低档用 `NOT = { 高档条件 }` 排除 | 同 title 多条 demand 的 potential 重叠（界面并列显示同一诉求的多个数值档） | 本次实测 `common/pop_faction_types/00_{isolationist,revolutionary,socialists,competitors,pioneer,totalitarian}.txt` | 高 |
+| 领袖职业肖像背景 | `paragon_background_selector = "paragon_background_selector"`，4.6 起四个基础职业都写 | 省略该字段（领袖背景肖像不显示） | 原版 `common/leader_classes/00_base_classes.txt`；README 第 47 行；资产在 `gfx/portraits/asset_selectors/paragon_backgrounds.txt` | 高 |
+| AI 领袖岗位位置类型 | `ai_location_weight` 的 From 为 colony / ship / galactic_community / federation / ideology；4.6 原版判定用 `is_scope_type = colony` | `is_scope_type = planet`（4.6 殖民地 scope 判定不命中） | 原版 4.6 README 第 132～137 行；原版 `00_base_classes.txt` | 高 |
+| 领袖背景权重 | 4.6 起写在 pop category / job 上的 `leader_background_weight`、`leader_background_class_weight`、`leader_background_ethic_weight` | 继续在 ethic / civic / leader class 里写 `leader_background_job_weight`（仍加载，文档标注应避免） | Patch 4.6 Modding 段；原版 README 第 144、290 行 | 高 |
 
 ---
 
@@ -102,6 +105,8 @@
 - **2026-11-30**：`docs/学习笔记/07_国民理念文本写法.md` 完成（540 余行 / 12 章）——原版 264 段 desc 与本模组 371 段的实测基线（均长 45.8 vs 50.6 字、句均 27.3 vs 40.4 字、一句成段 34% vs 74%、两句成段 40% vs 20%）、四层文本分工（名字／desc／`civic_tooltip_*_effects`／前置条件行）、原版四模板与模组六手法、六个概念标签与三种名字颜色壳（`§H§Y` 政治结构／`§E§H` 主题理念／`§Y§E` 次主题）、5.5 变体文本换主语不换事实、81 个同 key 改写对照、六套可直接套的模板（另有 5.2 命名法）、12 条自检与 9 条实测错误（含英文侧残留中文、`$gov_cegacorporation$` 拼错）。统计脚本留在 `.mem/civic_study/`。
 - **2026-11-30**：修复星空铁幕与赡养上帝起源的第一次接触无限循环——两个起源把国家切成 `primitive` / `eci_primitive` 时只删了星港舰队、留着星港本体，别国发现后建立第一次接触站点，而这两种类型在 `set_first_contact_starting_stage` 里没有 path，站点卡死并反复触发 `first_contact.1`。改 `events/origin_events.txt` 三处：`eci_origin_galaxy_iron_curtain.0`、`taking_care_of_god.0` 改为 `every_owned_starbase = { ship = { destroy_fleet = this } }` + `every_owned_fleet = { delete_fleet = this }`；`taking_care_of_god.4` 末尾补 `set_country_type = default`（stage 5 建轨道站后不再留卡死窗口）。日志见 `docs/任务日志/2026-11-30_第一次接触循环修复.md`。
 - **2026-11-30**：修复派系界面“同一诉求不同档位重复出现”——6 个派系文件中同 title 的多条 demand 的 potential 未互斥（socialists 两条无 potential、isolationist/revolutionary 的 10 档包含 5 档的 shared_burden、competitors/pioneer/totalitarian 用 `any_owned_species`/`any_owned_pop_group` 存在量词分档、pioneer 与 socialists 的民主档位重叠）。按四条生活水平 DESC 的档位归属重排 potential，低档统一加 `NOT = { 高档条件 }`，并修正 totalitarian 第三档 trigger 的 `normal AND (academic OR normal)` 笔误。日志见 `docs/任务日志/2026-11-30_派系诉求档位重复修复.md`。
+- **2026-12-01**：领袖职业（leader_classes）4.6 适配——对比原版 4.6 `00_base_classes.txt`/`00_README.txt` 与模组 `领袖类型覆盖.txt`：补 official 的 `can_crew_cultural_envoy`、`can_be_ideology_advocate`，三个职业补 `paragon_background_selector`；`ai_location_weight` 的 `is_scope_type = planet` 全改 `colony`，official 补意识形态岗位（+30、技能加权）与文化使节船（+20）权重；`leader_base_cost.txt` 改为 4.6 的单一 `unity × value:leader_cost`；`leader_base_upkeep.txt` 按 4.6 重写，补 twister 国策减半与蜂巢/机器分支，保留模组无政府主义分支。日志见 `docs/任务日志/2026-12-01_领袖职业4.6适配.md`。
+- **2026-12-01**：`docs/学习笔记/09_领袖职业写法.md` 完成（401 行 / 10 章）——职业是什么（能力布尔、资源、上限、兼容、AI、生成偏好五组字段）、四基础职业对照、领袖生成四步顺序（物种→人口组→思潮→职业）、三组新背景权重字段、职业生成的修正器（国家/领袖作用域）、4.6 变更九项与本模组处理、写法规范与九条验收清单。
 
 ---
 
