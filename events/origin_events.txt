@@ -3363,6 +3363,14 @@ country_event = {
         set_pre_ftl_age = atomic_age
         set_country_flag = atomic_age
         set_country_flag = recently_advanced
+        # 【bug 修复】原版 primitive 国家没有任何太空资产。若保留星港或舰队，别国舰船一进星系
+        # 就会“发现”本国并开启第一次接触站点；而 primitive 在 vanilla 的
+        # set_first_contact_starting_stage 里没有对应 path，站点拿不到阶段，
+        # 会卡在第一步反复触发 first_contact.1（第一次接触无限循环）。
+        # 星港按原版 make_system_ownerless_effect 的写法销毁（见 common/scripted_effects/nomads_effects.txt）。
+        every_owned_starbase = { ship = { destroy_fleet = this } }
+        every_owned_fleet = { delete_fleet = this }
+
         capital_scope = {
             remove_all_buildings = yes
             add_building = building_primitive_capital
@@ -3373,13 +3381,6 @@ country_event = {
             add_building = building_luxury_residence
             add_deposit = d_decrepit_dwellings
             add_deposit = d_failing_infrastructure
-            solar_system = {
-                    # 【本模组修改】星系里可能还没有星港（刚开局/已被摧毁），直接切 starbase 作用域会报 Invalid context switch
-                    if = {
-                        limit = { exists = starbase }
-                        starbase = { fleet = { delete_fleet = this } }
-                    }
-            }
         }
         add_modifier = { modifier = patent_protection years = 99 }
         add_modifier = { modifier = energy_revolution years = 99 }
@@ -3523,15 +3524,13 @@ country_event = {
     immediate = {
         set_country_type = eci_primitive
         start_situation = { type = taking_care_of_god }
-        capital_scope = {
-            solar_system = {
-                    # 【本模组修改】星系里可能还没有星港（刚开局/已被摧毁），直接切 starbase 作用域会报 Invalid context switch
-                    if = {
-                        limit = { exists = starbase }
-                        starbase = { fleet = { delete_fleet = this } }
-                    }
-            }
-        }
+        # 【bug 修复】同 origin_galaxy_iron_curtain：原版 primitive / 本模组 eci_primitive 国家都不应拥有太空资产。
+        # 若保留星港或舰队，别国舰船一进星系就会“发现”本国并开启第一次接触站点；而这两种国家类型
+        # 在 vanilla 的 set_first_contact_starting_stage 里都没有对应 path，站点拿不到阶段，
+        # 会卡在第一步反复触发 first_contact.1（第一次接触无限循环）。
+        # 星港按原版 make_system_ownerless_effect 的写法销毁（见 common/scripted_effects/nomads_effects.txt）。
+        every_owned_starbase = { ship = { destroy_fleet = this } }
+        every_owned_fleet = { delete_fleet = this }
         if = {
             limit = { is_ai = no }
             give_physics_research_option_tier_5_effect = yes
@@ -3780,6 +3779,11 @@ situation_event = {
                     }
                 }
             }
+            # 【bug 修复】stage 5 已经建起轨道站与科研船；只要还是 eci_primitive，
+            # 别国发现这些资产后建立的第一次接触站点就没有可走的 path，会卡死循环
+            # （见 taking_care_of_god.0 的说明）。本阶段文本已写明“准备好探索宇宙”，
+            # 提前切回 default，让站点按 default_stage_1 正常推进；.5 里的同名切换保留不动。
+            set_country_type = default
         }
     }
     option = {

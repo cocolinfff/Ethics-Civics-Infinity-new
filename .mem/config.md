@@ -1,7 +1,7 @@
 ---
 # ── 档位区（agent 不可经文件工具改写；档位只经 whale_set_profile 或快捷条） ──
-style_tier: t2
-rigor_tier: l3
+style_tier: t1
+rigor_tier: l1
 auto_adjust: true
 mem_enabled: true
 polish_enabled: true

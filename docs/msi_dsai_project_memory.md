@@ -47,6 +47,16 @@
 | 事件文体 | 五种择一：政府报告 / 学术报告 / 宗教布道 / 新闻公告 / 行政档案 | 一篇里混用多种文体 | `SKILL.md`（msi-society-event-writer） | 高 |
 | 破折号两用 | 行首单个 `—` 做效果列表符；句中 `——` 只做同位语补充 | 句中 `——` 做解释或转折 | 原版实测 + `SKILL.md` | 高 |
 | 半文言边界 | 只用于宗教 / 灵性语境；分号密度压到每万字 10 以内 | 公文、新闻用半文言；靠分号串联 | `forceofwill` 实测分号 32.7/万字（原版 1.6） | 高 |
+| 理念文本三层 | `civic_xxx_desc`（社会性格）+ `civic_tooltip_xxx_effects`（机制）+ 自动 modifier tooltip | 把修正数值手写进 effects（会重复显示） | 原版 124 条 desc 实测 + AGENTS.md | 高 |
+| 理念 desc 长度 | 35～55 字、1～2 句，骨架「这个 XX + 信奉什么 + 什么结果」 | 超 60 字、混机制名、第二人称「你」 | 原版均值 35.2 字、本模组 47.8 字 | 高 |
+| 理念概念链接 | desc 开头 `['concept_xxx']`（本模组 42% 在用） | 塞在句中、key 未定义 | 本模组实测 172/406；原版 0 条，属自创写法 | 中 |
+| 理念 effects 条目 | 1～4 条，顺序「限制 → 收益 → 代价」 | 超过 6 条、合并成一句 | 原版均 1.7 条、本模组 2.5 条 | 高 |
+| 理念文本四层（取代上条「三层」） | 名字 / 描述 / 效果行（`civic_tooltip_*_effects`）/ 前置条件行 | 只记三层、把【修正】写进效果行 | 07 全量口径 984 键实测 | 高 |
+| 理念并句 | 一段 desc 写两句（原版 40% 两句、34% 一句） | 用逗号把两句粘成一句（模组 74% 一句成段） | 07 实测 264 段 vs 371 段 | 高 |
+| 理念 desc 长度口径 | 均长 45.8 字（原版）/ 50.6（模组），写作区间 35～55 | 超 60 字 | 07 全量 264 段；06 的单文件口径 35.2 字已作废 | 高 |
+| 概念标签适用范围 | 只给六类理念：主题理念 / 政治结构 / 次主题理念 / 国民文化 / 宗教教义 / 独特技术 | 企业理念、格式塔理念、原版覆盖版也硬挂 | 用户设定 2026-11-30；实测 172/406 挂、234 不挂 | 高 |
+| demand 的 potential 语义 | 决定该条诉求是否出现在派系界面；同 title 的多条 demand 不会自动合并 | 以为同 title 的几个 demand 只显示一条 | 原版 `common/pop_faction_types/99_documentation.txt` 第 83 行；原版 14 个派系文件同 faction 内同 title 重复 0 组 | 高 |
+| 派系诉求档位互斥 | 同一派系内同 title 的多条 demand，potential 必须两两互斥；低档用 `NOT = { 高档条件 }` 排除 | 同 title 多条 demand 的 potential 重叠（界面并列显示同一诉求的多个数值档） | 本次实测 `common/pop_faction_types/00_{isolationist,revolutionary,socialists,competitors,pioneer,totalitarian}.txt` | 高 |
 
 ---
 
@@ -68,6 +78,9 @@
 - **2026-11-29**：`docs/学习笔记/04_原版planet与colony用法.md` 完成（763 行 / 12 章）——planet / colony / carrier 三层关系、迭代器与触发器全表、“原版 0 处”易错名对照、colony_type 选择机制与 `@stickiness`、自动化三目录、殖民 on_action 钩子、5 个可抄模板。
 - **2026-11-29**：同上笔记第五章扩充为 `carrier_event` 专项比对——定义 1115 : 14、调用 774 : 1；`planet_event` 14 个定义全 `hide_window` 无窗口能力；`pre_triggers` 实测只有 `carrier_event`（208）与 `country_event`（3）在用；三类事件字段对照表；载体边界实测含恒星（`nomads.4500`）。
 - **2026-11-29**：`docs/学习笔记/05_长句文本风格与行文规范.md` 完成（317 行 / 12 章）——原版 vs 本模组句法基线（原版平均 30.1 字、60+ 字占 3.6%；模组 41～45 字、占 14～21%）、长句三条结构公式、SKILL 五种文体、长句骨架七条、禁用清单与实测命中率、破折号两用、半文言适用边界、四组改写对照、12 条自检。
+- **2026-11-30**：`docs/学习笔记/06_国民理念文本写法.md` 完成（231 行 / 8 章）——理念文本三层结构、desc 骨架与人称、概念链接写法（本模组 42% / 原版 0）、effects 抬头与条目数（原版 1.7 / 模组 2.5）、概念页四段组装、12 条自检。
+- **2026-11-30**：`docs/学习笔记/08_国民理念文本写法整合.md` 完成（711 行 / 15 章）——整合 06（速览版）与 07（原版对照版），**以本篇为唯一权威**；数据基线采 07 全量口径（原版 984 键 / 323 个 desc / 去别名后 264 段 442 句），补入 06 独有内容（概念页四段组装、效果行排序、三个短样本）。06、07 保留为原始素材。
+- **2026-11-30 变更**：按用户要求删除原两稿（`06_国民理念文本写法.md`、`07_国民理念文本写法.md`），整合稿 `08_国民理念文本写法整合.md` **重编码为 `07_国民理念文本写法.md`**，成为唯一权威版本（706 行 / 15 章）。上文指向 06 与 08 的记录为历史留痕，文件已不存在；现目录为 00～05、06_领袖事件文本格式、07_国民理念文本写法。
 - **2026-11-29**：莉莉丝·米娅三十年后续事件建成——`events/msi_dsai_lilith_gift_events.txt`（namespace `msi_dsai_lilith`，`.1` 定时检查领袖 flag `lilith_mia`、`.2` 赠舰）、`common/global_ship_designs/msi_dsai_paragon_designs.txt`（`NAME_Avatar`，`ship_size = large_ship_fallen_empire`，照抄 `NAME_Beta` 配置）。挂钩在用户手写 `events/lilith_mia_events.txt` 的 `lilith_mia.15` 两个 option（HIRE / DISMISS）里，各加 `set_leader_flag = lilith_mia` 与 `country_event = { id = msi_dsai_lilith.1 days = 10800 }`。因 `large_ship_fallen_empire` 是 `is_designable = no`，用 `create_ship = { design = NAME_Avatar }` 直接引用全局设计，不经 `create_ship_design`。本地化并入两个 `传奇领袖文本覆盖_l_*.yml`（各 315 key）。
 - **2026-11-29（更正上一条）**：莉莉丝赠礼改为 `years = 30` 计时（原 `days = 10800`，`country_event` 调用支持 `years` 参数，原版 `infernals.2531` 等有先例）；舰船改引用原版全局设计 `NAME_Eternal`（`ship_size = massive_ship_fallen_empire`），自建设计文件 `common/global_ship_designs/msi_dsai_paragon_designs.txt` 已删除；本地化移除 `NAME_Avatar`（各 314 key），事件文本改为“永恒”/“the Eternal”。
 - **2026-11-29**：计时单位约定——用户说“经过 xx 年”用 `years = xx`，说“经过 xx 日/天”用 `days = xx`，不跨单位换算；规则已写入 `~/.dsh/AGENTS.md`「事件计时的单位按用户说法走」。
@@ -86,6 +99,9 @@
 - **2026-11-29（用户规则修正）**：**密集分段 + `§H` 动作神态只用于领袖对话事件**（招募窗口、与领袖面谈，如 `lilith_mia.15`、`msi_dsai_am001.12`）；考古阶段、异常、遭遇等普通事件按常规写：2～3 段、叙述连贯、`§H` 0～1 处、台词以转述或短引为主。已据此把 `msi_dsai_su.13.desc` 从 9 段收敛为 3 段；`docs/学习笔记/06_领袖事件文本格式.md` 第五节改为类型对照表，自检清单增至 8 条（首条即判断事件类型）。
 - **2026-11-29**：按当前中文重译 `msi_dsai_su.10` 全部 4 个 key（name/desc/desc.human/a），英文同步改为 2～3 段普通事件写法，去掉旧的 `§H` 动作段；human 差分同步（认出中文、字迹模糊、测年更早）。两文件各 317 key。
 - **2026-11-29**：按当前中文重译 `msi_dsai_su.11.desc.human`——用户已把中文差分简化为“与主文本同结构、只把雌性哺乳动物换成人类女性”，英文旧版仍带“舱体按人类身形/请按时醒来/测年”三段，已删掉并按新中文重译。两文件各 317 key。
+- **2026-11-30**：`docs/学习笔记/07_国民理念文本写法.md` 完成（540 余行 / 12 章）——原版 264 段 desc 与本模组 371 段的实测基线（均长 45.8 vs 50.6 字、句均 27.3 vs 40.4 字、一句成段 34% vs 74%、两句成段 40% vs 20%）、四层文本分工（名字／desc／`civic_tooltip_*_effects`／前置条件行）、原版四模板与模组六手法、六个概念标签与三种名字颜色壳（`§H§Y` 政治结构／`§E§H` 主题理念／`§Y§E` 次主题）、5.5 变体文本换主语不换事实、81 个同 key 改写对照、六套可直接套的模板（另有 5.2 命名法）、12 条自检与 9 条实测错误（含英文侧残留中文、`$gov_cegacorporation$` 拼错）。统计脚本留在 `.mem/civic_study/`。
+- **2026-11-30**：修复星空铁幕与赡养上帝起源的第一次接触无限循环——两个起源把国家切成 `primitive` / `eci_primitive` 时只删了星港舰队、留着星港本体，别国发现后建立第一次接触站点，而这两种类型在 `set_first_contact_starting_stage` 里没有 path，站点卡死并反复触发 `first_contact.1`。改 `events/origin_events.txt` 三处：`eci_origin_galaxy_iron_curtain.0`、`taking_care_of_god.0` 改为 `every_owned_starbase = { ship = { destroy_fleet = this } }` + `every_owned_fleet = { delete_fleet = this }`；`taking_care_of_god.4` 末尾补 `set_country_type = default`（stage 5 建轨道站后不再留卡死窗口）。日志见 `docs/任务日志/2026-11-30_第一次接触循环修复.md`。
+- **2026-11-30**：修复派系界面“同一诉求不同档位重复出现”——6 个派系文件中同 title 的多条 demand 的 potential 未互斥（socialists 两条无 potential、isolationist/revolutionary 的 10 档包含 5 档的 shared_burden、competitors/pioneer/totalitarian 用 `any_owned_species`/`any_owned_pop_group` 存在量词分档、pioneer 与 socialists 的民主档位重叠）。按四条生活水平 DESC 的档位归属重排 potential，低档统一加 `NOT = { 高档条件 }`，并修正 totalitarian 第三档 trigger 的 `normal AND (academic OR normal)` 笔误。日志见 `docs/任务日志/2026-11-30_派系诉求档位重复修复.md`。
 
 ---
 
