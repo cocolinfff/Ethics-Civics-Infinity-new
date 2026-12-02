@@ -338,7 +338,7 @@ country_event = {
 					value = "GFX_border_legendary"
 				}
 			}
-			country_event = { id = msi_dsai_lilith.1 years = 30 }
+			country_event = { id = lilith_mia.16 years = 30 }
 		}
 	}
 
@@ -372,7 +372,7 @@ country_event = {
 					value = "GFX_border_legendary"
 				}
 			}
-			country_event = { id = msi_dsai_lilith.1 years = 30 }
+			country_event = { id = lilith_mia.16 years = 30 }
 		}
 	}
 
@@ -389,6 +389,86 @@ country_event = {
 	option = {
 		name = lilith_mia.15.c
 		response_text = lilith_mia.15.c.response
+		is_dialog_only = yes
+	}
+}
+
+# Hidden check. Fires 30 years after Lilith joins the empire.
+country_event = {
+	id = lilith_mia.16
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		any_owned_leader = { has_leader_flag = lilith_mia }
+		exists = capital_scope
+	}
+
+	immediate = {
+		# Keep a live reference so the gift event can show her portrait.
+		# random_owned_leader is the effect; any_owned_leader is a trigger and cannot be used here.
+		random_owned_leader = {
+			limit = { has_leader_flag = lilith_mia }
+			save_global_event_target_as = msi_dsai_lilith_leader
+		}
+		country_event = { id = lilith_mia.17 }
+	}
+}
+
+country_event = {
+	id = lilith_mia.17
+	title = "lilith_mia.17.name"
+	desc = "lilith_mia.17.desc"
+	picture = GFX_evt_ship_in_orbit
+	show_sound = event_ship_thrusters
+	location = capital_scope
+
+	is_triggered_only = yes
+	diplomatic = yes
+
+	trigger = {
+		exists = event_target:msi_dsai_lilith_leader
+	}
+
+	picture_event_data = {
+		portrait = event_target:msi_dsai_lilith_leader
+		room = synthetics_room
+	}
+
+	option = {
+		name = lilith_mia.17.a
+		custom_tooltip = lilith_mia.17.a.tooltip
+		hidden_effect = {
+			create_fleet = {
+				name = "NAME_Eternal"
+				settings = {
+					can_upgrade = no
+					can_change_composition = no
+					can_change_leader = yes
+					can_disband = yes
+					spawn_debris = yes
+				}
+				effect = {
+					set_owner = root
+					create_ship = {
+						design = NAME_Eternal
+						name = "NAME_Eternal"
+						prefix = no
+						upgradable = no
+					}
+					set_location = {
+						target = root.capital_scope
+						distance = 1
+						angle = random
+					}
+				}
+			}
+		}
+	}
+
+	option = {
+		name = lilith_mia.17.b
+		response_text = lilith_mia.17.b.response
 		is_dialog_only = yes
 	}
 }

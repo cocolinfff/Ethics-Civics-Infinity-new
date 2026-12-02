@@ -13,10 +13,10 @@ country_event = {
 		random_list = {
 			95 = {
 				modifier = {
-					factor = 0
+					add = 0
 					has_global_flag = eci_special_leader_yes
 				}
-			} # Do nothing
+			}
 			5 = {
 				capital_scope = {
 					colony_event = { id = ethic_easter.1 days = 1 random = 360 }
@@ -416,15 +416,14 @@ country_event = {
 					custom_catch_phrase = huazhang_leader_catch_phrase
 					custom_description = huazhang_leader_desc
 					traits = {
-						trait = subclass_scientist_explorer
+						trait = subclass_scientist_councilor
 						trait = leader_trait_red_dawn
 						trait = leader_trait_huazhang
 						trait = trait_ruler_home_in_the_sky
-						trait = leader_trait_collective_wisdom
 						trait = leader_trait_towel
 					}
 					gender = indeterminable
-					set_age = 20
+					set_age = 24
 					hide_age = yes
 					effect = {
 						save_global_event_target_as = huazhang
@@ -452,7 +451,7 @@ country_event = {
 							}
 						}
 						set_location = {
-							target = prev
+							target = root.capital_scope
 							distance = 45
 							angle = random
 						}
@@ -540,7 +539,6 @@ country_event = {
 	}
 }
 
-
 #赤色黎明数据库
 country_event = {
 	id = ethic_easter.100
@@ -613,7 +611,6 @@ country_event = {
 		name = ethic_easter.100.f
 	}
 }
-
 
 #交堕落的事件链
 country_event = {
@@ -831,30 +828,35 @@ country_event = { # 王枫
 	event_window_type = leader_recruit
 
 	immediate = {
-		ethic_leader_creator = {
-			SPECIES_CLASS = random_non_machine # Species class, for animation purposes, example: MAM4
-			LEADER_PORTRAIT = wangfeng
-			CLASS = admiral
-			NAME = NAME_Wangfeng
-			LEVEL = 5
-			GENDER = female
-			IMMORTAL = no
-			ETHIC = socialism
-			DESC = wangfeng1
-			CATCH_PHRASE = wangfeng1_catch_phrase
-		}
-		last_created_leader = { #4
-			add_trait = subclass_commander_admiral
-			add_trait = leader_trait_red_dawn
-			add_trait = leader_trait_wangfeng_fleet
-			add_trait = leader_trait_wangfeng_ideology
-			add_trait = leader_trait_wangfeng_government
-			add_trait = leader_trait_wangfeng_produce
-			save_global_event_target_as = wangfeng
-			set_leader_flag = legendary_leader
-			set_leader_flag = immune_to_negative_traits
-			set_leader_flag = wangfeng
-			set_age = 17
+		create_leader = {
+			species = event_target:huazhang_species
+			event_leader = yes
+			class = commander
+			name = NAME_Wangfeng
+			skill = 5
+			randomize_traits = no
+			skip_background_generation = yes
+			background_ethic = ethic_egalitarian
+			custom_catch_phrase = wangfeng1_catch_phrase
+			custom_description = wangfeng1
+			traits = {
+				trait = subclass_commander_admiral
+				trait = leader_trait_red_dawn
+				trait = leader_trait_wangfeng_fleet
+				trait = leader_trait_wangfeng_ideology
+				trait = leader_trait_wangfeng_produce
+			}
+			gender = indeterminable
+			set_age = 22
+			hide_age = yes
+			effect = {
+				change_leader_portrait = wangfeng
+				save_global_event_target_as = wangfeng
+				set_leader_flag = legendary_leader
+				set_leader_flag = immune_to_negative_traits
+				set_leader_flag = wangfeng
+				set_owner = root
+			}
 		}
 	}
 
@@ -900,106 +902,33 @@ country_event = { # 王枫
 			ethic_leader_hire_effect = {
 				GLOBAL_EVENT_TARGET = renowned_wangfeng
 			}
-		}
-	}
-}
-
-country_event = {
-	id = ethic_easter.301
-	hide_window = yes
-	is_triggered_only = yes
-
-	trigger = {
-		any_owned_fleet = {
-			exists = leader
-			leader = {
-				has_trait = leader_trait_wangfeng_fleet
-			}
-		}
-	}
-
-	immediate = {
-		add_modifier = {
-			modifier = modifier_wangfeng
-			days = -1
-		}
-	}
-}
-
-country_event = {
-	id = ethic_easter.302
-	hide_window = yes
-	is_triggered_only = yes
-
-	trigger = {
-		has_modifier = modifier_wangfeng
-		NOT = {
-			any_owned_fleet = {
-				exists = leader
-				leader = {
-					has_trait = leader_trait_wangfeng_fleet
-				}
-			}
-		}
-	}
-
-	immediate = {
-		remove_modifier = modifier_wangfeng
-	}
-}
-
-country_event = {
-	id = ethic_easter.303
-	hide_window = yes
-	is_triggered_only = yes
-
-	trigger = {
-		any_system_within_border = {
-			any_fleet_in_system = {
-				exists = leader
-				leader = {
-					has_trait = leader_trait_wangfeng_fleet
-				}
-				exists = owner
-				owner = {
-					is_at_war_with = root
-				}
-			}
-		}
-	}
-
-	immediate = {
-		add_modifier = {
-			modifier = modifier_wangfeng_enemy
-			days = -1
-		}
-	}
-}
-
-country_event = {
-	id = ethic_easter.304
-	hide_window = yes
-	is_triggered_only = yes
-
-	trigger = {
-		has_modifier = modifier_wangfeng_enemy
-		NOT = {
-			any_system_within_border = {
-				any_fleet_in_system = {
-					exists = leader
-					leader = {
-						has_trait = leader_trait_wangfeng_fleet
+			hidden_effect = {
+				create_fleet = {
+					name = "HUMAN4_FLEET_LongMarchFleet"
+					settings = {
+						can_upgrade = no
+						can_change_composition = no
+						can_change_leader = no
+						can_disband = yes
+						spawn_debris = yes
 					}
-					exists = owner
-					owner = {
-						is_at_war_with = root
+					effect = {
+						set_owner = root
+						create_ship = {
+							design = NAME_Eternal
+							name = "HUMAN4_SHIP_transport_3"
+							prefix = no
+							upgradable = no
+						}
+						assign_leader = event_target:wangfeng
+						set_location = {
+							target = root.capital_scope
+							distance = 1
+							angle = random
+						}
 					}
 				}
 			}
 		}
-	}
-
-	immediate = {
-		remove_modifier = modifier_wangfeng_enemy
 	}
 }
