@@ -1243,34 +1243,18 @@ has_not_aquatics = {
 	NOT = { host_has_dlc = "Aquatics Species Pack" }
 }
 
-#人口判定为奴隶的条件
-is_enslaved = {
-	hidden_trigger = {
-		OR = {
-			is_pop_category = slave_unemployment
-			AND = {
-				exists = owner
-				has_citizenship_type = {
-					country = owner
-					type = citizenship_slavery
-				}
-			}
-		}
-		NOR = {
-			root = { has_valid_civic = civic_shared_burden }
-			root = { has_valid_civic = civic_flower_of_evil }
-		}
-	}
-}
-
 #允许当领袖
 can_be_leader = {
 	OR = {
 		has_citizenship_rights = yes
 		has_citizenship_type = { type = citizenship_shroud_touched country = root }
-		root = { has_valid_civic = civic_shared_burden }
-		root = { has_valid_civic = civic_ideal_slavery }
-		root = { has_valid_civic = civic_flower_of_evil }
+		owner = {
+			OR = {
+				has_valid_civic = civic_shared_burden
+				has_valid_civic = civic_ideal_slavery
+				has_valid_civic = civic_flower_of_evil
+			}
+		}
 	}
 	# Rule out Traits for servitude & lack of free will
 	can_think = yes
@@ -1294,6 +1278,42 @@ can_be_leader = {
 				has_origin = origin_necrophage
 				has_trait = trait_necrophage
 			}
+		}
+	}
+}
+
+#允许当军事领袖
+can_be_military_leader = {
+	OR = {
+		is_enslaved = no
+		owner = {
+			OR = {
+				has_valid_civic = civic_shared_burden
+				has_valid_civic = civic_ideal_slavery
+				has_valid_civic = civic_flower_of_evil
+			}
+		}
+	}
+	is_sapient = yes
+	OR = {
+		is_robot_pop_group = no
+		owner = { has_policy_flag = ai_full_rights }
+		owner = { is_machine_empire = yes }
+		owner = { is_individual_machine = yes }
+	}
+	OR = {
+		AND = { # MIs only accept Fully Integrated leaders
+			owner = { is_machine_empire = yes }
+			OR = {
+				has_citizenship_type = { type = citizenship_full_machine country = owner }
+				has_citizenship_type = { type = citizenship_cruise_crew country = owner }
+				has_citizenship_type = { type = citizenship_shroud_touched country = root }
+			}
+			has_military_service_type = { type = military_service_full }
+		}
+		AND = { # non-MIs accept whatever
+			NOT = { owner = { is_machine_empire = yes } }
+			has_military_service_type = { type = military_service_full }
 		}
 	}
 }
