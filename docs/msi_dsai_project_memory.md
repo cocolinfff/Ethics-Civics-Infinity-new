@@ -12,6 +12,7 @@
 |---|---|---|---|---|
 | 整文件覆盖 | 同名同路径文件整文件替换本体 | 把覆盖当成合并 | 4.6 适配报告 §四；本次实测 38 处 | 高 |
 | 同 ID 重定义 | 后加载的同名对象块覆盖本体定义 | 把新文件里的重定义当成新增 | 4.6 适配报告 §三；本次实测 2892 处 | 高 |
+| 事件同 ID 覆盖 | **事件按文件名排序，靠前的文件覆盖靠后的**（前盖后）；覆盖原版事件须用 `0000_` / `!!!!!!!_` 等排前前缀 | 按"后加载覆盖前"处理，覆盖文件排在 `forceofwill_events.txt` 之后就完全不生效 | 用户设定 2026-12-04；实建 `events/0000_msi_dsai_forceofwill_events_overwrite.txt` | 高 |
 | 绝对伦理 | `ethic_absolute_*`，8 档，category_value 0/1/2 与 4/5/6 | `ethic_extreme_*`、任意自造档名 | 本体 `common/ethics/00_ethics.txt`；本次实测 | 高 |
 | 迭代效果旧名 | `every_owned_species`、`every_system_within_border` | `every_owned_pop_species`、`every_owned_sector`、`every_system_colony` | 4.6 崩溃排查指南；本体 4.6 零命中 | 高 |
 | 总督技能静态修正 | `skill_<class>_colony_governor` | `skill_<class>_planet_governor` | 改动大全 §10；本体 `00_static_modifiers.txt` | 高 |

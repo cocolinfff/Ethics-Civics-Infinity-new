@@ -274,8 +274,10 @@ country_event = {
 					is_machine_empire = yes
 					has_ethic = ethic_authoritarian
 					has_ethic = ethic_fanatic_authoritarian
+					has_ethic = ethic_absolute_authoritarian
 					has_ethic = ethic_xenophobe
 					has_ethic = ethic_fanatic_xenophobe
+					has_ethic = ethic_absolute_xenophobe
 					has_valid_civic = civic_characteristic_socialism
 				}
 			}
@@ -290,8 +292,10 @@ country_event = {
 				OR = {
 					has_ethic = ethic_authoritarian
 					has_ethic = ethic_fanatic_authoritarian
+					has_ethic = ethic_absolute_authoritarian
 					has_ethic = ethic_xenophobe
 					has_ethic = ethic_fanatic_xenophobe
+					has_ethic = ethic_absolute_xenophobe
 					has_valid_civic = civic_characteristic_socialism
 				}
 			}
@@ -828,35 +832,41 @@ country_event = { # 王枫
 	event_window_type = leader_recruit
 
 	immediate = {
-		create_leader = {
-			species = event_target:huazhang_species
-			event_leader = yes
-			class = commander
-			name = NAME_Wangfeng
-			skill = 5
-			randomize_traits = no
-			skip_background_generation = yes
-			background_ethic = ethic_egalitarian
-			custom_catch_phrase = wangfeng1_catch_phrase
-			custom_description = wangfeng1
-			traits = {
+		ethic_leader_creator = {
+			SPECIES_CLASS = event_target:huazhang_species
+			LEADER_PORTRAIT = wangfeng
+			CLASS = commander
+			TIER = leader_tier_legendary
+			NAME = NAME_Wangfeng
+			LEVEL = 5
+			GENDER = female
+			IMMORTAL = no
+			ETHIC = egalitarian
+			DESC = wangfeng1
+			CATCH_PHRASE = wangfeng1_catch_phrase
+		}
+		last_created_leader = {
+			add_trait = {
 				trait = subclass_commander_admiral
+				consume_selection = yes
+			}
+			add_trait = {
 				trait = leader_trait_red_dawn
+				consume_selection = yes
+			}
+			add_trait = {
 				trait = leader_trait_wangfeng_fleet
+				consume_selection = yes
+			}
+			add_trait = {
 				trait = leader_trait_wangfeng_ideology
+				consume_selection = yes
+			}
+			add_trait = {
 				trait = leader_trait_wangfeng_produce
+				consume_selection = yes
 			}
-			gender = indeterminable
 			set_age = 22
-			hide_age = yes
-			effect = {
-				change_leader_portrait = wangfeng
-				save_global_event_target_as = wangfeng
-				set_leader_flag = legendary_leader
-				set_leader_flag = immune_to_negative_traits
-				set_leader_flag = wangfeng
-				set_owner = root
-			}
 		}
 	}
 
@@ -899,33 +909,51 @@ country_event = { # 王枫
 		tag = hire_leader
 		custom_tooltip = ethic_easter.300.hire_custom_tooltip
 		hidden_effect = {
-			ethic_leader_hire_effect = {
-				GLOBAL_EVENT_TARGET = renowned_wangfeng
+			if = {
+				limit = {
+					is_variable_set = paragon_memory_vault
+				}
+				change_variable = {
+					which = paragon_memory_vault
+					value = 1
+				}
 			}
-			hidden_effect = {
-				create_fleet = {
-					name = "HUMAN4_FLEET_LongMarchFleet"
-					settings = {
-						can_upgrade = no
-						can_change_composition = no
-						can_change_leader = no
-						can_disband = yes
-						spawn_debris = yes
+			set_country_flag = spawning_renowned_leader
+			clone_leader = {
+				target = event_target:ethic_leader
+				skip_background_generation = yes
+				tier = leader_tier_legendary
+			}
+			last_created_leader = {
+				save_global_event_target_as = wangfeng
+				set_leader_flag = legendary_leader
+				set_leader_flag = immune_to_negative_traits
+				set_leader_flag = wangfeng
+			}
+			remove_country_flag = spawning_renowned_leader
+
+			create_fleet = {
+				name = "HUMAN4_FLEET_LongMarchFleet"
+				settings = {
+					can_upgrade = no
+					can_change_composition = no
+					can_change_leader = no
+					can_disband = yes
+					spawn_debris = yes
+				}
+				effect = {
+					set_owner = root
+					create_ship = {
+						design = NAME_Eternal
+						name = "HUMAN4_SHIP_transport_3"
+						prefix = no
+						upgradable = no
 					}
-					effect = {
-						set_owner = root
-						create_ship = {
-							design = NAME_Eternal
-							name = "HUMAN4_SHIP_transport_3"
-							prefix = no
-							upgradable = no
-						}
-						assign_leader = event_target:wangfeng
-						set_location = {
-							target = root.capital_scope
-							distance = 1
-							angle = random
-						}
+					assign_leader = event_target:wangfeng
+					set_location = {
+						target = root.capital_scope
+						distance = 1
+						angle = random
 					}
 				}
 			}
