@@ -1921,7 +1921,7 @@ country_event = {
     }
 
     immediate = {
-        every_owned_planet = {
+        every_owned_colony = {
             limit = { has_ground_combat = no }
             every_planet_army = {
                 limit = { army_type = ultraman }
@@ -2229,7 +2229,7 @@ country_event = {
                             any_playable_country = {
                                 is_ai = yes
                                 is_egalitarian = no
-                                num_owned_planets > 0
+                                num_owned_colonies > 0
                                 any_owned_pop_group = {
                                     OR = {
                                         is_enslaved = yes
@@ -2243,7 +2243,7 @@ country_event = {
                                 is_ai = yes
                                 is_gestalt = no
                                 is_egalitarian = no
-                                num_owned_planets > 0
+                                num_owned_colonies > 0
                                 any_owned_pop_group = {
                                     OR = {
                                         is_enslaved = yes
@@ -2261,7 +2261,7 @@ country_event = {
                                     days = 1800
                                 }
                             }
-                            random_owned_planet = {
+                            random_owned_colony = {
                                 starbase = {
                                     set_owner = event_target:firing_torch_new_country
                                 }
@@ -2313,7 +2313,7 @@ country_event = {
                                     set_location = event_target:revolution_planet
                                 }
                             }
-                            every_owned_planet = {
+                            every_owned_colony = {
                                 limit = {
                                     any_owned_pop_group = {
                                         pop_has_happiness = yes
@@ -2649,8 +2649,10 @@ country_event = {
     immediate = {
         if = {
             limit = {
-                any_owned_planet = {
-                    NOT = { has_deposit = d_mushroom }
+                NOT = {
+                    any_owned_planet = {
+                        has_deposit = d_mushroom
+                    }
                 }
                 NOT = { has_tradition = tr_psionics_breach_shroud }
                 NOT = { has_country_flag = shroud_diplomacy_engaged }
@@ -2685,8 +2687,10 @@ country_event = {
                     factor = 0
                     OR = {
                         has_modifier = promised_no_shroud
-                        any_owned_planet = {
-                            NOT = { has_deposit = d_mushroom }
+                        NOT = {
+                            any_owned_planet = {
+                                has_deposit = d_mushroom
+                            }
                         }
                     }
                 }
@@ -2923,7 +2927,7 @@ country_event = {
         FROM = {
             set_leader_flag = home_country_isomorphism_contributed
         }
-        every_owned_planet = {
+        every_owned_colony = {
             limit = {
                 has_building = building_ancestral_hall
             }
@@ -2951,7 +2955,7 @@ country_event = {
     }
 
     immediate = {
-        every_owned_planet = {
+        every_owned_colony = {
             limit = {
                 has_building = building_ancestral_hall
             }
@@ -2977,7 +2981,7 @@ country_event = {
     }
 
     immediate = {
-        every_owned_planet = {
+        every_owned_colony = {
             every_owned_pop_group = {
                 if = {
                     limit = { has_ethic = ethic_authoritarian }
@@ -3441,144 +3445,6 @@ country_event = {
     }
 }
 
-# 人民军队
-namespace = ethic_martial_brotherhood
-fleet_event = {
-    id = ethic_martial_brotherhood.0
-    hide_window = yes
-    is_triggered_only = yes
-    trigger = {
-        from = {
-            exists = owner
-            if = { limit = { is_scope_type = planet }
-                is_colony = yes
-                is_under_colonization = no
-                NOT = { has_modifier = eci_civic_martial_brotherhood_modifier }
-            }
-            else = {
-                ship? = {
-                    is_colony = yes
-                    is_under_colonization = no
-                    NOT = { has_modifier = eci_civic_martial_brotherhood_modifier }
-                }
-            }
-        }
-        exists = controller
-        controller = { has_valid_civic = civic_martial_brotherhood }
-    }
-
-    immediate = {
-        from = {
-            if = {
-                limit = { is_scope_type = planet }
-                carrier_event = { id = ethic_martial_brotherhood.1 }
-            }
-            else = {
-                ship? = {
-                    carrier_event = { id = ethic_martial_brotherhood.1 }
-                }
-            }
-        }
-    }
-}
-carrier_event = {
-    id = ethic_martial_brotherhood.1
-    hide_window = yes
-    is_triggered_only = yes
-
-    immediate = {
-        #	游牧
-        if = {
-            limit = { carrier_is_type = ship }
-            starbase = {
-                every_fleet_in_orbit = {
-                    limit = {
-                        is_mobile = yes	#非静态防御
-                        fleet_size > 9	#船球轨道总是会计算到奇怪的船,至少>DD
-                        controller = { has_valid_civic = civic_martial_brotherhood }
-                    }
-                    #	我方舰队
-                    if = {
-                        limit = {
-                            controller = {
-                                OR = {
-                                    is_same_value = root.owner	# <星球所有者>是<舰队控制者>
-                                    has_subject = root.owner	# <星球所有者>是<舰队控制者>的附庸
-                                    is_in_federation_with = root.owner	# <星球所有者>是<舰队控制者>的联邦盟友
-                                }
-                                NOT = { is_hostile = root.owner }
-                            }
-                        }
-                        add_modifier = { modifier = eci_civic_martial_brotherhood_modifier days = -1 }
-                    }
-                }
-            }
-        }
-        #	普通
-        if = { limit = { carrier_is_type = planet }
-            every_fleet_in_orbit = {
-                limit = {
-                    is_mobile = yes	#非静态防御
-                    controller = { has_valid_civic = civic_martial_brotherhood }
-                }
-                #	我方舰队
-                if = {
-                    limit = {
-                        controller = {
-                            OR = {
-                                is_same_value = root.owner	# <星球所有者>是<舰队控制者>
-                                has_subject = root.owner	# <星球所有者>是<舰队控制者>的附庸
-                                is_in_federation_with = root.owner	# <星球所有者>是<舰队控制者>的联邦盟友
-                            }
-                            NOT = { is_hostile = root.owner }
-                        }
-                    }
-                    add_modifier = { modifier = eci_civic_martial_brotherhood_modifier days = -1 }
-                }
-            }
-        }
-    }
-}
-fleet_event = {
-    id = ethic_martial_brotherhood.2
-    hide_window = yes
-    is_triggered_only = yes
-    trigger = {
-        from = {
-            exists = owner
-            if = { limit = { is_scope_type = planet }
-                is_colony = yes
-                is_under_colonization = no
-                has_modifier = eci_civic_martial_brotherhood_modifier
-            }
-            else = {
-                ship? = {
-                    is_colony = yes
-                    is_under_colonization = no
-                    has_modifier = eci_civic_martial_brotherhood_modifier
-                }
-            }
-        }
-        #	|舰队控制者|
-        exists = controller
-        controller = { has_valid_civic = civic_martial_brotherhood }
-    }
-
-    immediate = {
-        from = {
-            if = {
-                limit = { is_scope_type = planet }
-                remove_modifier = eci_civic_martial_brotherhood_modifier
-            }
-            else = {
-                ship? = {
-                    remove_modifier = eci_civic_martial_brotherhood_modifier
-                }
-            }
-        }
-    }
-}
-
 # 破车文化
 namespace = ethic_netori_culture
 fleet_event = {
@@ -3611,7 +3477,7 @@ fleet_event = {
                     }
                     this.controller = {
                         save_event_target_as = netori_counrty
-                        random_owned_planet = {
+                        random_owned_colony = {
                             create_pop_group = {
                                 species = event_target:netori_target
                             }

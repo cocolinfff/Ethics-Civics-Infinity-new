@@ -1,0 +1,234 @@
+# ============================================================================
+# 流浪星球：将荒芜星球改造为新的 wandering_planet
+# 三阶段建造（对应原版多阶段巨构的 upgrade_from 链）：
+#   1. 稳固地壳板块
+#   2. 建造行星发动机
+#   3. 建设地下城市（完成后转换舰船并移除原星球）
+# 需要通过原版方舟建造科技（tech_arkship_construction + tech_civilian_arkship），
+# 且只在 ethic_wander_planet.3.b（保持游牧，is_nomadic = yes）之后可用。
+# ============================================================================
+
+# 阶段一：稳固地壳板块
+msi_dsai_megastructure_wandering_planet_1 = {
+	entity = "machine_planet_01_entity"
+	construction_entity = "machine_planet_01_entity"
+	portrait = "GFX_megastructure_construction_background"
+	place_entity_on_planet_plane = no
+	show_in_outliner = no
+	use_planet_resource = no
+	construction_blocks_and_blocked_by = none
+	build_time = 240
+
+	resources = {
+		category = megastructures_arkships
+
+		cost = {
+			influence = 200
+		}
+		cost = {
+			trigger = { country_uses_bio_ships = no }
+			alloys = 4000
+		}
+		cost = {
+			trigger = { country_uses_bio_ships = yes }
+			alloys = 4000
+			mult = 0.5
+		}
+		cost = {
+			trigger = { country_uses_bio_ships = yes }
+			food = 4000
+			mult = @halved_alloy_to_food_cost_ratio
+		}
+	}
+
+	prerequisites = {
+		"tech_arkship_construction"
+		"tech_civilian_arkship"
+	}
+
+	potential = {
+		has_origin = origin_wandering_planet
+		is_nomadic = yes
+		has_technology = tech_arkship_construction
+		has_technology = tech_civilian_arkship
+	}
+
+	placement_rules = {
+		planet_possible = {
+			custom_tooltip = {
+				fail_text = "msi_dsai_wandering_planet_requires_barren"
+				OR = {
+					is_planet_class = pc_barren
+					is_planet_class = pc_barren_cold
+				}
+			}
+		}
+	}
+
+	on_build_complete = {
+		fromfrom.planet = {
+			add_modifier = { modifier = msi_dsai_wandering_crust_stabilized days = -1 }
+		}
+	}
+
+	ai_weight = {
+		factor = 0
+	}
+}
+
+# 阶段二：建造行星发动机
+msi_dsai_megastructure_wandering_planet_2 = {
+	entity = "machine_planet_01_entity"
+	construction_entity = "machine_planet_01_entity"
+	portrait = "GFX_megastructure_construction_background"
+	place_entity_on_planet_plane = no
+	show_in_outliner = no
+	use_planet_resource = no
+	construction_blocks_and_blocked_by = none
+	build_time = 240
+
+	resources = {
+		category = megastructures_arkships
+
+		cost = {
+			influence = 200
+		}
+		cost = {
+			trigger = { country_uses_bio_ships = no }
+			alloys = 4000
+		}
+		cost = {
+			trigger = { country_uses_bio_ships = yes }
+			alloys = 4000
+			mult = 0.5
+		}
+		cost = {
+			trigger = { country_uses_bio_ships = yes }
+			food = 4000
+			mult = @halved_alloy_to_food_cost_ratio
+		}
+	}
+
+	upgrade_from = {
+		msi_dsai_megastructure_wandering_planet_1
+	}
+
+	prerequisites = {
+		"tech_arkship_construction"
+		"tech_civilian_arkship"
+	}
+
+	on_build_complete = {
+		fromfrom.planet = {
+			add_modifier = { modifier = msi_dsai_wandering_engine_installed days = -1 }
+		}
+	}
+
+	ai_weight = {
+		factor = 0
+	}
+}
+
+# 阶段三：建设地下城市（完成后转换为流浪星球舰船）
+msi_dsai_megastructure_wandering_planet_3 = {
+	entity = "machine_planet_01_entity"
+	construction_entity = "machine_planet_01_entity"
+	portrait = "GFX_megastructure_construction_background"
+	place_entity_on_planet_plane = no
+	show_in_outliner = no
+	use_planet_resource = no
+	construction_blocks_and_blocked_by = none
+	build_time = 240
+
+	resources = {
+		category = megastructures_arkships
+
+		cost = {
+			influence = 100
+		}
+		cost = {
+			trigger = { country_uses_bio_ships = no }
+			alloys = 2000
+		}
+		cost = {
+			trigger = { country_uses_bio_ships = yes }
+			alloys = 2000
+			mult = 0.5
+		}
+		cost = {
+			trigger = { country_uses_bio_ships = yes }
+			food = 2000
+			mult = @halved_alloy_to_food_cost_ratio
+		}
+	}
+
+	upgrade_from = {
+		msi_dsai_megastructure_wandering_planet_2
+	}
+
+	prerequisites = {
+		"tech_arkship_construction"
+		"tech_civilian_arkship"
+	}
+
+	# root = 建造目标（行星），from = 国家，fromfrom = 巨构实例
+	on_build_complete = {
+		fromfrom.planet = {
+			save_event_target_as = msi_dsai_wandering_target
+		}
+		from = {
+			save_event_target_as = msi_dsai_wandering_country
+			create_fleet = {
+				name = wandering_planet
+				effect = {
+					set_owner = event_target:msi_dsai_wandering_country
+					create_ship = {
+						name = wandering_planet
+						design = NAME_WANDERING_PLANET
+						effect = {
+							initialize_arkship_starbase_effect = yes
+						}
+					}
+					set_location = event_target:msi_dsai_wandering_target.solar_system
+				}
+				settings = {
+					is_boss = no
+					can_disband = no
+					can_change_composition = no
+					uses_naval_capacity = no
+				}
+			}
+			# 新舰船：以被改造的荒芜星球命名
+			last_created_fleet = {
+				every_owned_ship = {
+					limit = { is_ship_size = wandering_planet }
+					save_event_target_as = msi_dsai_new_wandering_planet_ship
+					set_name = {
+						key = msi_dsai_wandering_planet_name
+						variable_string = "\\[event_target:msi_dsai_wandering_target.GetName]"
+					}
+				}
+			}
+			# 新舰船的殖民地：初始 3 个行星发动机 + 3 个地下城市
+			every_owned_colony = {
+				limit = {
+					carrier_is_type = ship
+					ship? = {
+						is_same_value = event_target:msi_dsai_new_wandering_planet_ship
+					}
+				}
+				while = { count = 3 add_deposit = d_wanderplanet_engine }
+				while = { count = 3 add_deposit = d_underground_city }
+			}
+		}
+		remove_megastructure = fromfrom
+		# 荒芜星球被改造成舰船：移除原星球
+		event_target:msi_dsai_wandering_target = {
+			remove_planet = yes
+		}
+	}
+
+	ai_weight = {
+		factor = 0
+	}
+}
