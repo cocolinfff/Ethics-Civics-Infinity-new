@@ -19,24 +19,30 @@
 
 trait_syncretic_proles = {
 	cost = 1
-	potential_crossbreeding_chance = 0.33
-	advanced_trait = yes
-	opposites = { "trait_intelligent" "trait_erudite" "trait_natural_engineers" "trait_natural_physicists" "trait_natural_sociologists" }
+	opposites = { "trait_intelligent" "trait_erudite" "trait_natural_engineers" "trait_natural_physicists" "trait_natural_sociologists" "trait_machine_unit" "trait_talented" "trait_quick_learners" "trait_slow_learners" "trait_enduring" "trait_venerable" "trait_fleeting" "trait_fleeting_lithoid" "trait_humanoid_jinxed" "trait_decadent" "trait_elevated_synapses" "trait_gene_mentorship" "trait_artificial_intelligence" }
 	initial = no
 	randomized = no
 	species_potential_add = {
 		can_do_advanced_gene_modding = yes
 	}
 	species_possible_remove = {
-		can_remove_beneficial_genetic_traits = yes
+		OR = {
+			can_do_advanced_gene_modding = yes
+			can_remove_beneficial_genetic_traits = yes
+		}
+	}
+	species_possible_merge_remove = {
+		always = yes
 	}
 	icon = "gfx/interface/icons/traits/trait_primitive.dds"
-	allowed_archetypes = { BIOLOGICAL LITHOID }
 
-	custom_tooltip = TRAIT_SYNCRETIC_PROLES_EFFECT
+	allowed_archetypes = { BIOLOGICAL LITHOID }
+	tags = { organic positive happiness production blocks_leaders special }
+
+	custom_tooltip_with_modifiers = TRAIT_SYNCRETIC_PROLES_EFFECT
 	modifier = {
 		pop_happiness = 0.10
-		planet_jobs_produces_mult = 0.10
+		worker_and_simple_drone_cat_bonus_workforce_mult = 0.10
 	}
 	slave_cost = {
 		trade = 500
@@ -52,13 +58,31 @@ leader_trait_psionic = {
 		COUNCIL = triggered
 		TIER = none
 	}
-	# Any Class - Ruler
+	# Any Class - Ruler - Regular
 	triggered_councilor_modifier = {
 		potential = {
 			is_ruler = yes
+			exists = owner
+			owner = { is_gestalt = no }
 		}
 		pop_government_ethic_attraction = 0.10
+		mult = value:transcended_psionic_multiplier
+	}
+	# Any Class - Ruler - Gestalt
+	triggered_councilor_modifier = {
+		potential = {
+			is_ruler = yes
+			exists = owner
+			owner = { is_gestalt = yes }
+		}
+		planet_crime_no_happiness_add = -10
+		mult = value:transcended_psionic_multiplier
+	}
+	# Any Class - Ruler - Common
+	triggered_councilor_modifier = {
+		potential = { is_ruler = yes }
 		country_ruler_influence_produces_add = 0.5
+		mult = value:transcended_psionic_multiplier
 	}
 	# Commander - Fleet Modifier
 	triggered_fleet_modifier = {
@@ -68,6 +92,21 @@ leader_trait_psionic = {
 		}
 		ship_weapon_damage = 0.10
 		ship_shield_hardening_add = 0.10
+		mult = value:transcended_psionic_multiplier
+	}
+	# Commander - Fleet Modifier
+	triggered_fleet_modifier = {
+		potential = {
+			is_ruler = no
+			leader_class = commander
+			exists = owner
+			owner = {
+				has_tradition = tr_psionics_shroud_clairvoyance
+				has_country_flag = psionic_traditions_unlocked
+			}
+		}
+		ship_sensor_range_add = @clairvoyance_sensor_range
+		mult = value:transcended_psionic_multiplier
 	}
 	# Commander - Army Modifier
 	triggered_army_modifier = {
@@ -77,6 +116,7 @@ leader_trait_psionic = {
 		}
 		army_morale = 0.10
 		army_morale_damage_mult = 0.10
+		mult = value:transcended_psionic_multiplier
 	}
 	# Scientist - Science Ship Modifier
 	triggered_modifier = {
@@ -85,15 +125,31 @@ leader_trait_psionic = {
 			leader_class = scientist
 		}
 		science_ship_survey_speed = 0.10
-		ship_archaeological_site_clues_add = 1
+		ship_anomaly_generation_chance_mult = 0.05
+		mult = value:transcended_psionic_multiplier
 	}
+	# Scientist - Psychometry Science Ship Modifier
+	triggered_modifier = {
+		potential = {
+			is_ruler = no
+			leader_class = scientist
+			exists = owner
+			owner = { has_active_tradition = tr_psionics_shroud_psychometry }
+		}
+		ship_archaeological_site_clues_add = 1
+		mult = value:transcended_psionic_multiplier
+	}
+	# Scientist - Psychometry Science Ship Modifier
 	triggered_modifier = {
 		potential = {
 			has_astral_planes_dlc = yes
 			is_ruler = no
 			leader_class = scientist
+			exists = owner
+			owner = { has_active_tradition = tr_psionics_shroud_psychometry }
 		}
 		ship_astral_rift_clues_add = 1
+		mult = value:transcended_psionic_multiplier
 	}
 	# Official - GalCom Modifier
 	triggered_galcom_modifier = {
@@ -102,6 +158,7 @@ leader_trait_psionic = {
 			leader_class = official
 		}
 		resolutions_cost_mult = -0.10
+		mult = value:transcended_psionic_multiplier
 	}
 	# Official - Federation Modifier
 	triggered_federation_modifier = {
@@ -110,21 +167,61 @@ leader_trait_psionic = {
 			leader_class = official
 		}
 		federation_experience_add = 1
+		mult = value:transcended_psionic_multiplier
+	}
+	# Official - Advocate Modifier
+	triggered_advocate_modifier = {
+		potential = {
+			has_force_of_will_dlc = yes
+			is_ruler = no
+			leader_class = official
+		}
+		advocate_ideological_strength_mult = 0.10
+		mult = value:transcended_psionic_multiplier
+	}
+	# Official - Self Modifier
+	triggered_self_modifier = {
+		potential = {
+			has_force_of_will_dlc = yes
+			is_ruler = no
+			leader_class = official
+		}
+		cultural_envoy_leader_exp_gain_mult = 0.10
+		mult = value:transcended_psionic_multiplier
 	}
 	# Any Class - Planet Modifier
 	triggered_planet_modifier = {
 		potential = {
-			is_ruler = no
+			leader_can_govern = yes
 		}
 		planet_jobs_unity_produces_mult = 0.10
+		mult = value:transcended_psionic_multiplier
 	}
 	# Any Class - Sector Modifier
 	triggered_sector_modifier = {
 		potential = {
-			is_ruler = no
+			leader_can_govern = yes
 		}
 		planet_jobs_unity_produces_mult = 0.05
+		mult = value:transcended_psionic_multiplier
 	}
+
+	triggered_councilor_modifier = {
+		potential = {
+			exists = owner
+			owner = { is_transcendent_authority = yes }
+		}
+		council_agenda_progress_speed = @transcendent_psionic_leader_speed_mult
+	}
+
+	triggered_self_modifier = {
+		potential = {
+			exists = owner
+			owner = { is_transcendent_authority = yes }
+		}
+		leader_lifespan_add = 60
+	}
+
 	leader_class = { commander scientist official }
 	initial = no
 	randomized = no
@@ -144,9 +241,18 @@ leader_trait_cyborg = {
 	triggered_councilor_modifier = {
 		potential = {
 			is_ruler = yes
+			owner = { is_gestalt = no }
 		}
 		planet_structures_upkeep_mult = -0.25
 		empire_size_districts_mult = -0.05
+	}
+	triggered_councilor_modifier = {
+		potential = {
+			is_ruler = yes
+			owner = { is_gestalt = yes }
+		}
+		planet_pops_cyborgs_upkeep_mult = -0.35
+		planet_jobs_complex_drone_produces_mult = 0.15
 	}
 	# Commander - Fleet Modifier
 	triggered_fleet_modifier = {
@@ -190,31 +296,62 @@ leader_trait_cyborg = {
 		}
 		federation_experience_add = 1
 	}
+	# Official - Advocate Modifier
+	triggered_advocate_modifier = {
+		potential = {
+			has_force_of_will_dlc = yes
+			is_ruler = no
+			leader_class = official
+		}
+		ideological_resistance_vs_rival_mult = 0.05
+	}
+	# Official - Cultural Envoy Modifier
+	triggered_modifier = {
+		potential = {
+			has_force_of_will_dlc = yes
+			is_ruler = no
+			leader_class = official
+		}
+		ship_cultural_envoy_consumer_goods_upkeep_mult = -0.10
+	}
 	# Any Class - Planet Modifier
 	triggered_planet_modifier = {
 		potential = {
-			is_ruler = no
+			leader_can_govern = yes
 		}
 		planet_jobs_physics_research_produces_mult = 0.10
 		planet_jobs_society_research_produces_mult = 0.10
 		planet_jobs_engineering_research_produces_mult = 0.10
 	}
+	# Any Class - Planet Modifier for cyber machines
+	triggered_planet_modifier = {
+		potential = {
+			leader_can_govern = yes
+			owner = { is_machine_empire = yes }
+		}
+		planet_pop_assembly_mult = 0.2
+	}
 	# Any Class - Sector Modifier
 	triggered_sector_modifier = {
 		potential = {
-			is_ruler = no
+			leader_can_govern = yes
 		}
 		planet_jobs_physics_research_produces_mult = 0.05
 		planet_jobs_society_research_produces_mult = 0.05
 		planet_jobs_engineering_research_produces_mult = 0.05
 	}
+	triggered_sector_modifier = {
+		potential = {
+			leader_can_govern = yes
+			owner = { is_machine_empire = yes }
+		}
+		planet_pop_assembly_mult = 0.1
+	}
 	# Cyborg Oligarchic councilors
 	triggered_self_modifier = {
 		potential = {
 			exists = owner
-			owner = {
-				is_cyber_oligarchy = yes
-			}
+			owner = { is_cyber_oligarchy = yes }
 			is_councilor = yes
 		}
 		leader_lifespan_add = 40
@@ -225,13 +362,17 @@ leader_trait_cyborg = {
 		potential = {
 			exists = owner
 			owner = {
-				has_authority = auth_machine_intelligence
+				is_machine_empire = yes
 				has_country_flag = driven_neural_chorus
 			}
 		}
 		leaders_upkeep_mult = -0.25
 	}
 	leader_class = { commander scientist official }
+	opposites = {
+		leader_trait_limited_cyborg
+		leader_trait_synthetic
+	}
 	initial = no
 	randomized = no
 	notify_on_gained = no
@@ -250,6 +391,9 @@ leader_trait_ritualistic_implants_cyborg = {
 	triggered_councilor_modifier = {
 		potential = {
 			is_ruler = yes
+			NOT = {
+				has_trait = leader_trait_cyborg
+			}
 		}
 		planet_structures_upkeep_mult = -0.10
 		empire_size_districts_mult = -0.05
@@ -259,6 +403,9 @@ leader_trait_ritualistic_implants_cyborg = {
 		potential = {
 			is_ruler = no
 			leader_class = commander
+			NOT = {
+				has_trait = leader_trait_cyborg
+			}
 		}
 		ship_weapon_damage = 0.05
 		ship_weapon_range_mult = 0.10
@@ -269,6 +416,9 @@ leader_trait_ritualistic_implants_cyborg = {
 		potential = {
 			is_ruler = no
 			leader_class = commander
+			NOT = {
+				has_trait = leader_trait_cyborg
+			}
 		}
 		planet_combat_width_add = 1
 	}
@@ -277,6 +427,9 @@ leader_trait_ritualistic_implants_cyborg = {
 		potential = {
 			is_ruler = no
 			leader_class = scientist
+			NOT = {
+				has_trait = leader_trait_cyborg
+			}
 		}
 		ship_anomaly_generation_chance_mult = 0.15
 	}
@@ -285,6 +438,9 @@ leader_trait_ritualistic_implants_cyborg = {
 		potential = {
 			is_ruler = no
 			leader_class = official
+			NOT = {
+				has_trait = leader_trait_cyborg
+			}
 		}
 		diplo_weight_technology_mult = 0.05
 	}
@@ -293,13 +449,19 @@ leader_trait_ritualistic_implants_cyborg = {
 		potential = {
 			is_ruler = no
 			leader_class = official
+			NOT = {
+				has_trait = leader_trait_cyborg
+			}
 		}
 		federation_experience_add = 0.5
 	}
 	# Any Class - Planet Modifier
 	triggered_planet_modifier = {
 		potential = {
-			is_ruler = no
+			leader_can_govern = yes
+			NOT = {
+				has_trait = leader_trait_cyborg
+			}
 		}
 		planet_jobs_physics_research_produces_mult = 0.05
 		planet_jobs_society_research_produces_mult = 0.05
@@ -308,17 +470,45 @@ leader_trait_ritualistic_implants_cyborg = {
 	# Any Class - Sector Modifier
 	triggered_sector_modifier = {
 		potential = {
-			is_ruler = no
+			leader_can_govern = yes
+			NOT = {
+				has_trait = leader_trait_cyborg
+			}
 		}
 		planet_jobs_physics_research_produces_mult = 0.025
 		planet_jobs_society_research_produces_mult = 0.025
 		planet_jobs_engineering_research_produces_mult = 0.025
 	}
-	leader_class = { commander scientist official }
-	opposites = {
-		leader_trait_synthetic
-		leader_trait_cyborg
+	# Superseded by the Cyborg trait, the implants instead spread the creed
+	triggered_councilor_modifier = {
+		potential = {
+			is_ruler = yes
+			has_trait = leader_trait_cyborg
+		}
+		council_agenda_progress_speed = 0.05
 	}
+	triggered_councilor_modifier = {
+		potential = {
+			is_ruler = no
+			has_trait = leader_trait_cyborg
+		}
+		pop_ethic_spiritualist_attraction_mult = 0.05
+	}
+	triggered_planet_modifier = {
+		potential = {
+			leader_can_govern = yes
+			has_trait = leader_trait_cyborg
+		}
+		planet_jobs_unity_produces_mult = 0.10
+	}
+	triggered_sector_modifier = {
+		potential = {
+			leader_can_govern = yes
+			has_trait = leader_trait_cyborg
+		}
+		planet_jobs_unity_produces_mult = 0.05
+	}
+	leader_class = { commander scientist official }
 	initial = no
 	randomized = no
 	notify_on_gained = no
@@ -342,14 +532,16 @@ trait_storm_touched = {
 		LITHOID
 	}
 
-	triggered_planet_pop_group_modifier_for_all = {
+	triggered_pop_group_modifier = {
 		potential = {
 			exists = planet
-			planet.solar_system = {
-				has_star_flag = storm_system
+			planet = {
+				solar_system? = {
+					has_star_flag = storm_system
+				}
 			}
 		}
-		planet_jobs_produces_mult = 0.1
+		pop_bonus_workforce_mult = 0.1
 		pop_amenities_usage_mult = -0.1
 	}
 
@@ -447,7 +639,7 @@ trait_slave_gene = {
 	}
 	custom_tooltip = TRAIT_SLAVE_GENE_EFFECT
 	modifier = {
-		planet_jobs_produces_mult = 0.15
+		pop_bonus_workforce_mult = 0.15
 		army_damage_mult = 0.15
 		logistic_growth_mult = -0.1
 	}
@@ -482,7 +674,7 @@ trait_unnatural = {
 			}
 		}
 		species_empire_size_mult = -0.10
-		planet_jobs_produces_mult = 0.1
+		pop_bonus_workforce_mult = 0.1
 	}
 	triggered_planet_pop_group_modifier_for_all = { #won't show in trait tooltips, use custom_tooltip/custom_tooltip_with_modifiers
 		potential = {
@@ -491,9 +683,9 @@ trait_unnatural = {
 				has_synthetic_ascension = yes
 			}
 		}
-		planet_jobs_engineering_research_produces_mult = 0.1
-		planet_jobs_society_research_produces_mult = 0.1
-		planet_jobs_physics_research_produces_mult = 0.1
+		engineer_jobs_bonus_workforce_mult = 0.1
+		biologist_jobs_bonus_workforce_mult = 0.1
+		physicist_jobs_bonus_workforce_mult = 0.1
 	}
 
 	leader_age_min = 45
@@ -512,8 +704,8 @@ trait_ultraman = {
 	opposites = { "trait_adaptive" "trait_extremely_adaptive" "trait_robust" "trait_adaptive_lithoid" }
 	allowed_archetypes = { BIOLOGICAL LITHOID }
 	modifier = {
-		planet_jobs_produces_mult = 0.99
-		planet_jobs_unity_produces_mult = 0.99
+		pop_bonus_workforce_mult = 0.99
+		bureaucrat_jobs_bonus_workforce_mult = 0.99
 		army_damage_mult = 0.99
 		pop_environment_tolerance = -0.99
 	}
@@ -582,11 +774,13 @@ trait_metal_based_life = {
 	modifier = {
 		habitability_floor_add = 0.5
 		leader_lifespan_mult = 0.5
-		planet_pops_minerals_upkeep_mult = -0.75
-		planet_pops_food_upkeep_mult = -0.75
 		planet_pops_energy_upkeep_mult = 0.5
-		planet_pops_alloys_upkeep_mult = 0.25
 		bonus_pop_growth_mult = -0.5
+	}
+	triggered_pop_group_modifier = {
+		planet_pops_minerals_upkeep_mult = -0.75
+		planet_pops_food_upkeep_add = -0.75
+		planet_pops_alloys_upkeep_mult = 0.25
 	}
 }
 
@@ -605,7 +799,7 @@ trait_eci_presapient_starborn = {
 	}
 	allowed_archetypes = { BIOLOGICAL PRESAPIENT LITHOID }
 	modifier = {
-		scientist_initial_skill = 1
+		leader_skill_add = 1
 		leader_lifespan_add = 15
 		pop_environment_tolerance = 0.1
 	}
@@ -658,11 +852,10 @@ trait_psionic_robot = {
 	allowed_archetypes = { MACHINE ROBOT }
 
 	modifier = {
-		planet_jobs_physics_research_produces_mult = 0.10
-		planet_jobs_society_research_produces_mult = 0.10
-		planet_jobs_engineering_research_produces_mult = 0.10
-		planet_jobs_unity_produces_mult = 0.10
-		pop_decline_speed = -0.10
+		physicist_jobs_bonus_workforce_mult = 0.10
+		biologist_jobs_bonus_workforce_mult = 0.10
+		engineer_jobs_bonus_workforce_mult = 0.10
+		bureaucrat_jobs_bonus_workforce_mult = 0.10
 	}
 	slave_cost = {
 		trade = 1500
@@ -686,6 +879,9 @@ trait_psionic_robot = {
 			from.owner = { has_ascension_perk = ap_the_flesh_is_weak }
 		}
 	}
+	triggered_planet_growth_habitability_modifier = {
+		pop_decline_speed = -0.10
+	}
 }
 
 trait_memory_inheritance = {
@@ -704,8 +900,7 @@ trait_memory_inheritance = {
 	}
 	allowed_archetypes = { BIOLOGICAL LITHOID }
 	modifier = {
-		leader_starting_age_mult = -1
-		leader_initial_skill = 1
+		leader_skill_add = 1
 	}
 	slave_cost = {
 		trade = 1000
@@ -843,11 +1038,11 @@ trait_efficient_absorption = {
 	opposites = { "trait_malnutrition" }
 	allowed_archetypes = { BIOLOGICAL LITHOID }
 	tags = { organic positive upkeep food individual }
-	modifier = {
-		planet_pops_food_upkeep_mult = -0.10
-	}
 	slave_cost = {
 		trade = 500
+	}
+	triggered_pop_group_modifier = {
+		planet_pops_food_upkeep_add = -0.10
 	}
 }
 
@@ -860,14 +1055,14 @@ trait_malnutrition = {
 	opposites = { "trait_efficient_absorption" }
 	allowed_archetypes = { BIOLOGICAL LITHOID }
 	tags = { organic negative upkeep food individual }
-	modifier = {
-		planet_pops_food_upkeep_mult = 0.10
-	}
 	ai_weight = {
 		weight = 0
 	}
 	slave_cost = {
 		trade = -200
+	}
+	triggered_pop_group_modifier = {
+		planet_pops_food_upkeep_add = 0.10
 	}
 }
 
@@ -887,11 +1082,11 @@ trait_efficient_absorption_lithoid = {
 	opposites = { "trait_malnutrition" }
 	allowed_archetypes = {  LITHOID }
 	tags = { organic positive upkeep mineral individual lithoid }
-	modifier = {
-		planet_pops_minerals_upkeep_mult = -0.10
-	}
 	slave_cost = {
 		trade = 500
+	}
+	triggered_pop_group_modifier = {
+		planet_pops_minerals_upkeep_mult = -0.10
 	}
 }
 
@@ -905,14 +1100,14 @@ trait_malnutrition_lithoid = {
 	opposites = { "trait_efficient_absorption" }
 	allowed_archetypes = {  LITHOID }
 	tags = { organic negative upkeep mineral individual lithoid }
-	modifier = {
-		planet_pops_minerals_upkeep_mult = 0.10
-	}
 	ai_weight = {
 		weight = 0
 	}
 	slave_cost = {
 		trade = -200
+	}
+	triggered_pop_group_modifier = {
+		planet_pops_minerals_upkeep_mult = 0.10
 	}
 }
 
@@ -1310,10 +1505,12 @@ trait_agrarian_yg = {
 	randomized = no
 	modifier = {
 		farmer_jobs_bonus_workforce_mult = 0.15
-		planet_pops_food_upkeep_mult = 0.1
 	}
 	slave_cost = {
 		trade = 500
+	}
+	triggered_pop_group_modifier = {
+		planet_pops_food_upkeep_add = 0.1
 	}
 }
 
@@ -1338,10 +1535,12 @@ trait_ingenious_yg = {
 
 	modifier = {
 		technician_jobs_bonus_workforce_mult = 0.15
-		planet_pops_food_upkeep_mult = 0.1
 	}
 	slave_cost = {
 		trade = 500
+	}
+	triggered_pop_group_modifier = {
+		planet_pops_food_upkeep_add = 0.1
 	}
 }
 
@@ -1368,10 +1567,12 @@ trait_strong_yg = {
 	modifier = {
 		army_damage_mult = 0.20
 		worker_and_simple_drone_cat_bonus_workforce_mult = 0.025
-		planet_pops_food_upkeep_mult = 0.1
 	}
 	slave_cost = {
 		trade = 1000
+	}
+	triggered_pop_group_modifier = {
+		planet_pops_food_upkeep_add = 0.1
 	}
 }
 
@@ -1397,11 +1598,13 @@ trait_intelligent_yg = {
 
 	modifier = {
 		researcher_jobs_bonus_workforce_mult = 0.10
-		planet_pops_food_upkeep_mult = 0.1
 
 	}
 	slave_cost = {
 		trade = 500
+	}
+	triggered_pop_group_modifier = {
+		planet_pops_food_upkeep_add = 0.1
 	}
 }
 
@@ -1426,10 +1629,12 @@ trait_adaptive_yg = {
 
 	modifier = {
 		pop_environment_tolerance = 0.20
-		planet_pops_food_upkeep_mult = 0.1
 	}
 	slave_cost = {
 		trade = 500
+	}
+	triggered_pop_group_modifier = {
+		planet_pops_food_upkeep_add = 0.1
 	}
 }
 
@@ -1453,10 +1658,12 @@ trait_rapid_breeders_yg = {
 
 	modifier = {
 		planet_pop_assembly_mult = 0.10
-		planet_pops_food_upkeep_mult = 0.1
 	}
 	slave_cost = {
 		trade = 1000
+	}
+	triggered_pop_group_modifier = {
+		planet_pops_food_upkeep_add = 0.1
 	}
 }
 
@@ -1480,10 +1687,12 @@ trait_enduring_yg = {
 
 	modifier = {
 		leader_lifespan_add = 30
-		planet_pops_food_upkeep_mult = 0.1
 	}
 	slave_cost = {
 		trade = 500
+	}
+	triggered_pop_group_modifier = {
+		planet_pops_food_upkeep_add = 0.1
 	}
 }
 
@@ -1507,10 +1716,12 @@ trait_charismatic_yg = {
 
 	modifier = {
 		influential_jobs_bonus_workforce_mult = 0.20
-		planet_pops_food_upkeep_mult = 0.1
 	}
 	slave_cost = {
 		trade = 500
+	}
+	triggered_pop_group_modifier = {
+		planet_pops_food_upkeep_add = 0.1
 	}
 }
 
@@ -1533,13 +1744,13 @@ trait_lithoid_yg = {
 		}
 	}
 
-	modifier = {
-		planet_pops_food_upkeep_mult = -1
-		planet_pops_minerals_upkeep_mult = 0.25
-	}
 
 	slave_cost = {
 		trade = 1000
+	}
+	triggered_pop_group_modifier = {
+		planet_pops_food_upkeep_add = -1
+		planet_pops_minerals_upkeep_mult = 0.25
 	}
 }
 
@@ -1564,10 +1775,12 @@ trait_plantoid_phototrophic_yg = {
 
 	modifier = {
 		planet_pops_robotics_upkeep_mult = -0.25
-		planet_pops_food_upkeep_mult = 0.1
 	}
 	slave_cost = {
 		trade = 1000
+	}
+	triggered_pop_group_modifier = {
+		planet_pops_food_upkeep_add = 0.1
 	}
 }
 
@@ -1593,10 +1806,12 @@ trait_plantoid_radiotrophic_yg = {
 	modifier = {
 		planet_pops_robotics_upkeep_mult = -0.5
 		pop_environment_tolerance = 0.10
-		planet_pops_food_upkeep_mult = 0.2
 	}
 	slave_cost = {
 		trade = 1000
+	}
+	triggered_pop_group_modifier = {
+		planet_pops_food_upkeep_add = 0.2
 	}
 }
 
@@ -1618,9 +1833,16 @@ trait_plantoid_budding_yg = {
 		}
 	}
 
-	modifier = {
+	custom_tooltip_with_modifiers = trait_plantoid_budding_yg_tooltip
+	# 物种特质不激活帝国修正：行星/人口修正必须写在触发式字段里
+	triggered_planet_growth_habitability_modifier = {
+		potential = {
+			has_trait = trait_plantoid_budding_yg
+		}
 		planet_pop_assembly_add = 0.01
-		planet_pops_food_upkeep_mult = 0.1
+	}
+	triggered_pop_group_modifier = {
+		planet_pops_food_upkeep_add = 0.1
 	}
 	slave_cost = {
 		trade = 100
@@ -1647,11 +1869,13 @@ trait_noxious_yg = {
 
 	modifier = {
 		army_damage_mult = 0.40
-		pop_job_amenities_mult = -0.20
-		planet_pops_food_upkeep_mult = 0.1
+		pop_amenities_usage_mult = 0.20
 	}
 	slave_cost = {
 		trade = 1000
+	}
+	triggered_pop_group_modifier = {
+		planet_pops_food_upkeep_add = 0.1
 	}
 }
 
@@ -1873,8 +2097,7 @@ trait_genetic_memory_yg = {
 	}
 
 	modifier = {
-		leader_starting_age_mult = -1
-		leader_initial_skill = 1
+		leader_skill_add = 1
 	}
 	slave_cost = {
 		trade = 1000
@@ -1963,10 +2186,12 @@ trait_very_strong_yg = {
 	modifier = {
 		army_damage_mult = 0.40
 		worker_and_simple_drone_cat_bonus_workforce_mult = 0.05
-		planet_pops_food_upkeep_mult = 0.2
 	}
 	slave_cost = {
 		trade = 1000
+	}
+	triggered_pop_group_modifier = {
+		planet_pops_food_upkeep_add = 0.2
 	}
 }
 
@@ -1993,10 +2218,12 @@ trait_extremely_adaptive_yg = {
 
 	modifier = {
 		pop_environment_tolerance = 0.40
-		planet_pops_food_upkeep_mult = 0.2
 	}
 	slave_cost = {
 		trade = 1000
+	}
+	triggered_pop_group_modifier = {
+		planet_pops_food_upkeep_add = 0.2
 	}
 }
 
@@ -2025,10 +2252,12 @@ trait_erudite_yg = {
 		researcher_jobs_bonus_workforce_mult = 0.3
 		negative_leader_traits_species = -1
 		leaders_upkeep_mult = -0.1
-		planet_pops_food_upkeep_mult = 0.3
 	}
 	slave_cost = {
 		trade = 2000
+	}
+	triggered_pop_group_modifier = {
+		planet_pops_food_upkeep_add = 0.3
 	}
 }
 
@@ -2056,10 +2285,12 @@ trait_robust_yg = {
 		pop_environment_tolerance = 0.30
 		pop_bonus_workforce_mult = 0.05
 		leader_lifespan_add = 50
-		planet_pops_food_upkeep_mult = 0.2
 	}
 	slave_cost = {
 		trade = 2000
+	}
+	triggered_pop_group_modifier = {
+		planet_pops_food_upkeep_add = 0.2
 	}
 }
 
@@ -2086,10 +2317,12 @@ trait_natural_machinist_yg = {
 	modifier = {
 		foundry_jobs_bonus_workforce_mult = 0.25
 		artisan_jobs_bonus_workforce_mult = 0.25
-		planet_pops_food_upkeep_mult = 0.2
 	}
 	slave_cost = {
 		trade = 2000
+	}
+	triggered_pop_group_modifier = {
+		planet_pops_food_upkeep_add = 0.2
 	}
 }
 
@@ -2115,11 +2348,13 @@ trait_drake_scaled_yg = {
 
 	modifier = {
 		army_health = 1.2
-		planet_pops_food_upkeep_mult = 0.2
 	}
 
 	slave_cost = {
 		trade = 1000
+	}
+	triggered_pop_group_modifier = {
+		planet_pops_food_upkeep_add = 0.2
 	}
 }
 
@@ -2145,10 +2380,12 @@ trait_voidling_yg = {
 
 	modifier = {
 		habitability_floor_add = 0.80
-		planet_pops_food_upkeep_mult = -1
 	}
 	slave_cost = {
 		trade = 1500
+	}
+	triggered_pop_group_modifier = {
+		planet_pops_food_upkeep_add = -1
 	}
 }
 
@@ -2174,11 +2411,13 @@ trait_tiyanki_yg = {
 
 	modifier = {
 		planet_pop_assembly_mult = 0.1
-		planet_jobs_produces_mult = 0.05
-		planet_pops_food_upkeep_mult = 0.2
+		pop_bonus_workforce_mult = 0.05
 	}
 	slave_cost = {
 		trade = 1500
+	}
+	triggered_pop_group_modifier = {
+		planet_pops_food_upkeep_add = 0.2
 	}
 }
 
