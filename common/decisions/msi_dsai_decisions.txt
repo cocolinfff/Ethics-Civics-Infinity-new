@@ -296,3 +296,94 @@ decision_msi_liberty_tower_up = {
 		weight = 20
 	}
 }
+
+
+# 流浪星球：停泊为遗落星球（ethic_wander_planet.3.a 之后解锁）
+decision_msi_dsai_wandering_planet_settle = {
+	owned_planets_only = yes
+	sound = event_administrative_work
+	icon = decision_msi_dsai_wandering_planet_settle
+	enactment_time = 180
+
+	potential = {
+		is_planet_class = pc_wandering_planet
+		carrier_is_type = ship
+		exists = owner
+		owner = {
+			has_origin = origin_wandering_planet
+			has_country_flag = msi_dsai_wander_settle_unlocked
+		}
+	}
+
+	allow = {
+		owner = { NOT = { has_country_flag = msi_dsai_wandering_settling } }
+	}
+
+	effect = {
+		hidden_effect = {
+			save_event_target_as = msi_dsai_wp_old_colony
+			owner = { set_country_flag = msi_dsai_wandering_settling }
+			owner = { save_event_target_as = msi_dsai_wp_country }
+			solar_system = { save_event_target_as = msi_dsai_wp_system }
+			ship? = { save_event_target_as = msi_dsai_wp_arkship }
+			# 原地生成遗落星球
+			solar_system = {
+				spawn_planet = {
+					class = pc_relic
+					size = 25
+					location = event_target:msi_dsai_wp_arkship
+					init_effect = {
+						save_event_target_as = msi_dsai_wp_new_planet
+						set_carrier_flag = home_arkship
+						set_name = {
+							key = msi_dsai_wandering_settle_name
+							variable_string = "\\[event_target:msi_dsai_wp_old_colony.GetName]"
+						}
+						if = {
+							limit = {
+								owner = { is_valid_coalition_government = yes }
+							}
+							set_variable = { which = msi_dsai_ms_owner value = 0 }
+							add_modifier = { modifier = msi_dsai_pm_ms_joint }
+						}
+					}
+				}
+			}
+			# 原版方舟定居机制：把方舟殖民地（人口/建筑/区划/地块）整体转移给新行星
+			event_target:msi_dsai_wp_new_planet = {
+				transfer_carrier = {
+					source = event_target:msi_dsai_wp_arkship
+					target = this
+					transfer_ownership = yes
+					transfer_controller = yes
+					merge_pops = yes
+					destroy_colony = yes
+				}
+				set_planet_flag = msi_dsai_wandering_settled
+			}
+			# 摧毁方舟舰队
+			event_target:msi_dsai_wp_arkship.fleet? = {
+				destroy_fleet = {
+					target = this
+					kill_leader = no
+				}
+			}
+			event_target:msi_dsai_wp_country = {
+				remove_country_flag = msi_dsai_wander_settle_unlocked
+				remove_country_flag = ECIhomewanderplanet_shiptoplanet
+				remove_country_flag = msi_dsai_wandering_settling
+			}
+			owner = {
+				add_research_option = tech_colonization_1
+				add_tech_progress = {
+					tech = tech_colonization_1
+					progress = 0.5
+				}
+			}
+		}
+	}
+
+	ai_weight = {
+		weight = 0
+	}
+}
