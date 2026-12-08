@@ -1,0 +1,114 @@
+############################################################
+# 自定义方舟船体实体（流浪星球 / 龙裔）
+#
+# 原版方舟船体（civilian_arkship_01_stage_3_entity 等）自带一组挂点（attach point）：
+#     part1 / module_01 ~ module_06 / spinal_mount
+# 原版 common/ship_sizes/29_nomads_dlc_ships.txt 的 section_slots 就是挂在“这几个名字”上；
+# 而 common/starbase_modules/00_arkship_*.txt 里每个模块的 section 也是挂到这些槽位。
+#
+# 本 mod 之前直接借用了行星实体 machine_planet_01_entity 与巨兽实体 kaiju_01_adult_entity，
+# 它们没有任何 ship 挂点，所以 error.log 会报：
+#     machine_planet_01_entity has no attach point named part1
+#     machine_planet_01_entity has no attach point named module_01 / module_02
+#     kaiju_01_adult_entity has no attach point named part1
+# 中段区块与模块区块挂不上去，模块的平板模型就散落在星球旁边（即截图里那两块板）。
+#
+# 下面两个实体沿用原来的网格与贴图（外观不变），只补上挂点。
+# 挂点全部放在原点：模块区块因此落在船体内部，不会露出来。
+# 想以后把模块摆到星球表面，改对应 locator 的 position 即可（第一个数是左右，第二个是上下，第三个是前后）。
+############################################################
+
+entity = {
+	name = "msi_dsai_wandering_planet_hull_entity"
+	pdxmesh = "planet_clouded_mesh"
+
+	locator = { name = "part1"			position = { 0 0 0 } rotation = { 0 0 0 } }
+	locator = { name = "module_01"		position = { 0 0 0 } rotation = { 0 0 0 } }
+	locator = { name = "module_02"		position = { 0 0 0 } rotation = { 0 0 0 } }
+	locator = { name = "module_03"		position = { 0 0 0 } rotation = { 0 0 0 } }
+	locator = { name = "module_04"		position = { 0 0 0 } rotation = { 0 0 0 } }
+	locator = { name = "module_05"		position = { 0 0 0 } rotation = { 0 0 0 } }
+	locator = { name = "module_06"		position = { 0 0 0 } rotation = { 0 0 0 } }
+	locator = { name = "spinal_mount"	position = { 0 0 0 } rotation = { 0 0 0 } }
+
+	#planet surface texture override（沿用 machine_planet_01_entity 的 ai_01 贴图，外观不变）
+	meshsettings = {
+		name = "planet_geosphereShape"
+		texture_diffuse = "ai_01_diffuse.dds"
+		texture_normal = "ai_01_normals.dds"
+		texture_specular = "ai_01_specular.dds"
+		shader = "PdxMeshTerra"
+	}
+
+	##cloud texture override
+	meshsettings = {
+		name = "clouds_geosphereShape"
+		texture_diffuse = "clouds_medium_diffuse.dds"
+		texture_normal = "clouds_medium_normal.dds"
+		texture_specular = "clouds_medium_specular.dds"
+	}
+
+	##cloud shadow texture override
+	meshsettings = {
+		name = "clouds_shadow_geosphereShape"
+		texture_diffuse = "clouds_medium_shadow_diffuse.dds"
+		texture_normal = "nonormal.dds"
+		texture_specular = "nospec.dds"
+	}
+
+	##pole texture override
+	meshsettings = {
+		name = "polesShape"
+		texture_diffuse = "poles_barren_1_diffuse.dds"
+		texture_normal = "poles_barren_1_normal.dds"
+		texture_specular = "poles_barren_1_specular.dds"
+	}
+
+	default_state = "idle"
+	state = {
+		name = "idle"
+		animation = "idle"
+		time_offset = { 0 100 }
+		start_event = {
+			trigger_once = yes
+			sound = { soundeffect = "amb_planet_world_machine" }
+		}
+	}
+}
+
+entity = {
+	name = "msi_dsai_behemoth_arkship_hull_entity"
+	pdxmesh = "kaiju_01_adult_frame_mesh"
+
+	locator = { name = "part1"			position = { 0 0 0 } rotation = { 0 0 0 } }
+	locator = { name = "module_01"		position = { 0 0 0 } rotation = { 0 0 0 } }
+	locator = { name = "module_02"		position = { 0 0 0 } rotation = { 0 0 0 } }
+	locator = { name = "module_03"		position = { 0 0 0 } rotation = { 0 0 0 } }
+	locator = { name = "module_04"		position = { 0 0 0 } rotation = { 0 0 0 } }
+	locator = { name = "module_05"		position = { 0 0 0 } rotation = { 0 0 0 } }
+	locator = { name = "module_06"		position = { 0 0 0 } rotation = { 0 0 0 } }
+	locator = { name = "spinal_mount"	position = { 0 0 0 } rotation = { 0 0 0 } }
+
+	default_state = "idle"
+	state = { name = "idle" animation = "idle" }
+	state = { name = "death" animation = "closed_death" looping = no animation_speed = 0.5
+
+		event = { time = 11.4 node = "spine7" particle = "biogenesis_01_25_ship_explosion_effect"  keep_particle = yes }
+		event = { time = 11.4 node = "spine4" particle = "biogenesis_01_25_ship_explosion_effect"  keep_particle = yes }
+		event = { time = 11.4 node = "neck1" particle = "biogenesis_01_25_ship_explosion_effect"   keep_particle = yes }
+		event = { time = 11.4 node = "body" particle = "biogenesis_01_25_ship_explosion_effect"    keep_particle = yes }
+
+		chance = {
+			if_current_state = {
+				"idle" = 100
+				"moving" = 100
+				"death" = 0
+				"working" = 0
+			}
+		}
+	}
+
+	game_data = {
+		uv_animation_speed = 0.17
+	}
+}

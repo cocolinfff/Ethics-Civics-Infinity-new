@@ -1,0 +1,168 @@
+# ============================================================================
+# 龙裔（origin_behemoth_arkship）开局殖民地布置：只用于「龙之残躯」
+#
+# 参照原版方舟开局（common/inline_scripts/game_start/ 的三个游牧分支）：
+#   authority_regular_nomad.txt：
+#       首都建筑 + 2× 居住舱(district_ark_city)
+#       + 槽1 科研联合区(zone_ark_research_unity) + 槽2 工业区(zone_ark_industrial)
+#       + 工业区里的民用工厂(building_factory_1)
+#   authority_hive_nomad.txt：
+#       蜂巢首都 + 2× 居住舱 + 槽1 集体研究区(zone_ark_research_unity_gestalt) + 槽2 铸造区(zone_ark_foundry)
+#   authority_machine_nomad.txt：
+#       机械首都 + 2× 居住舱 + 槽1 集体研究区 + 槽2 工业区(仅仆从/执念指令) 或 铸造区
+#
+# 这里做成「查漏补缺」：generate_start_buildings_and_districts 走的就是上面三个内联脚本，
+# 已经生成的不会重复添加，只补缺失的区划与特化。
+#
+# scope: colony（龙之残躯的殖民地）
+# ============================================================================
+msi_dsai_behemoth_arkship_start_layout = {
+
+	# 1) 居住舱：原版方舟开局是 2 个
+	if = {
+		limit = { num_districts = { type = district_ark_city value < 1 } }
+		add_district = district_ark_city
+		add_district = district_ark_city
+	}
+	else_if = {
+		limit = { num_districts = { type = district_ark_city value < 2 } }
+		add_district = district_ark_city
+	}
+
+	# 2) 区划特化：按政体走三套之一（与上面的内联脚本一一对应）
+	# 普通帝国：科研联合区 + 工业区
+	if = {
+		limit = {
+			owner? = {
+				is_hive_empire = no
+				is_machine_empire = no
+			}
+		}
+		if = {
+			limit = { num_zones = { type = zone_ark_research_unity value < 1 } }
+			add_zone = {
+				district = district_ark_city
+				zone = zone_ark_research_unity
+				zone_slot = 1
+				replace = yes
+			}
+		}
+		if = {
+			limit = { num_zones = { type = zone_ark_industrial value < 1 } }
+			add_zone = {
+				district = district_ark_city
+				zone = zone_ark_industrial
+				zone_slot = 2
+				replace = yes
+			}
+		}
+	}
+	# 蜂群：集体研究区 + 铸造区
+	else_if = {
+		limit = { owner? = { is_hive_empire = yes } }
+		if = {
+			limit = { num_zones = { type = zone_ark_research_unity_gestalt value < 1 } }
+			add_zone = {
+				district = district_ark_city
+				zone = zone_ark_research_unity_gestalt
+				zone_slot = 1
+				replace = yes
+			}
+		}
+		if = {
+			limit = { num_zones = { type = zone_ark_foundry value < 1 } }
+			add_zone = {
+				district = district_ark_city
+				zone = zone_ark_foundry
+				zone_slot = 2
+				replace = yes
+			}
+		}
+	}
+	# 机械：集体研究区 + 工业区（仆从/执念指令）或铸造区
+	else_if = {
+		limit = { owner? = { is_machine_empire = yes } }
+		if = {
+			limit = { num_zones = { type = zone_ark_research_unity_gestalt value < 1 } }
+			add_zone = {
+				district = district_ark_city
+				zone = zone_ark_research_unity_gestalt
+				zone_slot = 1
+				replace = yes
+			}
+		}
+		if = {
+			limit = {
+				owner? = {
+					OR = {
+						has_valid_civic = civic_machine_servitor
+						has_valid_civic = civic_machine_obsessional_directive
+					}
+				}
+			}
+			if = {
+				limit = { num_zones = { type = zone_ark_industrial value < 1 } }
+				add_zone = {
+					district = district_ark_city
+					zone = zone_ark_industrial
+					zone_slot = 2
+					replace = yes
+				}
+			}
+		}
+		else_if = {
+			limit = { num_zones = { type = zone_ark_foundry value < 1 } }
+			add_zone = {
+				district = district_ark_city
+				zone = zone_ark_foundry
+				zone_slot = 2
+				replace = yes
+			}
+		}
+	}
+
+	# 3) 方舟甲板（district_ark_basic）：原版开局 1 个
+	#    原版 rural_districts_initializer 设 ark_basic_districts = 1；
+	#    origin_default 里“游牧 +1”只对默认起源生效，龙裔起源不生效，所以是 1 个。
+	if = {
+		limit = { num_districts = { type = district_ark_basic value < 1 } }
+		add_district = district_ark_basic
+	}
+
+	# 4) 方舟甲板特化：有机物种(trait_organic) → 方舟水培舱 zone_ark_food；非有机 → 采收港 zone_ark_harvest
+	#    对照原版 rural_districts_placement.txt 的 "Arkship Decks" 段
+	#    （farming_districts ≥ 1 时 zone_ark_food，否则 zone_ark_harvest；farming_districts 来自 country_uses_food_game_start）
+	if = {
+		limit = {
+			owner = { any_owned_species = { has_trait = trait_organic } }
+		}
+		if = {
+			limit = { num_zones = { type = zone_ark_food value < 1 } }
+			add_zone = {
+				district = district_ark_basic
+				zone = zone_ark_food
+			}
+		}
+	}
+	else = {
+		if = {
+			limit = { num_zones = { type = zone_ark_harvest value < 1 } }
+			add_zone = {
+				district = district_ark_basic
+				zone = zone_ark_harvest
+			}
+		}
+	}
+
+	# 5) 反应堆阵列（district_ark_generator）：原版开局 2 个
+	#    （rural_districts_initializer: energy_districts = 2，ark_energy_district_cap = 2）
+	if = {
+		limit = { num_districts = { type = district_ark_generator value < 1 } }
+		add_district = district_ark_generator
+		add_district = district_ark_generator
+	}
+	else_if = {
+		limit = { num_districts = { type = district_ark_generator value < 2 } }
+		add_district = district_ark_generator
+	}
+}
