@@ -4181,7 +4181,18 @@ country_event = {
                         fleet = {
                             set_leader = last_created_leader
                         }
+                        colony = {
+                            if = {
+                                limit = {
+                                    owner = { is_valid_coalition_government = yes }
+                                }
+                                set_variable = { which = msi_dsai_ms_owner value = 0 }
+                                add_modifier = { modifier = msi_dsai_pm_ms_joint }
+                            }
+                            save_event_target_as = wandering_planet_homeworld
+                        }
                         set_carrier_flag = home_arkship
+                        set_ship_flag = home_wandering_planet
                     }
                 }
             }
@@ -4290,14 +4301,6 @@ country_event = {
                 count = 2
                 add_district = district_mining
             }
-            if = {
-                limit = {
-                    owner = { is_valid_coalition_government = yes }
-                }
-                set_variable = { which = msi_dsai_ms_owner value = 0 }
-                add_modifier = { modifier = msi_dsai_pm_ms_joint }
-            }
-            save_event_target_as = wandering_planet_homeworld
         }
     }
 }
@@ -4305,7 +4308,7 @@ country_event = {
     id = ethic_wander_planet.1
     title = ethic_wander_planet.1
     desc = ethic_wander_planet.1.desc
-    picture = GFX_origin_wandering_planet
+    picture = GFX_evt_wandering_planet
     is_triggered_only = yes
     immediate = {
         capital_star = {
@@ -4326,11 +4329,29 @@ country_event = {
     id = ethic_wander_planet.2
     title = ethic_wander_planet.2
     desc = ethic_wander_planet.2.desc
-    picture = GFX_evt_binary_stars
+    picture = GFX_evt_star_neutron
     is_triggered_only = yes
     immediate = {
         event_target:ECIwandering_planethomestar = {
             solar_system = {
+                # 氦闪先吞掉恒星系内的流浪星球：在删除舰船之前于原地留下破碎星球
+                every_ship_in_system = {
+                    limit = {
+                        is_ship_size = wandering_planet
+                    }
+                    save_event_target_as = msi_dsai_wander_shatter_origin
+                    solar_system = {
+                        spawn_planet = {
+                            class = pc_shattered
+                            location = event_target:msi_dsai_wander_shatter_origin
+                            size = 20
+                        }
+                    }
+                }
+                # 删除恒星系内的所有舰船
+                every_fleet_in_system = {
+                    delete_fleet = this
+                }
                 destroy_star_system = yes
                 set_star_class = sc_neutron_star
                 every_system_planet = {
@@ -4339,19 +4360,15 @@ country_event = {
                     }
                     change_pc = pc_neutron_star
                 }
-                if = {
-                    limit = {
-                        any_fleet_in_system = {
-                            any_owned_ship = {
-                                is_ship_size = wandering_planet
-                            }
-                        }
-                    }
-                    root = {
-                        destroy_country = yes
-                    }
-                }
             }
+        }
+        # 母星被恒星吞没后，若已无任何殖民地则灭国（同 ethic_wander_planet.4）
+        if = {
+            limit = {
+                num_owned_colonies = 0
+                is_nomadic = no
+            }
+            destroy_country = yes
         }
     }
     option = {
@@ -4362,7 +4379,7 @@ ship_event = {
     id = ethic_wander_planet.3
     title = ethic_wander_planet.3
     desc = ethic_wander_planet.3.desc
-    picture = GFX_origin_wandering_planet
+    picture = GFX_evt_wandering_planet
     is_triggered_only = yes
     trigger = {
         is_ship_size = wandering_planet
@@ -4409,11 +4426,14 @@ country_event = {
     id = ethic_wander_planet.4
     title = ethic_wander_planet.4
     desc = ethic_wander_planet.4.desc
-    picture = GFX_origin_wandering_planet
+    picture = GFX_evt_exploding_planet
     is_triggered_only = yes
     trigger = {
         has_origin = origin_wandering_planet
-        fromfrom = { is_ship_size = wandering_planet }
+        fromfrom = {
+            is_ship_size = wandering_planet
+            has_ship_flag = home_wandering_planet
+        }
     }
     immediate = {
         solar_system = {
