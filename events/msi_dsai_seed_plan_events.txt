@@ -1,0 +1,411 @@
+# ============================================================================
+# 火种计划（origin_seed_plan）事件
+#
+# 钩子（common/on_actions/msi_dsai_on_actions.txt）：
+#   on_game_start_country   -> msi_dsai_seed_plan.1
+#   on_yearly_pulse_country -> msi_dsai_seed_plan.10
+#
+# 事件链：
+#   .1  开局：延迟一天启动 .2（调度在 scripted effects 里）
+#   .2  撒下 5 支同族火种（生成逻辑在 msi_dsai_seed_plan_effects.txt）
+#   .10 每年：初次联络，按专长调用 .20 / .23 / .24 / .25 / .26
+#   .11 每年：合邦条件检查
+#   .20 智识火种联络   .23 工业火种联络   .24 军事火种联络
+#   .25 商贸火种联络   .26 文化火种联络
+#   .21 求援：火种方舟缺能源
+#   .22 摩擦：两支火种交火，波及母舰航线
+#   .30 合邦：脚本附庸 + 立刻合并附庸
+#
+# 事件定义内只保留 trigger / desc / option；
+# 事件调用与 from 作用域效果全部放进 msi_dsai_seed_plan_effects.txt，
+# 避免事件解析器把 effect 内的 country_event 误当成新事件定义。
+# ============================================================================
+
+namespace = msi_dsai_seed_plan
+
+###################################
+# 开局：延迟一天，等方舟与初始化完成
+###################################
+country_event = {
+	id = msi_dsai_seed_plan.1
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		has_origin = origin_seed_plan
+		is_ai = no
+	}
+
+	immediate = {
+		log = "MSI_SEED_PLAN: event 1 fired"
+		msi_dsai_seed_plan_start = yes
+	}
+}
+
+###################################
+# 开局：撒下 5 支火种
+###################################
+country_event = {
+	id = msi_dsai_seed_plan.2
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		has_origin = origin_seed_plan
+		is_ai = no
+	}
+
+	immediate = {
+		log = "MSI_SEED_PLAN: event 2 fired"
+		msi_dsai_seed_plan_spawn_seeds_effect = yes
+	}
+}
+
+###################################
+# 临时诊断：确认玩家是否带火种计划起源
+###################################
+country_event = {
+	id = msi_dsai_seed_plan.99
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		is_ai = no
+	}
+
+	immediate = {
+		if = {
+			limit = { has_origin = origin_seed_plan }
+			log = "MSI_SEED_PLAN: player has origin"
+		}
+		else = {
+			log = "MSI_SEED_PLAN: player lacks origin"
+		}
+	}
+}
+
+###################################
+# 每年：初次联络
+###################################
+country_event = {
+	id = msi_dsai_seed_plan.10
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		has_origin = origin_seed_plan
+		is_ai = no
+	}
+
+	immediate = {
+		msi_dsai_seed_plan_contact_roll = yes
+	}
+}
+
+###################################
+# 每年：合邦条件检查
+###################################
+country_event = {
+	id = msi_dsai_seed_plan.11
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		has_origin = origin_seed_plan
+		is_ai = no
+	}
+
+	immediate = {
+		msi_dsai_seed_plan_merge_check = yes
+	}
+}
+
+###################################
+# 初次联络：智识火种
+###################################
+country_event = {
+	id = msi_dsai_seed_plan.20
+	title = msi_dsai_seed_plan.20.name
+	picture = GFX_evt_sacred_path
+	is_triggered_only = yes
+
+	trigger = {
+		has_origin = origin_seed_plan
+		exists = from
+		from = {
+			has_country_flag = msi_dsai_seed_plan_seed
+			has_communications = root
+		}
+	}
+
+	desc = msi_dsai_seed_plan.20.desc.research
+
+	immediate = {
+		add_modifier = {
+			modifier = msi_dsai_seed_plan_research
+			days = 3600
+		}
+		msi_dsai_seed_plan_contact_outcome = yes
+	}
+
+	option = {
+		name = msi_dsai_seed_plan.20.a
+	}
+}
+
+###################################
+# 初次联络：工业火种
+###################################
+country_event = {
+	id = msi_dsai_seed_plan.23
+	title = msi_dsai_seed_plan.20.name
+	picture = GFX_evt_sacred_path
+	is_triggered_only = yes
+
+	trigger = {
+		has_origin = origin_seed_plan
+		exists = from
+		from = {
+			has_country_flag = msi_dsai_seed_plan_seed
+			has_communications = root
+		}
+	}
+
+	desc = msi_dsai_seed_plan.20.desc.industry
+
+	immediate = {
+		add_modifier = {
+			modifier = msi_dsai_seed_plan_industry
+			days = 3600
+		}
+		msi_dsai_seed_plan_contact_outcome = yes
+	}
+
+	option = {
+		name = msi_dsai_seed_plan.20.a
+	}
+}
+
+###################################
+# 初次联络：军事火种
+###################################
+country_event = {
+	id = msi_dsai_seed_plan.24
+	title = msi_dsai_seed_plan.20.name
+	picture = GFX_evt_sacred_path
+	is_triggered_only = yes
+
+	trigger = {
+		has_origin = origin_seed_plan
+		exists = from
+		from = {
+			has_country_flag = msi_dsai_seed_plan_seed
+			has_communications = root
+		}
+	}
+
+	desc = msi_dsai_seed_plan.20.desc.military
+
+	immediate = {
+		add_modifier = {
+			modifier = msi_dsai_seed_plan_military
+			days = 3600
+		}
+		msi_dsai_seed_plan_contact_outcome = yes
+	}
+
+	option = {
+		name = msi_dsai_seed_plan.20.a
+	}
+}
+
+###################################
+# 初次联络：商贸火种
+###################################
+country_event = {
+	id = msi_dsai_seed_plan.25
+	title = msi_dsai_seed_plan.20.name
+	picture = GFX_evt_sacred_path
+	is_triggered_only = yes
+
+	trigger = {
+		has_origin = origin_seed_plan
+		exists = from
+		from = {
+			has_country_flag = msi_dsai_seed_plan_seed
+			has_communications = root
+		}
+	}
+
+	desc = msi_dsai_seed_plan.20.desc.commerce
+
+	immediate = {
+		add_modifier = {
+			modifier = msi_dsai_seed_plan_commerce
+			days = 3600
+		}
+		msi_dsai_seed_plan_contact_outcome = yes
+	}
+
+	option = {
+		name = msi_dsai_seed_plan.20.a
+	}
+}
+
+###################################
+# 初次联络：文化火种
+###################################
+country_event = {
+	id = msi_dsai_seed_plan.26
+	title = msi_dsai_seed_plan.20.name
+	picture = GFX_evt_sacred_path
+	is_triggered_only = yes
+
+	trigger = {
+		has_origin = origin_seed_plan
+		exists = from
+		from = {
+			has_country_flag = msi_dsai_seed_plan_seed
+			has_communications = root
+		}
+	}
+
+	desc = msi_dsai_seed_plan.20.desc.culture
+
+	immediate = {
+		add_modifier = {
+			modifier = msi_dsai_seed_plan_culture
+			days = 3600
+		}
+		msi_dsai_seed_plan_contact_outcome = yes
+	}
+
+	option = {
+		name = msi_dsai_seed_plan.20.a
+	}
+}
+
+###################################
+# 求援：火种方舟缺能源
+###################################
+country_event = {
+	id = msi_dsai_seed_plan.21
+	title = msi_dsai_seed_plan.21.name
+	picture = GFX_evt_sacred_path
+	is_triggered_only = yes
+
+	trigger = {
+		has_origin = origin_seed_plan
+		exists = from
+		from = {
+			has_country_flag = msi_dsai_seed_plan_seed
+			is_country_type = default
+			has_communications = root
+		}
+	}
+
+	desc = msi_dsai_seed_plan.21.desc
+
+	option = {
+		name = msi_dsai_seed_plan.21.a
+		allow = {
+			resource_stockpile_compare = {
+				resource = energy
+				value >= 500
+			}
+		}
+		hidden_effect = {
+			msi_dsai_seed_plan_aid_outcome = yes
+		}
+	}
+
+	option = {
+		name = msi_dsai_seed_plan.21.b
+	}
+}
+
+###################################
+# 摩擦：两支火种在母舰航线附近交火
+###################################
+country_event = {
+	id = msi_dsai_seed_plan.22
+	title = msi_dsai_seed_plan.22.name
+	picture = GFX_evt_sacred_path
+	is_triggered_only = yes
+
+	trigger = {
+		has_origin = origin_seed_plan
+		exists = from
+		from = {
+			has_country_flag = msi_dsai_seed_plan_seed
+			is_country_type = default
+			has_communications = root
+		}
+	}
+
+	desc = msi_dsai_seed_plan.22.desc
+
+	option = {
+		name = msi_dsai_seed_plan.22.a
+		allow = {
+			resource_stockpile_compare = {
+				resource = influence
+				value >= 50
+			}
+		}
+		hidden_effect = {
+			msi_dsai_seed_plan_mediate_outcome = yes
+		}
+	}
+
+	option = {
+		name = msi_dsai_seed_plan.22.b
+		hidden_effect = {
+			msi_dsai_seed_plan_reject_outcome = yes
+		}
+	}
+}
+
+###################################
+# 合邦：脚本附庸 + 立刻合并附庸
+###################################
+country_event = {
+	id = msi_dsai_seed_plan.30
+	title = msi_dsai_seed_plan.30.name
+	picture = GFX_evt_sacred_path
+	is_triggered_only = yes
+
+	trigger = {
+		has_origin = origin_seed_plan
+		exists = from
+		from = {
+			has_country_flag = msi_dsai_seed_plan_seed
+			is_country_type = default
+			has_communications = root
+			NOT = { is_subject = yes }
+		}
+	}
+
+	desc = msi_dsai_seed_plan.30.desc
+
+	option = {
+		name = msi_dsai_seed_plan.30.a
+		allow = {
+			resource_stockpile_compare = {
+				resource = influence
+				value >= 100
+			}
+		}
+		custom_tooltip = msi_dsai_seed_plan.30.a.tt
+		hidden_effect = {
+			msi_dsai_seed_plan_absorb_event = yes
+		}
+	}
+
+	option = {
+		name = msi_dsai_seed_plan.30.b
+		hidden_effect = {
+			msi_dsai_seed_plan_refuse_outcome = yes
+		}
+	}
+}

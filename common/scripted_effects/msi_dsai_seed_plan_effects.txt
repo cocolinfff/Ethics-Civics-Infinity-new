@@ -1,0 +1,433 @@
+# ============================================================================
+# 火种计划（origin_seed_plan）—— 撒火种与合邦
+#
+# 原版参照：
+#   common/solar_system_initializers/prescripted_species_systems.txt
+#       人类 GRS 段：create_country + nomadic = yes + 方舟殖民地初始化
+#   common/scripted_effects/nomads_effects.txt
+#       create_embarking_subject_country_effect：civics / authority / ethos 直接传国家 scope
+#   common/scripted_effects/01_start_of_game_effects.txt
+#       nomad_country_initial_setup_effect：星舰文明开局设置
+#
+# scope: 拥有 origin_seed_plan 的国家
+# ============================================================================
+
+# 开局在银河中随机撒下 5 个同族星舰文明
+# 每个火种都是独立国家：同物种、同思潮、同政体、同理念，但各自随机一个专长。
+# 初始不与母舰建立通讯（create_country 默认不建立通讯，也不调用 establish_communications）。
+msi_dsai_seed_plan_spawn_seeds_effect = {
+	# 同一次执行里连续 create_country 只会成功 1 个，所以改成链式：
+	# 每天建 1 个，连续 5 天；变量存在玩家国家上，读档也不会重来。
+	if = {
+		limit = { NOT = { is_variable_set = msi_dsai_seed_spawned } }
+		set_variable = {
+			which = msi_dsai_seed_spawned
+			value = 0
+		}
+	}
+	log = "MSI_SEED_PLAN: spawn step begin"
+	msi_dsai_seed_plan_spawn_one_seed_effect = yes
+	change_variable = {
+		which = msi_dsai_seed_spawned
+		value = 1
+	}
+	if = {
+		limit = { check_variable = { which = msi_dsai_seed_spawned value < 5 } }
+		country_event = {
+			id = msi_dsai_seed_plan.2
+			days = 1
+		}
+	}
+	log = "MSI_SEED_PLAN: spawn step end"
+}
+
+# 单个火种：在随机星系里建立一个同族星舰文明
+# scope: 母舰国家（玩家）
+msi_dsai_seed_plan_spawn_one_seed_effect = {
+	log = "MSI_SEED_PLAN: spawn one begin"
+	random_system = {
+		limit = {
+			NOT = { has_star_flag = msi_dsai_seed_plan_used }
+			NOT = { is_same_value = root.capital_scope.solar_system }
+		}
+		set_star_flag = msi_dsai_seed_plan_used
+		random_system_planet = {
+			limit = {
+				has_owner = no
+				is_star = no
+			}
+			save_event_target_as = msi_dsai_seed_anchor
+			# 同族，但思潮 / 政体 / 理念不复制母舰：
+			# 普通帝国完全随机（参照原版失落殖民地父国的 default parent 分支）；
+			# 格式塔帝国政体只有一种，随机理念。
+			if = {
+				limit = { is_gestalt = yes }
+				create_country = {
+					species = root.species
+					name_list = root
+					authority = root
+					civics = random
+					flag = random
+					type = default
+					origin = origin_default
+					ignore_initial_colony_error = yes
+					nomadic = yes
+					effect = { msi_dsai_seed_plan_country_init = yes }
+				}
+			}
+			else = {
+				create_country = {
+					species = root.species
+					name_list = root
+					flag = random
+					type = default
+					origin = origin_default
+					government_restrictions = {
+						authority = {
+							NOR = {
+								value = auth_machine_intelligence
+								value = auth_hive_mind
+							}
+						}
+					}
+					ignore_initial_colony_error = yes
+					nomadic = yes
+					effect = { msi_dsai_seed_plan_country_init = yes }
+				}
+			}
+			last_created_country = {
+				# 专长：1 智识 / 2 工业 / 3 军事 / 4 商贸 / 5 文化
+				random_list = {
+					20 = { set_variable = { which = msi_dsai_seed_type value = 1 } }
+					20 = { set_variable = { which = msi_dsai_seed_type value = 2 } }
+					20 = { set_variable = { which = msi_dsai_seed_type value = 3 } }
+					20 = { set_variable = { which = msi_dsai_seed_type value = 4 } }
+					20 = { set_variable = { which = msi_dsai_seed_type value = 5 } }
+				}
+				# 同族分支，科技水平与母舰同步
+				copy_techs_from = { target = root }
+				create_fleet = {
+					effect = {
+						set_owner = prev
+						create_ship = {
+							name = random
+							random_existing_design = science_arkship_tier_1
+							effect = {
+								initialize_arkship_starbase_effect = yes
+								home_arkship_initial_setup = yes
+								colony = {
+									set_capital = yes
+									upgrade_colony_shelter = yes
+									generate_start_buildings_and_districts = yes
+									generate_start_pops = yes
+								}
+							}
+						}
+						set_fleet_stance = evasive
+						set_location = {
+							target = event_target:msi_dsai_seed_anchor
+							distance = 0
+							angle = random
+						}
+					}
+				}
+				# 首都方舟就位后，再跑星舰文明的开局设置
+				# （nomad_country_initial_setup_effect 需要 capital_scope）
+				nomad_country_initial_setup_effect = yes
+				# 方舟建立、首都就位后再生成开局领袖（与原版人类 GRS 段的顺序一致）
+				create_starting_leaders = yes
+				log = "MSI_SEED_PLAN: spawn one created"
+			}
+		}
+	}
+	log = "MSI_SEED_PLAN: spawn one end"
+}
+
+# create_country 的 effect 里共用：标记、星舰身份、方舟科技、开局资源
+msi_dsai_seed_plan_country_init = {
+	save_event_target_as = msi_dsai_seed_country
+	set_country_flag = msi_dsai_seed_plan_seed
+	set_country_as_nomad_effect = { IS_NOMAD = yes }
+	give_technology = {
+		tech = tech_science_arkship
+		message = no
+	}
+	refresh_auto_generated_ship_designs = yes
+	add_resource = {
+		minerals = 1200
+		energy = 1200
+		food = 800
+		alloys = 600
+		consumer_goods = 600
+		influence = 200
+	}
+}
+
+# 合邦：脚本附庸 + 立刻合并附庸
+# 参照原版：
+#   common/scripted_effects/nomads_effects.txt  settlement_scuttle_arkships_effect（方舟人口迁移）
+#   common/scripted_effects/first_contact_dlc_effects.txt  integrate_country_effect（资产转移）
+#
+# scope: 接收方国家（母舰）；$SUBJECT$ = 被合并的火种文明
+msi_dsai_seed_plan_absorb_effect = {
+	# 1) 先按外交协议设为脚本附庸
+	$SUBJECT$ = {
+		set_subject_of = {
+			who = root
+			preset = preset_vassal
+		}
+		# 2) 每一艘方舟上的人口都迁入母舰
+		every_owned_colony = {
+			limit = { carrier_is_type = ship }
+			every_owned_pop_group = {
+				resettle_pop_group = {
+					POP_GROUP = this
+					PLANET = root.capital_scope
+					PERCENTAGE = 100
+				}
+			}
+		}
+	}
+
+	# 3) 科技并入母舰（传统与飞升不复制，避免打乱母舰的 build）
+	copy_techs_from = { target = $SUBJECT$ }
+
+	# 4) 拆除火种的方舟本体，其余舰队与领袖并入母舰，最后注销该国
+	$SUBJECT$ = {
+		every_owned_ship = {
+			limit = { is_arkship_ship = yes }
+			delete_ship = {
+				target = this
+				kill_leader = no
+			}
+		}
+		every_owned_fleet = { set_owner = root }
+		every_owned_leader = { set_owner = root }
+		destroy_country = yes
+	}
+}
+
+# ============================================================================
+# 火种计划 —— 事件调度代理
+#
+# 事件定义里只调用这些脚本效果，不直接写 country_event 调用或 from 作用域效果。
+# 原因：4.6 的事件文件解析器在某些上下文会把 effect 内的 country_event = { ... }
+#       误当成新的事件定义，导致 Corrupt Event Table Entry 与每日重复触发。
+# ============================================================================
+
+# scope: 玩家（origin_seed_plan）；延迟一天启动
+msi_dsai_seed_plan_start = {
+	country_event = {
+		id = msi_dsai_seed_plan.2
+		days = 1
+	}
+}
+
+# scope: 玩家（origin_seed_plan）
+# 每年检查新联络；一次只处理一支火种。
+msi_dsai_seed_plan_contact_roll = {
+	random_country = {
+		limit = {
+			has_country_flag = msi_dsai_seed_plan_seed
+			is_country_type = default
+			has_communications = root
+			NOT = { has_country_flag = msi_dsai_seed_plan_contacted }
+		}
+		set_country_flag = msi_dsai_seed_plan_contacted
+		set_timed_country_flag = {
+			flag = msi_dsai_seed_plan_waiting
+			years = 5
+		}
+		save_event_target_as = msi_dsai_seed_contact
+		if = {
+			limit = { check_variable = { which = msi_dsai_seed_type value = 1 } }
+			root = {
+				country_event = {
+					id = msi_dsai_seed_plan.20
+					scopes = { from = event_target:msi_dsai_seed_contact }
+				}
+			}
+		}
+		else_if = {
+			limit = { check_variable = { which = msi_dsai_seed_type value = 2 } }
+			root = {
+				country_event = {
+					id = msi_dsai_seed_plan.23
+					scopes = { from = event_target:msi_dsai_seed_contact }
+				}
+			}
+		}
+		else_if = {
+			limit = { check_variable = { which = msi_dsai_seed_type value = 3 } }
+			root = {
+				country_event = {
+					id = msi_dsai_seed_plan.24
+					scopes = { from = event_target:msi_dsai_seed_contact }
+				}
+			}
+		}
+		else_if = {
+			limit = { check_variable = { which = msi_dsai_seed_type value = 4 } }
+			root = {
+				country_event = {
+					id = msi_dsai_seed_plan.25
+					scopes = { from = event_target:msi_dsai_seed_contact }
+				}
+			}
+		}
+		else_if = {
+			limit = { check_variable = { which = msi_dsai_seed_type value = 5 } }
+			root = {
+				country_event = {
+					id = msi_dsai_seed_plan.26
+					scopes = { from = event_target:msi_dsai_seed_contact }
+				}
+			}
+		}
+		else = {
+			root = {
+				country_event = {
+					id = msi_dsai_seed_plan.20
+					scopes = { from = event_target:msi_dsai_seed_contact }
+				}
+			}
+		}
+	}
+}
+
+# scope: 玩家；事件 FROM = 火种
+# 初次联络的共通结果：同族好感 + 信任 flag + 后续求援/摩擦。
+msi_dsai_seed_plan_contact_outcome = {
+	from = {
+		add_opinion_modifier = {
+			who = root
+			modifier = msi_dsai_opinion_seed_plan_friend
+		}
+		set_country_flag = msi_dsai_seed_plan_trusted
+	}
+	random_list = {
+		70 = { }
+		30 = {
+			country_event = {
+				id = msi_dsai_seed_plan.21
+				days = 60
+				scopes = { from = from }
+			}
+		}
+	}
+	random_list = {
+		80 = { }
+		20 = {
+			country_event = {
+				id = msi_dsai_seed_plan.22
+				days = 120
+				scopes = { from = from }
+			}
+		}
+	}
+}
+
+# scope: 玩家；事件 FROM = 火种
+# 合邦条件检查：联络满 5 年、信任、未附庸、未交战。
+msi_dsai_seed_plan_merge_check = {
+	if = {
+		limit = {
+			NOT = { has_country_flag = msi_dsai_seed_plan_merge_cooldown }
+			any_country = {
+				has_country_flag = msi_dsai_seed_plan_seed
+				is_country_type = default
+				has_communications = root
+				NOT = { has_country_flag = msi_dsai_seed_plan_waiting }
+				NOT = { has_country_flag = msi_dsai_seed_plan_merge_refused }
+				NOT = { is_subject = yes }
+				NOT = { is_at_war_with = root }
+				has_country_flag = msi_dsai_seed_plan_trusted
+			}
+		}
+		random_country = {
+			limit = {
+				has_country_flag = msi_dsai_seed_plan_seed
+				is_country_type = default
+				has_communications = root
+				NOT = { has_country_flag = msi_dsai_seed_plan_waiting }
+				NOT = { has_country_flag = msi_dsai_seed_plan_merge_refused }
+				NOT = { is_subject = yes }
+				NOT = { is_at_war_with = root }
+				has_country_flag = msi_dsai_seed_plan_trusted
+			}
+			save_event_target_as = msi_dsai_seed_merge_country
+			root = {
+				set_timed_country_flag = {
+					flag = msi_dsai_seed_plan_merge_cooldown
+					years = 5
+				}
+				country_event = {
+					id = msi_dsai_seed_plan.30
+					scopes = { from = event_target:msi_dsai_seed_merge_country }
+				}
+			}
+		}
+	}
+}
+
+# scope: 玩家；事件 FROM = 火种
+msi_dsai_seed_plan_aid_outcome = {
+	add_resource = { energy = -500 }
+	from = {
+		add_opinion_modifier = {
+			who = root
+			modifier = msi_dsai_opinion_seed_plan_friend
+		}
+		set_country_flag = msi_dsai_seed_plan_trusted
+	}
+	add_modifier = {
+		modifier = msi_dsai_seed_plan_research
+		days = 1800
+	}
+}
+
+# scope: 玩家；事件 FROM = 火种
+msi_dsai_seed_plan_mediate_outcome = {
+	add_resource = { influence = -50 }
+	from = {
+		add_opinion_modifier = {
+			who = root
+			modifier = msi_dsai_opinion_seed_plan_friend
+		}
+		set_country_flag = msi_dsai_seed_plan_trusted
+	}
+}
+
+# scope: 玩家；事件 FROM = 火种
+msi_dsai_seed_plan_reject_outcome = {
+	from = {
+		remove_country_flag = msi_dsai_seed_plan_trusted
+		remove_opinion_modifier = {
+			who = root
+			modifier = msi_dsai_opinion_seed_plan_friend
+		}
+		add_opinion_modifier = {
+			who = root
+			modifier = msi_dsai_opinion_seed_plan_foe
+		}
+	}
+	add_modifier = {
+		modifier = msi_dsai_seed_plan_distrust
+		days = 1800
+	}
+}
+
+# scope: 玩家；事件 FROM = 火种
+msi_dsai_seed_plan_absorb_event = {
+	add_resource = { influence = -100 }
+	from = { save_event_target_as = msi_dsai_seed_merge_target }
+	msi_dsai_seed_plan_absorb_effect = {
+		SUBJECT = event_target:msi_dsai_seed_merge_target
+	}
+	add_resource = { unity = 200 }
+}
+
+# scope: 玩家；事件 FROM = 火种
+msi_dsai_seed_plan_refuse_outcome = {
+	from = { set_country_flag = msi_dsai_seed_plan_merge_refused }
+}

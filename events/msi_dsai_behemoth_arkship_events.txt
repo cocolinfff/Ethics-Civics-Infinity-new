@@ -1,20 +1,19 @@
 # ============================================================================
-# 龙裔起源（origin_behemoth_arkship）开局收尾：开局只保留「龙之残躯」一艘方舟
+# 龙裔起源（origin_behemoth_arkship）：把开局那艘方舟「原地」变成龙之残躯
 #
-# 背景：原版游牧开局会给一艘普通方舟（平民方舟），本模组再额外给一艘龙之残躯，
-#       于是开局有两艘方舟。这里把「原本的方舟」处理掉：
-#   1) 把其它方舟殖民地上的人口 100% 迁到龙之残躯（龙之残躯在 .0 里已 set_capital = yes）；
-#   2) 再删除这些旧方舟本体（kill_leader = no，舰长回领袖池）。
+# 做法完全照原版方舟升阶（common/scripted_effects/02_machine_age_effects.txt 的天灾方舟升阶段）：
+#   random_owned_fleet = {
+#       limit = { is_arkship_fleet = yes  starbase? = { colony? = { is_capital = yes } } }
+#       starbase = { set_starbase_size = <新船体>  …  colony = { … } }
+#   }
+# 原版换方舟船体就是改 starbase 的 size，不新建舰队、不删旧方舟、也不动殖民地载体，
+# 殖民地对象自始至终是同一个。
 #
-# 写法对照原版：
-#   common/scripted_effects/nomads_effects.txt 的 settlement_scuttle_arkships_effect
-#   —— 用 every_owned_colony + carrier_is_type = ship 找到其它方舟殖民地，
-#      用 every_owned_pop_group + resettle_pop_group 把人口搬走，再处理方舟本体。
-#   common/scripted_effects/nomads_effects.txt 的 nomad_assimilate_displaced_pops_effect
-#   —— resettle_pop_group 的 PLANET 参数直接传方舟本体即可（create_pop_group 支持 ship 作用域）。
+# 注意：不再另造一艘舰、也不再删旧方舟。此前所有闪退都出在「销毁带殖民地的方舟」这条路上
+# （详见 docs/任务日志/2026-12-10_龙裔起源第二天闪退修复.md）。
 #
-# 触发：events/origin_events.txt 的 ethic_behemoth_arkship.0 在开局调用两次
-#   一次立即执行、一次 days = 1 兜底（防止旧方舟晚于 .0 生成）
+# 触发：events/origin_events.txt 的 ethic_behemoth_arkship.0 调两次
+#   一次立即、一次 days = 1 兜底（开局帝国初始化期间可能还查不到首都方舟的星港）
 # ============================================================================
 namespace = ethic_behemoth_arkship
 
@@ -28,44 +27,62 @@ country_event = {
     }
 
     immediate = {
-        # 找到龙之残躯（本局唯一保留的方舟）
-        every_owned_ship = {
+        # 找首都方舟（原版天灾升阶用的是同一套 limit）
+        every_owned_fleet = {
             limit = {
-                is_ship_size = behemoth_03_arkship
+                is_arkship_fleet = yes
+                starbase? = {
+                    colony? = {
+                        is_capital = yes
+                    }
+                }
             }
-            save_event_target_as = behemoth_arkship
+            save_event_target_as = behemoth_arkship_fleet
+            starbase = {
+                save_event_target_as = behemoth_arkship_starbase
+                if = {
+                    limit = {
+                        NOT = { has_starbase_size = behemoth_03_arkship }
+                    }
+                    # 原版换方舟船体的唯一写法
+                    set_starbase_size = behemoth_03_arkship
+                }
+            }
         }
 
         if = {
-            limit = { exists = event_target:behemoth_arkship }
-
-            # 保险：确认首都已在龙之残躯上，再动旧方舟（否则删掉首都殖民会出问题）
-            event_target:behemoth_arkship = { set_capital = yes }
-
-            # 1) 旧方舟殖民地的人口全部迁到龙之残躯
-            every_owned_colony = {
-                limit = {
-                    carrier_is_type = ship
-                    ship? = {
-                        is_arkship_ship = yes
-                        NOT = { is_ship_size = behemoth_03_arkship }
-                    }
-                }
-                every_owned_pop_group = {
-                    resettle_pop_group = {
-                        POP_GROUP = this
-                        PLANET = event_target:behemoth_arkship
-                        PERCENTAGE = 100
-                    }
-                }
-                ship = { set_ship_flag = msi_dsai_behemoth_old_arkship }
+            limit = {
+                exists = event_target:behemoth_arkship_starbase
             }
-
-            # 2) 人口搬完，删除旧方舟本体
-            every_owned_ship = {
-                limit = { has_ship_flag = msi_dsai_behemoth_old_arkship }
-                remove_ship_flag = msi_dsai_behemoth_old_arkship
-                delete_ship = { target = this  kill_leader = no }
+            event_target:behemoth_arkship_starbase = {
+                # 换设计：龙之残躯的船体声明了 required_component_set，
+                # 用自带设计补齐核心组件（原版 biogenesis_crisis_events.txt 换设计同款写法）
+                ship? = {
+                    set_ship_design = {
+                        design = NAME_behemoth_arkship
+                    }
+                    # 船体声明的模块实体是 military_arkship_* 那一套
+                    set_graphical_culture = military_arkship
+                }
+                colony = {
+                    save_event_target_as = behemoth_arkship_colony
+                    # 殖民地换成龙躯行星类（district_set 同为 nomad，原版 change_pc 支持 ship/colony 作用域）
+                    if = {
+                        limit = {
+                            NOT = { is_planet_class = pc_behemoth_03_arkship }
+                        }
+                        change_pc = pc_behemoth_03_arkship
+                    }
+                    # 龙裔：开局的区划按相当于两艘方舟布置（查漏补缺，不会重复添加）
+                    msi_dsai_behemoth_arkship_start_layout = yes
+                    if = {
+                        limit = {
+                            owner = { is_valid_coalition_government = yes }
+                        }
+                        set_variable = { which = msi_dsai_ms_owner value = 0 }
+                        add_modifier = { modifier = msi_dsai_pm_ms_joint }
+                    }
+                }
             }
         }
     }

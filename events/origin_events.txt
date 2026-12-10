@@ -5142,69 +5142,17 @@ country_event = {
         has_origin = origin_behemoth_arkship
     }
     immediate = {
-        create_fleet = {
-            name = NAME_behemoth_arkship
-            effect = {
-                set_location = root.capital_scope
-                set_owner = root
-                create_ship = {
-                    name = behemoth_03_arkship
-                    design = NAME_behemoth_arkship
-                    effect = {
-                        save_event_target_as = behemoth_arkship
-                        initialize_arkship_starbase_effect = yes
-                        home_arkship_initial_setup = yes
-                        colony = {
-                            # 按原版 game_start.12（开局首都殖民地）的顺序：先设首都，再生成开局内容
-                            set_capital = yes
-                            upgrade_colony_shelter = yes
-                            generate_start_deposits_and_blockers = yes
-                            generate_start_buildings_and_districts = yes
-                            generate_start_pops = yes
-                            generate_home_planet_final_pass = yes
-                            # 龙裔：按原版方舟开局布置初始区划与区划特化（查漏补缺，不会重复添加）
-                            msi_dsai_behemoth_arkship_start_layout = yes
-                            set_carrier_flag = home_arkship
-                            if = {
-                                limit = {
-                                    owner = { is_valid_coalition_government = yes }
-                                }
-                                set_variable = { which = msi_dsai_ms_owner value = 0 }
-                                add_modifier = { modifier = msi_dsai_pm_ms_joint }
-                            }
-                        }
-                        owner = {
-                            create_leader = {
-                                class = commander
-                                name = random
-                                species = owner_main_species
-                                randomize_traits = no
-                                traits = {
-                                    1 = random_common
-                                }
-                            }
-                        }
-                        fleet = {
-                            set_leader = last_created_leader
-                        }
-                    }
-                }
-            }
-            settings = {
-                is_boss = yes
-                can_disband = no
-                can_change_composition = no
-                uses_naval_capacity = no
-            }
-        }
-        every_owned_species = { set_species_homeworld = event_target:behemoth_arkship }
-        give_starting_resources_effect = yes
-        give_starting_resources_effect = yes
-        give_starting_resources_effect = yes
-        give_starting_resources_effect = yes
-        give_starting_resources_effect = yes
-        # 龙裔：只保留龙之残躯 —— 把原本方舟的人口搬到龙之残躯并拆掉旧方舟（实现见 events/msi_dsai_behemoth_arkship_events.txt）
+        # 把开局那艘方舟「原地」换成龙之残躯：
+        # 原版换方舟船体（common/scripted_effects/02_machine_age_effects.txt 的天灾方舟升阶）就是
+        #   fleet → starbase? → set_starbase_size，不新建舰队、不删旧方舟、殖民地对象始终是同一个。
+        # 具体实现在 events/msi_dsai_behemoth_arkship_events.txt 的 ethic_behemoth_arkship.1
         country_event = { id = ethic_behemoth_arkship.1 }
+        # 帝国初始化期间可能还查不到首都方舟的星港，隔一天兜底再试一次
         country_event = { id = ethic_behemoth_arkship.1 days = 1 }
+        give_starting_resources_effect = yes
+        give_starting_resources_effect = yes
+        give_starting_resources_effect = yes
+        give_starting_resources_effect = yes
+        give_starting_resources_effect = yes
     }
 }
