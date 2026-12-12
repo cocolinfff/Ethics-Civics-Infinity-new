@@ -97,39 +97,66 @@ msi_dsai_seed_plan_spawn_one_seed_effect = {
 			}
 			last_created_country = {
 				# 专长：1 智识 / 2 工业 / 3 军事 / 4 商贸 / 5 文化
-				random_list = {
-					20 = { set_variable = { which = msi_dsai_seed_type value = 1 } }
-					20 = { set_variable = { which = msi_dsai_seed_type value = 2 } }
-					20 = { set_variable = { which = msi_dsai_seed_type value = 3 } }
-					20 = { set_variable = { which = msi_dsai_seed_type value = 4 } }
-					20 = { set_variable = { which = msi_dsai_seed_type value = 5 } }
+				# human_2 开局不生成科研火种；human_3 开局不生成军事火种
+				if = {
+					limit = { root = { has_country_flag = human_2 } }
+					random_list = {
+						25 = { set_variable = { which = msi_dsai_seed_type value = 2 } }
+						25 = { set_variable = { which = msi_dsai_seed_type value = 3 } }
+						25 = { set_variable = { which = msi_dsai_seed_type value = 4 } }
+						25 = { set_variable = { which = msi_dsai_seed_type value = 5 } }
+					}
+				}
+				else_if = {
+					limit = { root = { has_country_flag = human_3 } }
+					random_list = {
+						25 = { set_variable = { which = msi_dsai_seed_type value = 1 } }
+						25 = { set_variable = { which = msi_dsai_seed_type value = 2 } }
+						25 = { set_variable = { which = msi_dsai_seed_type value = 4 } }
+						25 = { set_variable = { which = msi_dsai_seed_type value = 5 } }
+					}
+				}
+				else = {
+					random_list = {
+						20 = { set_variable = { which = msi_dsai_seed_type value = 1 } }
+						20 = { set_variable = { which = msi_dsai_seed_type value = 2 } }
+						20 = { set_variable = { which = msi_dsai_seed_type value = 3 } }
+						20 = { set_variable = { which = msi_dsai_seed_type value = 4 } }
+						20 = { set_variable = { which = msi_dsai_seed_type value = 5 } }
+					}
 				}
 				# 同族分支，科技水平与母舰同步
 				copy_techs_from = { target = root }
-				create_fleet = {
-					effect = {
-						set_owner = prev
-						create_ship = {
-							name = random
-							random_existing_design = science_arkship_tier_1
-							effect = {
-								initialize_arkship_starbase_effect = yes
-								home_arkship_initial_setup = yes
-								colony = {
-									set_capital = yes
-									upgrade_colony_shelter = yes
-									generate_start_buildings_and_districts = yes
-									generate_start_pops = yes
-								}
-							}
-						}
-						set_fleet_stance = evasive
-						set_location = {
-							target = event_target:msi_dsai_seed_anchor
-							distance = 0
-							angle = random
-						}
-					}
+				# 按火种专长分配方舟类型
+				# 智识→科学方舟；工业→民用方舟；军事→军事方舟；商贸→民用方舟；文化→科学方舟
+				if = {
+					limit = { check_variable = { which = msi_dsai_seed_type value = 1 } }
+					give_technology = { tech = tech_science_arkship message = no }
+					refresh_auto_generated_ship_designs = yes
+					msi_dsai_seed_plan_build_arkship_effect = { DESIGN = science_arkship_tier_1 }
+				}
+				else_if = {
+					limit = { check_variable = { which = msi_dsai_seed_type value = 2 } }
+					give_technology = { tech = tech_civilian_arkship message = no }
+					refresh_auto_generated_ship_designs = yes
+					msi_dsai_seed_plan_build_arkship_effect = { DESIGN = civilian_arkship_tier_1 }
+				}
+				else_if = {
+					limit = { check_variable = { which = msi_dsai_seed_type value = 3 } }
+					give_technology = { tech = tech_military_arkship message = no }
+					refresh_auto_generated_ship_designs = yes
+					msi_dsai_seed_plan_build_arkship_effect = { DESIGN = military_arkship_tier_1 }
+				}
+				else_if = {
+					limit = { check_variable = { which = msi_dsai_seed_type value = 4 } }
+					give_technology = { tech = tech_civilian_arkship message = no }
+					refresh_auto_generated_ship_designs = yes
+					msi_dsai_seed_plan_build_arkship_effect = { DESIGN = civilian_arkship_tier_1 }
+				}
+				else = {
+					give_technology = { tech = tech_science_arkship message = no }
+					refresh_auto_generated_ship_designs = yes
+					msi_dsai_seed_plan_build_arkship_effect = { DESIGN = science_arkship_tier_1 }
 				}
 				# 首都方舟就位后，再跑星舰文明的开局设置
 				# （nomad_country_initial_setup_effect 需要 capital_scope）
@@ -143,16 +170,11 @@ msi_dsai_seed_plan_spawn_one_seed_effect = {
 	log = "MSI_SEED_PLAN: spawn one end"
 }
 
-# create_country 的 effect 里共用：标记、星舰身份、方舟科技、开局资源
+# create_country 的 effect 里共用：标记、星舰身份、开局资源
 msi_dsai_seed_plan_country_init = {
 	save_event_target_as = msi_dsai_seed_country
 	set_country_flag = msi_dsai_seed_plan_seed
 	set_country_as_nomad_effect = { IS_NOMAD = yes }
-	give_technology = {
-		tech = tech_science_arkship
-		message = no
-	}
-	refresh_auto_generated_ship_designs = yes
 	add_resource = {
 		minerals = 1200
 		energy = 1200
@@ -252,7 +274,7 @@ msi_dsai_seed_plan_contact_roll = {
 			limit = { check_variable = { which = msi_dsai_seed_type value = 2 } }
 			root = {
 				country_event = {
-					id = msi_dsai_seed_plan.23
+					id = msi_dsai_seed_plan.21
 					scopes = { from = event_target:msi_dsai_seed_contact }
 				}
 			}
@@ -261,7 +283,7 @@ msi_dsai_seed_plan_contact_roll = {
 			limit = { check_variable = { which = msi_dsai_seed_type value = 3 } }
 			root = {
 				country_event = {
-					id = msi_dsai_seed_plan.24
+					id = msi_dsai_seed_plan.22
 					scopes = { from = event_target:msi_dsai_seed_contact }
 				}
 			}
@@ -270,7 +292,7 @@ msi_dsai_seed_plan_contact_roll = {
 			limit = { check_variable = { which = msi_dsai_seed_type value = 4 } }
 			root = {
 				country_event = {
-					id = msi_dsai_seed_plan.25
+					id = msi_dsai_seed_plan.23
 					scopes = { from = event_target:msi_dsai_seed_contact }
 				}
 			}
@@ -279,7 +301,7 @@ msi_dsai_seed_plan_contact_roll = {
 			limit = { check_variable = { which = msi_dsai_seed_type value = 5 } }
 			root = {
 				country_event = {
-					id = msi_dsai_seed_plan.26
+					id = msi_dsai_seed_plan.24
 					scopes = { from = event_target:msi_dsai_seed_contact }
 				}
 			}
@@ -309,7 +331,7 @@ msi_dsai_seed_plan_contact_outcome = {
 		70 = { }
 		30 = {
 			country_event = {
-				id = msi_dsai_seed_plan.21
+				id = msi_dsai_seed_plan.25
 				years = 10
 				random = 5
 				scopes = { from = from }
@@ -320,7 +342,7 @@ msi_dsai_seed_plan_contact_outcome = {
 		80 = { }
 		20 = {
 			country_event = {
-				id = msi_dsai_seed_plan.22
+				id = msi_dsai_seed_plan.26
 				years = 10
 				random = 5
 				scopes = { from = from }
@@ -432,4 +454,32 @@ msi_dsai_seed_plan_absorb_event = {
 # scope: 玩家；事件 FROM = 火种
 msi_dsai_seed_plan_refuse_outcome = {
 	from = { set_country_flag = msi_dsai_seed_plan_merge_refused }
+}
+# 按火种专长创建方舟（scope: 新国家；$DESIGN$ = 方舟设计 key）
+msi_dsai_seed_plan_build_arkship_effect = {
+	create_fleet = {
+		effect = {
+			set_owner = prev
+			create_ship = {
+				name = random
+				random_existing_design = $DESIGN$
+				effect = {
+					initialize_arkship_starbase_effect = yes
+					home_arkship_initial_setup = yes
+					colony = {
+						set_capital = yes
+						upgrade_colony_shelter = yes
+						generate_start_buildings_and_districts = yes
+						generate_start_pops = yes
+					}
+				}
+			}
+			set_fleet_stance = evasive
+			set_location = {
+				target = event_target:msi_dsai_seed_anchor
+				distance = 0
+				angle = random
+			}
+		}
+	}
 }

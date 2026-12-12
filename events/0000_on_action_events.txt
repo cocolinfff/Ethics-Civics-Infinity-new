@@ -1,0 +1,4850 @@
+# 【msi_dsai】action.1 覆写文件
+# 本文件只重定义原版 events/on_action_events_1.txt 里的 action.1（首次接触的外交通讯窗口）。
+# Stellaris 的 events 目录按「同 ID 先入先占」解析：文件名按 UTF-8 排序靠前者生效，
+# 所以 0000_ 前缀保证这里的事件定义排在原版文件之前；原版同文件里的 action.2 等仍正常加载。
+# 模组 253 个政体已按「思潮 × 政权」并入各行风味分支；分类明细与排除清单见
+# docs/任务日志/2026-12-13_action1首次接触风味分支分类.md。
+namespace = action
+
+### First Contact Diplomatic Message
+country_event = {
+    id = action.1
+    title = action.1.name
+    message_desc = action.1.message
+    location = event_target:contact_empire.capital_scope
+
+    picture_event_data = {
+        portrait = event_target:contact_empire
+        planet_background = event_target:contact_empire
+        graphical_culture = event_target:contact_empire
+        city_level = event_target:contact_empire
+        room = event_target:contact_empire.ruler
+    }
+
+    # 【msi_dsai 修复】通用默认通讯文本（兜底）
+    # 原版 action.1 的所有风味分支都以原版政体/理念判定为前置，本模组重写了政体表，
+    # 使用模组政体的帝国不在任何 has_government 列表内，导致没有 desc 命中时
+    # 引擎回退到列表首项 action.1.desc_hacking_01（“你们非法入侵了我们”）。
+    # 兜底项放在最前；下方所有风味分支改由 exclusive_trigger 判定，命中即压制兜底项。
+    desc = {
+        text = action.1.desc_46
+    }
+
+    # 【msi_dsai 火种计划】母舰与火种之间的特殊首次接触通讯
+    desc = {
+        text = action.1.desc_seed_plan
+        exclusive_trigger = {
+            OR = {
+                AND = {
+                    root = { has_origin = origin_seed_plan }
+                    event_target:contact_empire = { has_country_flag = msi_dsai_seed_plan_seed }
+                }
+                AND = {
+                    root = { has_country_flag = msi_dsai_seed_plan_seed }
+                    event_target:contact_empire = { has_origin = origin_seed_plan }
+                }
+            }
+        }
+    }
+
+    ### Custom First Contact system flavour
+    desc = {
+        text = action.1.desc_hacking_01
+        exclusive_trigger = {
+            event_target:contact_empire = {
+                is_homicidal = no
+                is_gestalt = no
+                has_opinion_modifier = {
+                    who = root
+                    modifier = opinion_caught_hacking
+                }
+            }
+        }
+    }
+    desc = {
+        text = action.1.desc_hacking_02
+        exclusive_trigger = {
+            event_target:contact_empire = {
+                is_homicidal = no
+                is_machine_empire = yes
+                has_opinion_modifier = {
+                    who = root
+                    modifier = opinion_caught_hacking
+                }
+            }
+        }
+    }
+    desc = {
+        text = action.1.desc_hacking_03
+        exclusive_trigger = {
+            event_target:contact_empire = {
+                is_homicidal = no
+                is_hive_empire = yes
+                has_opinion_modifier = {
+                    who = root
+                    modifier = opinion_caught_hacking
+                }
+            }
+        }
+    }
+    desc = {
+        text = action.1.desc_hostile_01
+        exclusive_trigger = {
+            event_target:contact_empire = {
+                is_pacifist = no
+                is_xenophile = no
+                OR = {
+                    is_xenophobe = no
+                    is_same_species = root
+                }
+                is_gestalt = no
+                is_homicidal = no
+                has_opinion_modifier = {
+                    who = root
+                    modifier = opinion_hostile_first_contact
+                }
+            }
+        }
+    }
+    desc = {
+        text = action.1.desc_hostile_02
+        exclusive_trigger = {
+            event_target:contact_empire = {
+                OR = {
+                    is_pacifist = yes
+                    is_xenophile = yes
+                }
+                is_homicidal = no
+                has_opinion_modifier = {
+                    who = root
+                    modifier = opinion_hostile_first_contact
+                }
+            }
+        }
+    }
+    desc = {
+        text = action.1.desc_hostile_03
+        exclusive_trigger = {
+            event_target:contact_empire = {
+                is_machine_empire = yes
+                is_homicidal = no
+                has_opinion_modifier = {
+                    who = root
+                    modifier = opinion_hostile_first_contact
+                }
+            }
+        }
+    }
+    desc = {
+        text = action.1.desc_hostile_04
+        exclusive_trigger = {
+            event_target:contact_empire = {
+                is_hive_empire = yes
+                is_wilderness_empire = no
+                is_homicidal = no
+                has_opinion_modifier = {
+                    who = root
+                    modifier = opinion_hostile_first_contact
+                }
+            }
+        }
+    }
+    desc = {
+        text = action.1.desc_hostile_05
+        exclusive_trigger = {
+            event_target:contact_empire = {
+                is_xenophobe = yes
+                is_homicidal = no
+                is_pacifist = no
+                NOT = { is_same_species = root }
+                has_opinion_modifier = {
+                    who = root
+                    modifier = opinion_hostile_first_contact
+                }
+            }
+        }
+    }
+    desc = {
+        text = action.1.desc_hostile_06
+        exclusive_trigger = {
+            event_target:contact_empire = {
+                is_wilderness_empire = yes
+                has_opinion_modifier = {
+                    who = root
+                    modifier = opinion_hostile_first_contact
+                }
+            }
+        }
+    }
+    desc = {
+        text = action.1.desc_they_hostile_01
+        exclusive_trigger = {
+            event_target:contact_empire = {
+                is_gestalt = no
+            }
+            has_opinion_modifier = {
+                who = event_target:contact_empire
+                modifier = opinion_hostile_first_contact_vivisection
+            }
+        }
+    }
+    desc = {
+        text = action.1.desc_they_hostile_02
+        exclusive_trigger = {
+            event_target:contact_empire = {
+                is_machine_empire = yes
+            }
+            has_opinion_modifier = {
+                who = event_target:contact_empire
+                modifier = opinion_hostile_first_contact_vivisection
+            }
+        }
+    }
+    desc = {
+        text = action.1.desc_they_hostile_03
+        exclusive_trigger = {
+            event_target:contact_empire = {
+                is_hive_empire = yes
+            }
+            has_opinion_modifier = {
+                who = event_target:contact_empire
+                modifier = opinion_hostile_first_contact_vivisection
+            }
+        }
+    }
+    desc = {
+        text = action.1.desc_vivisection_01
+        exclusive_trigger = {
+            event_target:contact_empire = {
+                is_pacifist = no
+                is_machine_empire = no
+                is_hive_empire = no
+                is_homicidal = no
+                is_individual_machine = no
+                has_opinion_modifier = {
+                    who = root
+                    modifier = opinion_hostile_first_contact_vivisection
+                }
+            }
+        }
+    }
+    desc = {
+        text = action.1.desc_vivisection_02
+        exclusive_trigger = {
+            event_target:contact_empire = {
+                is_pacifist = yes
+                is_machine_empire = no
+                is_hive_empire = no
+                is_homicidal = no
+                is_individual_machine = no
+                has_opinion_modifier = {
+                    who = root
+                    modifier = opinion_hostile_first_contact_vivisection
+                }
+            }
+        }
+    }
+    desc = {
+        text = action.1.desc_vivisection_03
+        exclusive_trigger = {
+            event_target:contact_empire = {
+                OR = {
+                    is_machine_empire = yes
+                    is_individual_machine = yes
+                }
+                is_hive_empire = no
+                is_homicidal = no
+                has_opinion_modifier = {
+                    who = root
+                    modifier = opinion_hostile_first_contact_vivisection
+                }
+            }
+        }
+    }
+    desc = {
+        text = action.1.desc_vivisection_04
+        exclusive_trigger = {
+            event_target:contact_empire = {
+                is_hive_empire = yes
+                is_homicidal = no
+                has_opinion_modifier = {
+                    who = root
+                    modifier = opinion_hostile_first_contact_vivisection
+                }
+            }
+        }
+    }
+    desc = {
+        text = action.1.desc_they_vivisect_01
+        exclusive_trigger = {
+            is_synthetic_empire = no
+            has_opinion_modifier = {
+                who = event_target:contact_empire
+                modifier = opinion_hostile_first_contact_vivisection
+            }
+        }
+    }
+    desc = {
+        text = action.1.desc_they_vivisect_02
+        exclusive_trigger = {
+            is_synthetic_empire = yes
+            has_opinion_modifier = {
+                who = event_target:contact_empire
+                modifier = opinion_hostile_first_contact_vivisection
+            }
+        }
+    }
+    desc = {
+        text = action.1.desc_hungry_01
+        exclusive_trigger = {
+            event_target:contact_empire = {
+                is_pacifist = no
+                is_lithoid = no
+                is_machine_empire = no
+                is_individual_machine = no
+                is_hive_empire = no
+                is_homicidal = no
+                has_opinion_modifier = {
+                    who = root
+                    modifier = opinion_hostile_first_contact_hungry
+                }
+            }
+        }
+    }
+    desc = {
+        text = action.1.desc_hungry_02
+        exclusive_trigger = {
+            event_target:contact_empire = {
+                is_pacifist = yes
+                is_lithoid = no
+                is_hive_empire = no
+                is_homicidal = no
+                has_opinion_modifier = {
+                    who = root
+                    modifier = opinion_hostile_first_contact_hungry
+                }
+            }
+        }
+    }
+    desc = {
+        text = action.1.desc_hungry_03
+        exclusive_trigger = {
+            event_target:contact_empire = {
+                OR = {
+                    is_machine_empire = yes
+                    is_individual_machine = yes
+                }
+                is_lithoid = no
+                is_hive_empire = no
+                is_homicidal = no
+                has_opinion_modifier = {
+                    who = root
+                    modifier = opinion_hostile_first_contact_hungry
+                }
+            }
+        }
+    }
+    desc = {
+        text = action.1.desc_hungry_04
+        exclusive_trigger = {
+            event_target:contact_empire = {
+                is_lithoid = yes
+                is_hive_empire = no
+                is_homicidal = no
+                has_opinion_modifier = {
+                    who = root
+                    modifier = opinion_hostile_first_contact_hungry
+                }
+            }
+        }
+    }
+    desc = {
+        text = action.1.desc_hungry_05
+        exclusive_trigger = {
+            event_target:contact_empire = {
+                is_hive_empire = yes
+                is_homicidal = no
+                has_opinion_modifier = {
+                    who = root
+                    modifier = opinion_hostile_first_contact_hungry
+                }
+            }
+        }
+    }
+    desc = {
+        text = action.1.desc_they_hungry_01
+        exclusive_trigger = {
+            is_synthetic_empire = no
+            has_opinion_modifier = {
+                who = event_target:contact_empire
+                modifier = opinion_hostile_first_contact_hungry
+            }
+        }
+    }
+    desc = {
+        text = action.1.desc_they_hungry_02
+        exclusive_trigger = {
+            is_synthetic_empire = yes
+            has_opinion_modifier = {
+                who = event_target:contact_empire
+                modifier = opinion_hostile_first_contact_hungry
+            }
+        }
+    }
+    desc = {
+        text = action.1.desc_hostile_to_homicidal_01
+        exclusive_trigger = {
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                has_valid_civic = civic_fanatic_purifiers
+                OR = {
+                    has_opinion_modifier = {
+                        who = root
+                        modifier = opinion_hostile_first_contact_hungry
+                    }
+                    has_opinion_modifier = {
+                        who = root
+                        modifier = opinion_hostile_first_contact_vivisection
+                    }
+                    has_opinion_modifier = {
+                        who = root
+                        modifier = opinion_hostile_first_contact
+                    }
+                }
+            }
+        }
+    }
+    desc = {
+        text = action.1.desc_hostile_to_homicidal_02
+        exclusive_trigger = {
+            NOR = {
+                is_individual_machine = yes
+                is_machine_empire = yes
+            }
+            event_target:contact_empire = {
+                has_valid_civic = civic_machine_terminator
+                OR = {
+                    has_opinion_modifier = {
+                        who = root
+                        modifier = opinion_hostile_first_contact_hungry
+                    }
+                    has_opinion_modifier = {
+                        who = root
+                        modifier = opinion_hostile_first_contact_vivisection
+                    }
+                    has_opinion_modifier = {
+                        who = root
+                        modifier = opinion_hostile_first_contact
+                    }
+                }
+            }
+        }
+    }
+    desc = {
+        text = action.1.desc_hostile_to_homicidal_03
+        exclusive_trigger = {
+            OR = {
+                is_individual_machine = yes
+                is_machine_empire = yes
+            }
+            event_target:contact_empire = {
+                has_valid_civic = civic_machine_terminator
+                OR = {
+                    has_opinion_modifier = {
+                        who = root
+                        modifier = opinion_hostile_first_contact_hungry
+                    }
+                    has_opinion_modifier = {
+                        who = root
+                        modifier = opinion_hostile_first_contact_vivisection
+                    }
+                    has_opinion_modifier = {
+                        who = root
+                        modifier = opinion_hostile_first_contact
+                    }
+                }
+            }
+        }
+    }
+    desc = {
+        text = action.1.desc_hostile_to_homicidal_04
+        exclusive_trigger = {
+            event_target:contact_empire = {
+                has_valid_civic = civic_hive_devouring_swarm
+                OR = {
+                    has_opinion_modifier = {
+                        who = root
+                        modifier = opinion_hostile_first_contact_hungry
+                    }
+                    has_opinion_modifier = {
+                        who = root
+                        modifier = opinion_hostile_first_contact_vivisection
+                    }
+                    has_opinion_modifier = {
+                        who = root
+                        modifier = opinion_hostile_first_contact
+                    }
+                }
+            }
+        }
+    }
+    desc = {
+        text = action.1.desc_hostile_to_homicidal_05
+        exclusive_trigger = {
+            is_same_species = event_target:contact_empire
+            event_target:contact_empire = {
+                has_valid_civic = civic_fanatic_purifiers
+                OR = {
+                    has_opinion_modifier = {
+                        who = root
+                        modifier = opinion_hostile_first_contact_hungry
+                    }
+                    has_opinion_modifier = {
+                        who = root
+                        modifier = opinion_hostile_first_contact_vivisection
+                    }
+                    has_opinion_modifier = {
+                        who = root
+                        modifier = opinion_hostile_first_contact
+                    }
+                }
+            }
+        }
+    }
+
+
+    ### Normal (Not Xenophobe or Xenophile)
+    # Militarist Autocrat (Nomadic)
+    desc = {
+        text = action.1.desc_01_nomadic
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                is_nomadic = yes
+                NOR = {
+                    has_country_flag = special_intro_for@root
+                    is_xenophobe = yes
+                    is_xenophile = yes
+                }
+                OR = {
+                    has_government = gov_star_empire
+                    has_government = gov_military_dictatorship
+                    has_government = gov_martial_empire
+                    has_government = gov_martial_dictatorship
+                    has_government = gov_band_blood
+                    # 【msi_dsai】模组政体：军国·专制
+                    has_government = gov_knight_kingdom
+                    has_government = gov_knights_of_war
+                }
+            }
+        }
+    }
+    # Militarist Autocrat
+    desc = {
+        text = action.1.desc_01
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                is_nomadic = no
+                NOR = {
+                    has_country_flag = special_intro_for@root
+                    is_xenophobe = yes
+                    is_xenophile = yes
+                }
+                OR = {
+                    has_government = gov_star_empire
+                    has_government = gov_military_dictatorship
+                    has_government = gov_martial_empire
+                    has_government = gov_martial_dictatorship
+                    has_government = gov_band_blood
+                    # 【msi_dsai】模组政体：军国·专制
+                    has_government = gov_knight_kingdom
+                    has_government = gov_knights_of_war
+                }
+            }
+        }
+    }
+    # Spiritualist Autocrat (Nomadic)
+    desc = {
+        text = action.1.desc_02_nomadic
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            is_individual_machine = no
+            event_target:contact_empire = {
+                is_country_type = default
+                is_nomadic = yes
+                NOR = {
+                    has_country_flag = special_intro_for@root
+                    is_xenophobe = yes
+                    is_xenophile = yes
+                }
+                OR = {
+                    has_government = gov_theocratic_monarchy
+                    has_government = gov_theocratic_dictatorship
+                    has_government = gov_divine_empire
+                    has_government = gov_sacrificial_megachurch
+                    has_government = gov_mortal_empire
+                    # 【msi_dsai】模组政体：唯心·专制
+                    has_government = gov_cyber_creed_dictatorship
+                    has_government = gov_cyber_creed_divine_empire
+                    has_government = gov_cyber_creed_monarchy
+                    has_government = gov_holy_see
+                    has_government = gov_sacred_illumination
+                    has_government = gov_shroud_corporeal_dictatorial
+                    has_government = gov_shroud_corporeal_imperial
+                    has_government = gov_shroud_transcendent_dictatorial
+                    has_government = gov_shroud_transcendent_imperial
+                }
+            }
+        }
+    }
+    # Spiritualist Autocrat
+    desc = {
+        text = action.1.desc_02
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            is_individual_machine = no
+            event_target:contact_empire = {
+                is_country_type = default
+                is_nomadic = no
+                NOR = {
+                    has_country_flag = special_intro_for@root
+                    is_xenophobe = yes
+                    is_xenophile = yes
+                }
+                OR = {
+                    has_government = gov_theocratic_monarchy
+                    has_government = gov_theocratic_dictatorship
+                    has_government = gov_divine_empire
+                    has_government = gov_sacrificial_megachurch
+                    has_government = gov_mortal_empire
+                    # 【msi_dsai】模组政体：唯心·专制
+                    has_government = gov_cyber_creed_dictatorship
+                    has_government = gov_cyber_creed_divine_empire
+                    has_government = gov_cyber_creed_monarchy
+                    has_government = gov_holy_see
+                    has_government = gov_sacred_illumination
+                    has_government = gov_shroud_corporeal_dictatorial
+                    has_government = gov_shroud_corporeal_imperial
+                    has_government = gov_shroud_transcendent_dictatorial
+                    has_government = gov_shroud_transcendent_imperial
+                }
+            }
+        }
+    }
+    # Materialist Autocrat
+    desc = {
+        text = action.1.desc_03
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                NOR = {
+                    has_country_flag = special_intro_for@root
+                    is_xenophobe = yes
+                    is_xenophile = yes
+                }
+                OR = {
+                    has_government = gov_despotic_hegemony
+                    has_government = gov_totalitarian_regime
+                    has_government = gov_illuminated_autocracy
+                    has_government = gov_technocratic_dictatorship
+                    # 【msi_dsai】模组政体：唯物·专制
+                    has_government = gov_despotic_technate
+                    has_government = gov_scholartyrant_monarchy
+                    has_government = gov_science_knight
+                }
+            }
+        }
+    }
+    # Pacifist Autocrat
+    desc = {
+        text = action.1.desc_04
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                NOR = {
+                    has_country_flag = special_intro_for@root
+                    is_xenophobe = yes
+                    is_xenophile = yes
+                }
+                OR = {
+                    has_government = gov_irenic_monarchy
+                    has_government = gov_irenic_dictatorship
+                    has_government = gov_celestial_empire
+                    # 【msi_dsai】模组政体：和平·专制
+                    has_government = gov_ideal_country
+                    has_government = gov_meditation
+                    has_government = gov_school_board
+                }
+            }
+        }
+    }
+    # Generic Autocrat
+    desc = {
+        text = action.1.desc_05
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                NOR = {
+                    has_country_flag = special_intro_for@root
+                    is_xenophobe = yes
+                    is_xenophile = yes
+                }
+                OR = {
+                    has_government = gov_despotic_empire
+                    has_government = gov_feudal_empire
+                    has_government = gov_constitutional_dictatorship
+                    has_government = gov_enlightened_monarchy
+                    has_government = gov_elective_monarchy
+                    # 【msi_dsai】模组政体：通用·专制
+                    has_government = gov_aristocratic_monarchy
+                    has_government = gov_bio_dictatorial_evopred_mutation
+                    has_government = gov_bio_dictatorial_homogenous_submission
+                    has_government = gov_bio_dictatorial_hybrid_mandate
+                    has_government = gov_bio_dictatorial_nucleic_judiciary
+                    has_government = gov_bio_imperial_biotic_dominion
+                    has_government = gov_bio_imperial_evopred_mutation
+                    has_government = gov_bio_imperial_genomic_expansionist
+                    has_government = gov_bio_imperial_hereditary_continuity
+                    has_government = gov_colonial_governors_office
+                    has_government = gov_corporate_dictatorship
+                    has_government = gov_cyber_dictatorial_collectivist
+                    has_government = gov_cyber_dictatorial_individualist
+                    has_government = gov_cyber_imperial_collectivist
+                    has_government = gov_cyber_imperial_individualist
+                    has_government = gov_dictatorship_of_the_people
+                    has_government = gov_directoire
+                    has_government = gov_dual_system_of_constitutional_monarchy
+                    has_government = gov_electing_council
+                    has_government = gov_eternal_kingdom
+                    has_government = gov_financial_empire
+                    has_government = gov_holistic_nationalism
+                    has_government = gov_holographic_empire
+                    has_government = gov_joint_dictatorship
+                    has_government = gov_juche_regime
+                    has_government = gov_leviathan_state
+                    has_government = gov_limited_communism
+                    has_government = gov_manage_democracy
+                    has_government = gov_monarchical_democracy
+                    has_government = gov_monarchical_socialism
+                    has_government = gov_parental_dictatorship
+                    has_government = gov_political_collectivism
+                    has_government = gov_puppet_kingdom
+                    has_government = gov_pureblood_empire
+                    has_government = gov_synth_dictatorship_physical
+                    has_government = gov_synth_dictatorship_virtual
+                    has_government = gov_synth_imperial_physical
+                    has_government = gov_synth_imperial_virtual
+                    has_government = gov_united_empire
+                }
+            }
+        }
+    }
+    # Military Oligarch
+    desc = {
+        text = action.1.desc_06
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                NOR = {
+                    has_country_flag = special_intro_for@root
+                    is_xenophobe = yes
+                    is_xenophile = yes
+                }
+                OR = {
+                    has_government = gov_military_junta
+                    has_government = gov_war_council
+                    has_government = gov_citizen_stratocracy
+                    # 【msi_dsai】模组政体：军国·寡头
+                    has_government = gov_military_industrial_complex
+                    has_government = gov_private_military_companies
+                }
+            }
+        }
+    }
+    # Spiritualist Oligarch
+    desc = {
+        text = action.1.desc_07
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            is_individual_machine = no
+            event_target:contact_empire = {
+                is_country_type = default
+                NOR = {
+                    has_country_flag = special_intro_for@root
+                    is_xenophobe = yes
+                    is_xenophile = yes
+                }
+                OR = {
+                    has_government = gov_theocratic_oligarchy
+                    has_government = gov_holy_tribunal
+                    has_government = gov_grim_council
+                    # 【msi_dsai】模组政体：唯心·寡头
+                    has_government = gov_cyber_creed_holy_tribunal
+                    has_government = gov_cyber_creed_megachurch
+                    has_government = gov_cyber_creed_oligarchy
+                    has_government = gov_cyber_creed_subversive_cult
+                    has_government = gov_megachurch
+                    has_government = gov_shroud_corporeal_corporate
+                    has_government = gov_shroud_corporeal_oligarchy
+                    has_government = gov_shroud_transcendent_corporate
+                    has_government = gov_shroud_transcendent_oligarchy
+                    has_government = gov_subversive_cult
+                }
+            }
+        }
+    }
+    # Materialist Oligarch
+    desc = {
+        text = action.1.desc_08
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                NOR = {
+                    has_country_flag = special_intro_for@root
+                    is_xenophobe = yes
+                    is_xenophile = yes
+                }
+                OR = {
+                    has_government = gov_executive_committee
+                    has_government = gov_science_directorate
+                    # 【msi_dsai】模组政体：唯物·寡头
+                    has_government = gov_technocracy
+                    has_government = gov_technology_group
+                }
+            }
+        }
+    }
+    # Pacifist Oligarch
+    desc = {
+        text = action.1.desc_09
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                NOR = {
+                    has_country_flag = special_intro_for@root
+                    is_xenophobe = yes
+                    is_xenophile = yes
+                    AND = {
+                        exists = event_target:ratling_country
+                        is_same_value = event_target:ratling_country
+                    }
+                }
+                OR = {
+                    has_government = gov_irenic_bureaucracy
+                    # 【msi_dsai】模组政体：和平·寡头
+                    has_government = gov_charitable_foundation
+                    has_government = gov_faculty_and_staff_meetings
+                    has_government = gov_media_group
+                    has_government = gov_medical_foundation
+                }
+            }
+        }
+    }
+    # Generic Oligarch
+    desc = {
+        text = action.1.desc_10
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                NOR = {
+                    has_country_flag = special_intro_for@root
+                    is_xenophobe = yes
+                    is_xenophile = yes
+                }
+                OR = {
+                    has_government = gov_megacorporation
+                    has_government = gov_plutocratic_oligarchy
+                    # 【msi_dsai】模组政体：通用·寡头
+                    has_government = gov_absolute_democracy
+                    has_government = gov_bio_corporate_evopred_mutation
+                    has_government = gov_bio_corporate_organ_usury
+                    has_government = gov_bio_corporate_organic_syndicate
+                    has_government = gov_bio_corporate_replicatory_association
+                    has_government = gov_bio_oligarchic_catalytic_command
+                    has_government = gov_bio_oligarchic_eugenic_hierarchy
+                    has_government = gov_bio_oligarchic_evopred_mutation
+                    has_government = gov_bio_oligarchic_replicating_regency
+                    has_government = gov_bur_collectivism
+                    has_government = gov_cabinet_system_of_responsibility
+                    has_government = gov_collective_leadership
+                    has_government = gov_commonwealth_of_states
+                    has_government = gov_comprador_republic
+                    has_government = gov_constitutional_monarchy
+                    has_government = gov_council_of_unions
+                    has_government = gov_criminal_syndicate
+                    has_government = gov_cyber_corporate_collectivist
+                    has_government = gov_cyber_corporate_individualist
+                    has_government = gov_cyber_oligarchy_collectivist
+                    has_government = gov_cyber_oligarchy_individualist
+                    has_government = gov_investment_council
+                    has_government = gov_national_corporatism
+                    has_government = gov_national_syndicalism
+                    has_government = gov_noble_aristocracy
+                    has_government = gov_nobleworker_union
+                    has_government = gov_parliamentary_republic
+                    has_government = gov_peoples_commissariat
+                    has_government = gov_pirate_haven
+                    has_government = gov_political_forum_section
+                    has_government = gov_supervisory_board
+                    has_government = gov_synth_corporate_physical
+                    has_government = gov_synth_corporate_virtual
+                    has_government = gov_synth_oligarchy_physical
+                    has_government = gov_synth_oligarchy_virtual
+                }
+            }
+        }
+    }
+    # Militarist Democrat
+    desc = {
+        text = action.1.desc_11
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                NOR = {
+                    has_country_flag = special_intro_for@root
+                    is_xenophobe = yes
+                    is_xenophile = yes
+                }
+                OR = {
+                    has_government = gov_military_commissariat
+                    has_government = gov_assembly_of_clans
+                    has_government = gov_citizen_republic
+                    # 【msi_dsai】模组政体：军国·民主
+                    has_government = gov_servicemens_union
+                }
+            }
+        }
+    }
+    # Spiritualist Democrat
+    desc = {
+        text = action.1.desc_12
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            is_individual_machine = no
+            event_target:contact_empire = {
+                is_country_type = default
+                NOR = {
+                    has_country_flag = special_intro_for@root
+                    is_xenophobe = yes
+                    is_xenophile = yes
+                }
+                OR = {
+                    has_government = gov_theocratic_republic
+                    # 【msi_dsai】模组政体：唯心·民主
+                    has_government = gov_cyber_creed_democracy
+                    has_government = gov_cyber_creed_direct_democracy
+                    has_government = gov_predivine_council
+                    has_government = gov_rational_shroud_direct_democratic_transcendent
+                    has_government = gov_republic_of_saints
+                    has_government = gov_righteous_fellowship
+                    has_government = gov_shroud_corporeal_democracy
+                    has_government = gov_shroud_transcendent_democracy
+                    has_government = gov_the_oracular_order
+                }
+            }
+        }
+    }
+    # Materialist Democrat
+    desc = {
+        text = action.1.desc_13
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                NOR = {
+                    has_country_flag = special_intro_for@root
+                    is_xenophobe = yes
+                    is_xenophile = yes
+                }
+                OR = {
+                    has_government = gov_direct_democracy
+                    has_government = gov_rational_consensus
+                    # 【msi_dsai】模组政体：唯物·民主
+                    has_government = gov_expert_council
+                    has_government = gov_technical_seminar
+                }
+            }
+        }
+    }
+    # Pacifist Democrat
+    desc = {
+        text = action.1.desc_14
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                NOR = {
+                    has_country_flag = special_intro_for@root
+                    is_xenophobe = yes
+                    is_xenophile = yes
+                }
+                OR = {
+                    has_government = gov_moral_democracy
+                    # 【msi_dsai】模组政体：和平·民主
+                    has_government = gov_federal_student_union
+                    has_government = gov_great_harmony_society
+                    has_government = gov_ideal_democracy
+                    has_government = gov_moral_ideal_town
+                }
+            }
+        }
+    }
+    # Generic Democrat
+    desc = {
+        text = action.1.desc_15
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                NOR = {
+                    has_country_flag = special_intro_for@root
+                    is_xenophobe = yes
+                    is_xenophile = yes
+                }
+                OR = {
+                    has_government = gov_representative_democracy
+                    # 【msi_dsai】模组政体：通用·民主
+                    has_government = gov_bio_democratic_biodiverse_liberty
+                    has_government = gov_bio_democratic_cordant_multiplicity
+                    has_government = gov_bio_democratic_evopred_mutation
+                    has_government = gov_bio_democratic_phenotypical_autonomy
+                    has_government = gov_bio_direct_democratic_cloning
+                    has_government = gov_bio_direct_democratic_mutation
+                    has_government = gov_bio_direct_democratic_purity
+                    has_government = gov_collective_democracy
+                    has_government = gov_community_of_common_destiny
+                    has_government = gov_coronation_republic
+                    has_government = gov_creative_workshop
+                    has_government = gov_cyber_democracy_collectivist
+                    has_government = gov_cyber_democracy_individualist
+                    has_government = gov_cyber_direct_democracy_collectivist
+                    has_government = gov_cyber_direct_democracy_individualist
+                    has_government = gov_dominion
+                    has_government = gov_great_commune
+                    has_government = gov_great_democracy
+                    has_government = gov_information_republic
+                    has_government = gov_jamahiriya
+                    has_government = gov_national_community
+                    has_government = gov_nights_watch_government
+                    has_government = gov_ntraparty_democracy
+                    has_government = gov_peoples_commune
+                    has_government = gov_peoples_congress
+                    has_government = gov_prestigious_republic
+                    has_government = gov_pure_council
+                    has_government = gov_pureblood_brotherhood
+                    has_government = gov_satellite_community
+                    has_government = gov_social_democracy
+                    has_government = gov_soviet_union
+                    has_government = gov_spontaneous_mobocracy
+                    has_government = gov_synth_democracy_physical
+                    has_government = gov_synth_democracy_virtual
+                    has_government = gov_synth_direct_democracy_physical
+                    has_government = gov_synth_direct_democracy_virtual
+                    has_government = gov_timocracy
+                    has_government = gov_trade_association
+                    has_government = gov_trade_league
+                    has_government = gov_union_representation
+                }
+            }
+        }
+    }
+
+    ### Xenophobe
+    # Militarist Autocrat (Nomadic)
+    desc = {
+        text = action.1.desc_16_nomadic
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                is_nomadic = yes
+                is_xenophobe = yes
+                OR = {
+                    has_government = gov_star_empire
+                    has_government = gov_military_dictatorship
+                    has_government = gov_martial_empire
+                    has_government = gov_martial_dictatorship
+                    has_government = gov_band_blood
+                    # 【msi_dsai】模组政体：军国·专制
+                    has_government = gov_knight_kingdom
+                    has_government = gov_knights_of_war
+                }
+                NOR = {
+                    has_country_flag = special_intro_for@root
+                    has_valid_civic = civic_fanatic_purifiers
+                    has_valid_civic = civic_hive_devouring_swarm
+                }
+            }
+        }
+    }
+    # Militarist Autocrat
+    desc = {
+        text = action.1.desc_16
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                is_nomadic = no
+                is_xenophobe = yes
+                OR = {
+                    has_government = gov_star_empire
+                    has_government = gov_military_dictatorship
+                    has_government = gov_martial_empire
+                    has_government = gov_martial_dictatorship
+                    has_government = gov_band_blood
+                    # 【msi_dsai】模组政体：军国·专制
+                    has_government = gov_knight_kingdom
+                    has_government = gov_knights_of_war
+                }
+                NOR = {
+                    has_country_flag = special_intro_for@root
+                    has_valid_civic = civic_fanatic_purifiers
+                    has_valid_civic = civic_hive_devouring_swarm
+                }
+            }
+        }
+    }
+    # Spiritualist Autocrat (Nomadic)
+    desc = {
+        text = action.1.desc_17_nomadic
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            is_individual_machine = no
+            event_target:contact_empire = {
+                is_country_type = default
+                is_nomadic = yes
+                is_xenophobe = yes
+                OR = {
+                    has_government = gov_theocratic_monarchy
+                    has_government = gov_theocratic_dictatorship
+                    has_government = gov_divine_empire
+                    has_government = gov_sacrificial_megachurch
+                    has_government = gov_mortal_empire
+                    # 【msi_dsai】模组政体：唯心·专制
+                    has_government = gov_cyber_creed_dictatorship
+                    has_government = gov_cyber_creed_divine_empire
+                    has_government = gov_cyber_creed_monarchy
+                    has_government = gov_holy_see
+                    has_government = gov_sacred_illumination
+                    has_government = gov_shroud_corporeal_dictatorial
+                    has_government = gov_shroud_corporeal_imperial
+                    has_government = gov_shroud_transcendent_dictatorial
+                    has_government = gov_shroud_transcendent_imperial
+                }
+                NOR = {
+                    has_valid_civic = civic_fanatic_purifiers
+                    has_valid_civic = civic_hive_devouring_swarm
+                    has_country_flag = special_intro_for@root
+                }
+            }
+        }
+    }
+    # Spiritualist Autocrat
+    desc = {
+        text = action.1.desc_17
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            is_individual_machine = no
+            event_target:contact_empire = {
+                is_country_type = default
+                is_nomadic = no
+                is_xenophobe = yes
+                OR = {
+                    has_government = gov_theocratic_monarchy
+                    has_government = gov_theocratic_dictatorship
+                    has_government = gov_divine_empire
+                    has_government = gov_sacrificial_megachurch
+                    has_government = gov_mortal_empire
+                    # 【msi_dsai】模组政体：唯心·专制
+                    has_government = gov_cyber_creed_dictatorship
+                    has_government = gov_cyber_creed_divine_empire
+                    has_government = gov_cyber_creed_monarchy
+                    has_government = gov_holy_see
+                    has_government = gov_sacred_illumination
+                    has_government = gov_shroud_corporeal_dictatorial
+                    has_government = gov_shroud_corporeal_imperial
+                    has_government = gov_shroud_transcendent_dictatorial
+                    has_government = gov_shroud_transcendent_imperial
+                }
+                NOT = { has_valid_civic = civic_fanatic_purifiers }
+                NOT = { has_valid_civic = civic_hive_devouring_swarm }
+                NOT = { has_country_flag = special_intro_for@root }
+            }
+        }
+    }
+    # Materialist Autocrat
+    desc = {
+        text = action.1.desc_18
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                is_xenophobe = yes
+                OR = {
+                    has_government = gov_despotic_hegemony
+                    has_government = gov_totalitarian_regime
+                    has_government = gov_illuminated_autocracy
+                    has_government = gov_technocratic_dictatorship
+                    # 【msi_dsai】模组政体：唯物·专制
+                    has_government = gov_despotic_technate
+                    has_government = gov_scholartyrant_monarchy
+                    has_government = gov_science_knight
+                }
+                NOT = { has_valid_civic = civic_fanatic_purifiers }
+                NOT = { has_valid_civic = civic_hive_devouring_swarm }
+                NOT = { has_country_flag = special_intro_for@root }
+            }
+        }
+    }
+    # Pacifist Autocrat
+    desc = {
+        text = action.1.desc_19
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                is_xenophobe = yes
+                OR = {
+                    has_government = gov_irenic_monarchy
+                    has_government = gov_irenic_dictatorship
+                    has_government = gov_celestial_empire
+                    # 【msi_dsai】模组政体：和平·专制
+                    has_government = gov_ideal_country
+                    has_government = gov_meditation
+                    has_government = gov_school_board
+                }
+                NOT = { has_valid_civic = civic_fanatic_purifiers }
+                NOT = { has_valid_civic = civic_hive_devouring_swarm }
+                NOT = { has_country_flag = special_intro_for@root }
+            }
+        }
+    }
+    # Generic Autocrat
+    desc = {
+        text = action.1.desc_20
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                is_xenophobe = yes
+                OR = {
+                    has_government = gov_despotic_empire
+                    has_government = gov_feudal_empire
+                    has_government = gov_constitutional_dictatorship
+                    has_government = gov_enlightened_monarchy
+                    has_government = gov_elective_monarchy
+                    # 【msi_dsai】模组政体：通用·专制
+                    has_government = gov_aristocratic_monarchy
+                    has_government = gov_bio_dictatorial_evopred_mutation
+                    has_government = gov_bio_dictatorial_homogenous_submission
+                    has_government = gov_bio_dictatorial_hybrid_mandate
+                    has_government = gov_bio_dictatorial_nucleic_judiciary
+                    has_government = gov_bio_imperial_biotic_dominion
+                    has_government = gov_bio_imperial_evopred_mutation
+                    has_government = gov_bio_imperial_genomic_expansionist
+                    has_government = gov_bio_imperial_hereditary_continuity
+                    has_government = gov_colonial_governors_office
+                    has_government = gov_corporate_dictatorship
+                    has_government = gov_cyber_dictatorial_collectivist
+                    has_government = gov_cyber_dictatorial_individualist
+                    has_government = gov_cyber_imperial_collectivist
+                    has_government = gov_cyber_imperial_individualist
+                    has_government = gov_dictatorship_of_the_people
+                    has_government = gov_directoire
+                    has_government = gov_dual_system_of_constitutional_monarchy
+                    has_government = gov_electing_council
+                    has_government = gov_eternal_kingdom
+                    has_government = gov_financial_empire
+                    has_government = gov_holistic_nationalism
+                    has_government = gov_holographic_empire
+                    has_government = gov_joint_dictatorship
+                    has_government = gov_juche_regime
+                    has_government = gov_leviathan_state
+                    has_government = gov_limited_communism
+                    has_government = gov_manage_democracy
+                    has_government = gov_monarchical_democracy
+                    has_government = gov_monarchical_socialism
+                    has_government = gov_parental_dictatorship
+                    has_government = gov_political_collectivism
+                    has_government = gov_puppet_kingdom
+                    has_government = gov_pureblood_empire
+                    has_government = gov_synth_dictatorship_physical
+                    has_government = gov_synth_dictatorship_virtual
+                    has_government = gov_synth_imperial_physical
+                    has_government = gov_synth_imperial_virtual
+                    has_government = gov_united_empire
+                }
+                NOT = { has_valid_civic = civic_fanatic_purifiers }
+                NOT = { has_valid_civic = civic_hive_devouring_swarm }
+                NOT = { has_country_flag = special_intro_for@root }
+            }
+        }
+    }
+    # Military Oligarch
+    desc = {
+        text = action.1.desc_21
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                is_xenophobe = yes
+                OR = {
+                    has_government = gov_military_junta
+                    has_government = gov_war_council
+                    has_government = gov_citizen_stratocracy
+                    # 【msi_dsai】模组政体：军国·寡头
+                    has_government = gov_military_industrial_complex
+                    has_government = gov_private_military_companies
+                }
+                NOT = { has_valid_civic = civic_fanatic_purifiers }
+                NOT = { has_valid_civic = civic_hive_devouring_swarm }
+                NOT = { has_country_flag = special_intro_for@root }
+            }
+        }
+    }
+    # Spiritualist Oligarch
+    desc = {
+        text = action.1.desc_22
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            is_individual_machine = no
+            event_target:contact_empire = {
+                is_country_type = default
+                is_xenophobe = yes
+                OR = {
+                    has_government = gov_theocratic_oligarchy
+                    has_government = gov_holy_tribunal
+                    has_government = gov_grim_council
+                    # 【msi_dsai】模组政体：唯心·寡头
+                    has_government = gov_cyber_creed_holy_tribunal
+                    has_government = gov_cyber_creed_megachurch
+                    has_government = gov_cyber_creed_oligarchy
+                    has_government = gov_cyber_creed_subversive_cult
+                    has_government = gov_megachurch
+                    has_government = gov_shroud_corporeal_corporate
+                    has_government = gov_shroud_corporeal_oligarchy
+                    has_government = gov_shroud_transcendent_corporate
+                    has_government = gov_shroud_transcendent_oligarchy
+                    has_government = gov_subversive_cult
+                }
+                NOT = { has_valid_civic = civic_fanatic_purifiers }
+                NOT = { has_valid_civic = civic_hive_devouring_swarm }
+                NOT = { has_country_flag = special_intro_for@root }
+            }
+        }
+    }
+    # Materialist Oligarch
+    desc = {
+        text = action.1.desc_23
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                is_xenophobe = yes
+                OR = {
+                    has_government = gov_executive_committee
+                    has_government = gov_science_directorate
+                    # 【msi_dsai】模组政体：唯物·寡头
+                    has_government = gov_technocracy
+                    has_government = gov_technology_group
+                }
+                NOT = { has_valid_civic = civic_fanatic_purifiers }
+                NOT = { has_valid_civic = civic_hive_devouring_swarm }
+                NOT = { has_country_flag = special_intro_for@root }
+            }
+        }
+    }
+    # Pacifist Oligarch
+    desc = {
+        text = action.1.desc_24
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                is_xenophobe = yes
+                OR = {
+                    has_government = gov_irenic_bureaucracy
+                    # 【msi_dsai】模组政体：和平·寡头
+                    has_government = gov_charitable_foundation
+                    has_government = gov_faculty_and_staff_meetings
+                    has_government = gov_media_group
+                    has_government = gov_medical_foundation
+                }
+                NOT = { has_valid_civic = civic_fanatic_purifiers }
+                NOT = { has_valid_civic = civic_hive_devouring_swarm }
+                NOT = { has_country_flag = special_intro_for@root }
+            }
+        }
+    }
+    # Generic Oligarch
+    desc = {
+        text = action.1.desc_25
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                is_xenophobe = yes
+                OR = {
+                    has_government = gov_megacorporation
+                    has_government = gov_plutocratic_oligarchy
+                    # 【msi_dsai】模组政体：通用·寡头
+                    has_government = gov_absolute_democracy
+                    has_government = gov_bio_corporate_evopred_mutation
+                    has_government = gov_bio_corporate_organ_usury
+                    has_government = gov_bio_corporate_organic_syndicate
+                    has_government = gov_bio_corporate_replicatory_association
+                    has_government = gov_bio_oligarchic_catalytic_command
+                    has_government = gov_bio_oligarchic_eugenic_hierarchy
+                    has_government = gov_bio_oligarchic_evopred_mutation
+                    has_government = gov_bio_oligarchic_replicating_regency
+                    has_government = gov_bur_collectivism
+                    has_government = gov_cabinet_system_of_responsibility
+                    has_government = gov_collective_leadership
+                    has_government = gov_commonwealth_of_states
+                    has_government = gov_comprador_republic
+                    has_government = gov_constitutional_monarchy
+                    has_government = gov_council_of_unions
+                    has_government = gov_criminal_syndicate
+                    has_government = gov_cyber_corporate_collectivist
+                    has_government = gov_cyber_corporate_individualist
+                    has_government = gov_cyber_oligarchy_collectivist
+                    has_government = gov_cyber_oligarchy_individualist
+                    has_government = gov_investment_council
+                    has_government = gov_national_corporatism
+                    has_government = gov_national_syndicalism
+                    has_government = gov_noble_aristocracy
+                    has_government = gov_nobleworker_union
+                    has_government = gov_parliamentary_republic
+                    has_government = gov_peoples_commissariat
+                    has_government = gov_pirate_haven
+                    has_government = gov_political_forum_section
+                    has_government = gov_supervisory_board
+                    has_government = gov_synth_corporate_physical
+                    has_government = gov_synth_corporate_virtual
+                    has_government = gov_synth_oligarchy_physical
+                    has_government = gov_synth_oligarchy_virtual
+                }
+                NOT = { has_valid_civic = civic_fanatic_purifiers }
+                NOT = { has_valid_civic = civic_hive_devouring_swarm }
+                NOT = { has_country_flag = special_intro_for@root }
+            }
+        }
+    }
+    # Militarist Democrat
+    desc = {
+        text = action.1.desc_26
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                is_xenophobe = yes
+                OR = {
+                    has_government = gov_military_commissariat
+                    has_government = gov_assembly_of_clans
+                    has_government = gov_citizen_republic
+                    # 【msi_dsai】模组政体：军国·民主
+                    has_government = gov_servicemens_union
+                }
+                NOT = { has_valid_civic = civic_fanatic_purifiers }
+                NOT = { has_valid_civic = civic_hive_devouring_swarm }
+                NOT = { has_country_flag = special_intro_for@root }
+            }
+        }
+    }
+    # Spiritualist Democrat
+    desc = {
+        text = action.1.desc_27
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            is_individual_machine = no
+            event_target:contact_empire = {
+                is_country_type = default
+                is_xenophobe = yes
+                OR = {
+                    has_government = gov_theocratic_republic
+                    # 【msi_dsai】模组政体：唯心·民主
+                    has_government = gov_cyber_creed_democracy
+                    has_government = gov_cyber_creed_direct_democracy
+                    has_government = gov_predivine_council
+                    has_government = gov_rational_shroud_direct_democratic_transcendent
+                    has_government = gov_republic_of_saints
+                    has_government = gov_righteous_fellowship
+                    has_government = gov_shroud_corporeal_democracy
+                    has_government = gov_shroud_transcendent_democracy
+                    has_government = gov_the_oracular_order
+                }
+                NOT = { has_valid_civic = civic_fanatic_purifiers }
+                NOT = { has_valid_civic = civic_hive_devouring_swarm }
+                NOT = { has_country_flag = special_intro_for@root }
+            }
+        }
+    }
+    # Materialist Democrat
+    desc = {
+        text = action.1.desc_28
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                is_xenophobe = yes
+                OR = {
+                    has_government = gov_direct_democracy
+                    has_government = gov_rational_consensus
+                    # 【msi_dsai】模组政体：唯物·民主
+                    has_government = gov_expert_council
+                    has_government = gov_technical_seminar
+                }
+                NOT = { has_valid_civic = civic_fanatic_purifiers }
+                NOT = { has_valid_civic = civic_hive_devouring_swarm }
+                NOT = { has_country_flag = special_intro_for@root }
+            }
+        }
+    }
+    # Pacifist Democrat (Nomadic)
+    desc = {
+        text = action.1.desc_29_nomadic
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                is_nomadic = yes
+                is_xenophobe = yes
+                OR = {
+                    has_government = gov_moral_democracy
+                    # 【msi_dsai】模组政体：和平·民主
+                    has_government = gov_federal_student_union
+                    has_government = gov_great_harmony_society
+                    has_government = gov_ideal_democracy
+                    has_government = gov_moral_ideal_town
+                }
+                NOR = {
+                    has_valid_civic = civic_fanatic_purifiers
+                    has_valid_civic = civic_hive_devouring_swarm
+                    has_country_flag = special_intro_for@root
+                }
+            }
+        }
+    }
+    # Pacifist Democrat
+    desc = {
+        text = action.1.desc_29
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                is_nomadic = no
+                is_xenophobe = yes
+                OR = {
+                    has_government = gov_moral_democracy
+                    # 【msi_dsai】模组政体：和平·民主
+                    has_government = gov_federal_student_union
+                    has_government = gov_great_harmony_society
+                    has_government = gov_ideal_democracy
+                    has_government = gov_moral_ideal_town
+                }
+                NOT = { has_valid_civic = civic_fanatic_purifiers }
+                NOT = { has_valid_civic = civic_hive_devouring_swarm }
+                NOT = { has_country_flag = special_intro_for@root }
+            }
+        }
+    }
+    # Generic Democrat
+    desc = {
+        text = action.1.desc_30
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                is_xenophobe = yes
+                OR = {
+                    has_government = gov_representative_democracy
+                    # 【msi_dsai】模组政体：通用·民主
+                    has_government = gov_bio_democratic_biodiverse_liberty
+                    has_government = gov_bio_democratic_cordant_multiplicity
+                    has_government = gov_bio_democratic_evopred_mutation
+                    has_government = gov_bio_democratic_phenotypical_autonomy
+                    has_government = gov_bio_direct_democratic_cloning
+                    has_government = gov_bio_direct_democratic_mutation
+                    has_government = gov_bio_direct_democratic_purity
+                    has_government = gov_collective_democracy
+                    has_government = gov_community_of_common_destiny
+                    has_government = gov_coronation_republic
+                    has_government = gov_creative_workshop
+                    has_government = gov_cyber_democracy_collectivist
+                    has_government = gov_cyber_democracy_individualist
+                    has_government = gov_cyber_direct_democracy_collectivist
+                    has_government = gov_cyber_direct_democracy_individualist
+                    has_government = gov_dominion
+                    has_government = gov_great_commune
+                    has_government = gov_great_democracy
+                    has_government = gov_information_republic
+                    has_government = gov_jamahiriya
+                    has_government = gov_national_community
+                    has_government = gov_nights_watch_government
+                    has_government = gov_ntraparty_democracy
+                    has_government = gov_peoples_commune
+                    has_government = gov_peoples_congress
+                    has_government = gov_prestigious_republic
+                    has_government = gov_pure_council
+                    has_government = gov_pureblood_brotherhood
+                    has_government = gov_satellite_community
+                    has_government = gov_social_democracy
+                    has_government = gov_soviet_union
+                    has_government = gov_spontaneous_mobocracy
+                    has_government = gov_synth_democracy_physical
+                    has_government = gov_synth_democracy_virtual
+                    has_government = gov_synth_direct_democracy_physical
+                    has_government = gov_synth_direct_democracy_virtual
+                    has_government = gov_timocracy
+                    has_government = gov_trade_association
+                    has_government = gov_trade_league
+                    has_government = gov_union_representation
+                }
+                NOT = { has_valid_civic = civic_fanatic_purifiers }
+                NOT = { has_valid_civic = civic_hive_devouring_swarm }
+                NOT = { has_country_flag = special_intro_for@root }
+            }
+        }
+    }
+
+    ### Xenophile
+    # Militarist Autocrat
+    desc = {
+        text = action.1.desc_31
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                is_xenophile = yes
+                OR = {
+                    has_government = gov_star_empire
+                    has_government = gov_military_dictatorship
+                    has_government = gov_martial_empire
+                    has_government = gov_martial_dictatorship
+                    # 【msi_dsai】模组政体：军国·专制
+                    has_government = gov_knight_kingdom
+                    has_government = gov_knights_of_war
+                }
+                NOT = { has_country_flag = special_intro_for@root }
+            }
+        }
+    }
+    # Spiritualist Autocrat (Nomadic)
+    desc = {
+        text = action.1.desc_32_nomadic
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            is_individual_machine = no
+            event_target:contact_empire = {
+                is_country_type = default
+                is_nomadic = yes
+                is_xenophile = yes
+                OR = {
+                    has_government = gov_theocratic_monarchy
+                    has_government = gov_theocratic_dictatorship
+                    has_government = gov_divine_empire
+                    has_government = gov_sacrificial_megachurch
+                    has_government = gov_mortal_empire
+                    # 【msi_dsai】模组政体：唯心·专制
+                    has_government = gov_cyber_creed_dictatorship
+                    has_government = gov_cyber_creed_divine_empire
+                    has_government = gov_cyber_creed_monarchy
+                    has_government = gov_holy_see
+                    has_government = gov_sacred_illumination
+                    has_government = gov_shroud_corporeal_dictatorial
+                    has_government = gov_shroud_corporeal_imperial
+                    has_government = gov_shroud_transcendent_dictatorial
+                    has_government = gov_shroud_transcendent_imperial
+                }
+                NOT = { has_country_flag = special_intro_for@root }
+            }
+        }
+    }
+    # Spiritualist Autocrat
+    desc = {
+        text = action.1.desc_32
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            is_individual_machine = no
+            event_target:contact_empire = {
+                is_country_type = default
+                is_nomadic = no
+                is_xenophile = yes
+                OR = {
+                    has_government = gov_theocratic_monarchy
+                    has_government = gov_theocratic_dictatorship
+                    has_government = gov_divine_empire
+                    has_government = gov_sacrificial_megachurch
+                    has_government = gov_mortal_empire
+                    # 【msi_dsai】模组政体：唯心·专制
+                    has_government = gov_cyber_creed_dictatorship
+                    has_government = gov_cyber_creed_divine_empire
+                    has_government = gov_cyber_creed_monarchy
+                    has_government = gov_holy_see
+                    has_government = gov_sacred_illumination
+                    has_government = gov_shroud_corporeal_dictatorial
+                    has_government = gov_shroud_corporeal_imperial
+                    has_government = gov_shroud_transcendent_dictatorial
+                    has_government = gov_shroud_transcendent_imperial
+                }
+                NOT = { has_country_flag = special_intro_for@root }
+            }
+        }
+    }
+    # Materialist Autocrat
+    desc = {
+        text = action.1.desc_33
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                is_xenophile = yes
+                OR = {
+                    has_government = gov_despotic_hegemony
+                    has_government = gov_totalitarian_regime
+                    has_government = gov_illuminated_autocracy
+                    has_government = gov_technocratic_dictatorship
+                    # 【msi_dsai】模组政体：唯物·专制
+                    has_government = gov_despotic_technate
+                    has_government = gov_scholartyrant_monarchy
+                    has_government = gov_science_knight
+                }
+                NOT = { has_country_flag = special_intro_for@root }
+            }
+        }
+    }
+    # Pacifist Autocrat
+    desc = {
+        text = action.1.desc_34
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                is_xenophile = yes
+                OR = {
+                    has_government = gov_irenic_monarchy
+                    has_government = gov_irenic_dictatorship
+                    has_government = gov_celestial_empire
+                    # 【msi_dsai】模组政体：和平·专制
+                    has_government = gov_ideal_country
+                    has_government = gov_meditation
+                    has_government = gov_school_board
+                }
+                NOT = { has_country_flag = special_intro_for@root }
+            }
+        }
+    }
+    # Generic Autocrat
+    desc = {
+        text = action.1.desc_35
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                is_xenophile = yes
+                OR = {
+                    has_government = gov_despotic_empire
+                    has_government = gov_feudal_empire
+                    has_government = gov_constitutional_dictatorship
+                    has_government = gov_enlightened_monarchy
+                    has_government = gov_elective_monarchy
+                    # 【msi_dsai】模组政体：通用·专制
+                    has_government = gov_aristocratic_monarchy
+                    has_government = gov_bio_dictatorial_evopred_mutation
+                    has_government = gov_bio_dictatorial_homogenous_submission
+                    has_government = gov_bio_dictatorial_hybrid_mandate
+                    has_government = gov_bio_dictatorial_nucleic_judiciary
+                    has_government = gov_bio_imperial_biotic_dominion
+                    has_government = gov_bio_imperial_evopred_mutation
+                    has_government = gov_bio_imperial_genomic_expansionist
+                    has_government = gov_bio_imperial_hereditary_continuity
+                    has_government = gov_colonial_governors_office
+                    has_government = gov_corporate_dictatorship
+                    has_government = gov_cyber_dictatorial_collectivist
+                    has_government = gov_cyber_dictatorial_individualist
+                    has_government = gov_cyber_imperial_collectivist
+                    has_government = gov_cyber_imperial_individualist
+                    has_government = gov_dictatorship_of_the_people
+                    has_government = gov_directoire
+                    has_government = gov_dual_system_of_constitutional_monarchy
+                    has_government = gov_electing_council
+                    has_government = gov_eternal_kingdom
+                    has_government = gov_financial_empire
+                    has_government = gov_holistic_nationalism
+                    has_government = gov_holographic_empire
+                    has_government = gov_joint_dictatorship
+                    has_government = gov_juche_regime
+                    has_government = gov_leviathan_state
+                    has_government = gov_limited_communism
+                    has_government = gov_manage_democracy
+                    has_government = gov_monarchical_democracy
+                    has_government = gov_monarchical_socialism
+                    has_government = gov_parental_dictatorship
+                    has_government = gov_political_collectivism
+                    has_government = gov_puppet_kingdom
+                    has_government = gov_pureblood_empire
+                    has_government = gov_synth_dictatorship_physical
+                    has_government = gov_synth_dictatorship_virtual
+                    has_government = gov_synth_imperial_physical
+                    has_government = gov_synth_imperial_virtual
+                    has_government = gov_united_empire
+                }
+                NOT = { has_country_flag = special_intro_for@root }
+            }
+        }
+    }
+    # Military Oligarch
+    desc = {
+        text = action.1.desc_36
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                is_xenophile = yes
+                OR = {
+                    has_government = gov_military_junta
+                    has_government = gov_war_council
+                    has_government = gov_citizen_stratocracy
+                    # 【msi_dsai】模组政体：军国·寡头
+                    has_government = gov_military_industrial_complex
+                    has_government = gov_private_military_companies
+                }
+                NOT = { has_country_flag = special_intro_for@root }
+            }
+        }
+    }
+    # Spiritualist Oligarch
+    desc = {
+        text = action.1.desc_37
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            is_individual_machine = no
+            event_target:contact_empire = {
+                is_country_type = default
+                is_xenophile = yes
+                OR = {
+                    has_government = gov_theocratic_oligarchy
+                    has_government = gov_holy_tribunal
+                    has_government = gov_grim_council
+                    # 【msi_dsai】模组政体：唯心·寡头
+                    has_government = gov_cyber_creed_holy_tribunal
+                    has_government = gov_cyber_creed_megachurch
+                    has_government = gov_cyber_creed_oligarchy
+                    has_government = gov_cyber_creed_subversive_cult
+                    has_government = gov_megachurch
+                    has_government = gov_shroud_corporeal_corporate
+                    has_government = gov_shroud_corporeal_oligarchy
+                    has_government = gov_shroud_transcendent_corporate
+                    has_government = gov_shroud_transcendent_oligarchy
+                    has_government = gov_subversive_cult
+                }
+                NOT = { has_country_flag = special_intro_for@root }
+            }
+        }
+    }
+    # Materialist Oligarch
+    desc = {
+        text = action.1.desc_38
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                is_xenophile = yes
+                OR = {
+                    has_government = gov_executive_committee
+                    has_government = gov_science_directorate
+                    # 【msi_dsai】模组政体：唯物·寡头
+                    has_government = gov_technocracy
+                    has_government = gov_technology_group
+                }
+                NOT = { has_country_flag = special_intro_for@root }
+            }
+        }
+    }
+    # Pacifist Oligarch
+    desc = {
+        text = action.1.desc_39
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                is_xenophile = yes
+                OR = {
+                    has_government = gov_irenic_bureaucracy
+                    # 【msi_dsai】模组政体：和平·寡头
+                    has_government = gov_charitable_foundation
+                    has_government = gov_faculty_and_staff_meetings
+                    has_government = gov_media_group
+                    has_government = gov_medical_foundation
+                }
+                NOT = { has_country_flag = special_intro_for@root }
+            }
+        }
+    }
+    # Generic Oligarch
+    desc = {
+        text = action.1.desc_40
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                is_xenophile = yes
+                OR = {
+                    has_government = gov_megacorporation
+                    has_government = gov_plutocratic_oligarchy
+                    # 【msi_dsai】模组政体：通用·寡头
+                    has_government = gov_absolute_democracy
+                    has_government = gov_bio_corporate_evopred_mutation
+                    has_government = gov_bio_corporate_organ_usury
+                    has_government = gov_bio_corporate_organic_syndicate
+                    has_government = gov_bio_corporate_replicatory_association
+                    has_government = gov_bio_oligarchic_catalytic_command
+                    has_government = gov_bio_oligarchic_eugenic_hierarchy
+                    has_government = gov_bio_oligarchic_evopred_mutation
+                    has_government = gov_bio_oligarchic_replicating_regency
+                    has_government = gov_bur_collectivism
+                    has_government = gov_cabinet_system_of_responsibility
+                    has_government = gov_collective_leadership
+                    has_government = gov_commonwealth_of_states
+                    has_government = gov_comprador_republic
+                    has_government = gov_constitutional_monarchy
+                    has_government = gov_council_of_unions
+                    has_government = gov_criminal_syndicate
+                    has_government = gov_cyber_corporate_collectivist
+                    has_government = gov_cyber_corporate_individualist
+                    has_government = gov_cyber_oligarchy_collectivist
+                    has_government = gov_cyber_oligarchy_individualist
+                    has_government = gov_investment_council
+                    has_government = gov_national_corporatism
+                    has_government = gov_national_syndicalism
+                    has_government = gov_noble_aristocracy
+                    has_government = gov_nobleworker_union
+                    has_government = gov_parliamentary_republic
+                    has_government = gov_peoples_commissariat
+                    has_government = gov_pirate_haven
+                    has_government = gov_political_forum_section
+                    has_government = gov_supervisory_board
+                    has_government = gov_synth_corporate_physical
+                    has_government = gov_synth_corporate_virtual
+                    has_government = gov_synth_oligarchy_physical
+                    has_government = gov_synth_oligarchy_virtual
+                }
+                NOT = { has_country_flag = special_intro_for@root }
+            }
+        }
+    }
+    # Militarist Democrat
+    desc = {
+        text = action.1.desc_41
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                is_xenophile = yes
+                OR = {
+                    has_government = gov_military_commissariat
+                    has_government = gov_assembly_of_clans
+                    has_government = gov_citizen_republic
+                    # 【msi_dsai】模组政体：军国·民主
+                    has_government = gov_servicemens_union
+                }
+                NOT = { has_country_flag = special_intro_for@root }
+            }
+        }
+    }
+    # Spiritualist Democrat
+    desc = {
+        text = action.1.desc_42
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            is_individual_machine = no
+            event_target:contact_empire = {
+                is_country_type = default
+                is_xenophile = yes
+                OR = {
+                    has_government = gov_theocratic_republic
+                    # 【msi_dsai】模组政体：唯心·民主
+                    has_government = gov_cyber_creed_democracy
+                    has_government = gov_cyber_creed_direct_democracy
+                    has_government = gov_predivine_council
+                    has_government = gov_rational_shroud_direct_democratic_transcendent
+                    has_government = gov_republic_of_saints
+                    has_government = gov_righteous_fellowship
+                    has_government = gov_shroud_corporeal_democracy
+                    has_government = gov_shroud_transcendent_democracy
+                    has_government = gov_the_oracular_order
+                }
+                NOT = { has_country_flag = special_intro_for@root }
+            }
+        }
+    }
+    # Materialist Democrat
+    desc = {
+        text = action.1.desc_43
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                is_xenophile = yes
+                OR = {
+                    has_government = gov_direct_democracy
+                    has_government = gov_rational_consensus
+                    # 【msi_dsai】模组政体：唯物·民主
+                    has_government = gov_expert_council
+                    has_government = gov_technical_seminar
+                }
+                NOT = { has_country_flag = special_intro_for@root }
+            }
+        }
+    }
+    # Pacifist Democrat
+    desc = {
+        text = action.1.desc_44
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                is_xenophile = yes
+                OR = {
+                    has_government = gov_moral_democracy
+                    # 【msi_dsai】模组政体：和平·民主
+                    has_government = gov_federal_student_union
+                    has_government = gov_great_harmony_society
+                    has_government = gov_ideal_democracy
+                    has_government = gov_moral_ideal_town
+                }
+                NOT = { has_country_flag = special_intro_for@root }
+            }
+        }
+    }
+    # Generic Democrat
+    desc = {
+        text = action.1.desc_45
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                is_xenophile = yes
+                OR = {
+                    has_government = gov_representative_democracy
+                    # 【msi_dsai】模组政体：通用·民主
+                    has_government = gov_bio_democratic_biodiverse_liberty
+                    has_government = gov_bio_democratic_cordant_multiplicity
+                    has_government = gov_bio_democratic_evopred_mutation
+                    has_government = gov_bio_democratic_phenotypical_autonomy
+                    has_government = gov_bio_direct_democratic_cloning
+                    has_government = gov_bio_direct_democratic_mutation
+                    has_government = gov_bio_direct_democratic_purity
+                    has_government = gov_collective_democracy
+                    has_government = gov_community_of_common_destiny
+                    has_government = gov_coronation_republic
+                    has_government = gov_creative_workshop
+                    has_government = gov_cyber_democracy_collectivist
+                    has_government = gov_cyber_democracy_individualist
+                    has_government = gov_cyber_direct_democracy_collectivist
+                    has_government = gov_cyber_direct_democracy_individualist
+                    has_government = gov_dominion
+                    has_government = gov_great_commune
+                    has_government = gov_great_democracy
+                    has_government = gov_information_republic
+                    has_government = gov_jamahiriya
+                    has_government = gov_national_community
+                    has_government = gov_nights_watch_government
+                    has_government = gov_ntraparty_democracy
+                    has_government = gov_peoples_commune
+                    has_government = gov_peoples_congress
+                    has_government = gov_prestigious_republic
+                    has_government = gov_pure_council
+                    has_government = gov_pureblood_brotherhood
+                    has_government = gov_satellite_community
+                    has_government = gov_social_democracy
+                    has_government = gov_soviet_union
+                    has_government = gov_spontaneous_mobocracy
+                    has_government = gov_synth_democracy_physical
+                    has_government = gov_synth_democracy_virtual
+                    has_government = gov_synth_direct_democracy_physical
+                    has_government = gov_synth_direct_democracy_virtual
+                    has_government = gov_timocracy
+                    has_government = gov_trade_association
+                    has_government = gov_trade_league
+                    has_government = gov_union_representation
+                }
+                NOT = { has_country_flag = special_intro_for@root }
+            }
+        }
+    }
+
+    # Cruel Foxcat
+    desc = {
+        text = action.1.desc_49
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                has_valid_civic = civic_fanatic_purifiers
+                species_portrait = mam3
+                NOT = { has_country_flag = special_intro_for@root }
+            }
+        }
+    }
+
+    # Hive Mind
+    desc = {
+        text = action.1.desc_50
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                is_hive_empire = yes
+                NOR = {
+                    has_valid_civic = civic_hive_devouring_swarm
+                    has_country_flag = special_intro_for@root
+                    is_wilderness_empire = yes
+                }
+            }
+        }
+    }
+
+    # Wilderness
+    desc = {
+        text = action.1.desc_53
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                is_wilderness_empire = yes
+                NOT = { has_country_flag = special_intro_for@root } # unlikely, but failsafe
+            }
+        }
+    }
+
+    # Fanatic Purifier
+    desc = {
+        text = action.1.desc_51
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                has_valid_civic = civic_fanatic_purifiers
+                NAND = {
+                    has_valid_civic = civic_fanatic_purifiers
+                    species_portrait = mam3
+                }
+                NOT = { has_country_flag = special_intro_for@root }
+            }
+        }
+    }
+
+    # Devouring Swarm
+    desc = {
+        text = action.1.desc_52
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                is_hive_empire = yes
+                has_valid_civic = civic_hive_devouring_swarm
+                NOT = { has_country_flag = special_intro_for@root }
+            }
+        }
+    }
+
+
+    # Generic Machine Empire (To Organics)
+    desc = {
+        text = action.1.desc_70
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOR = {
+                is_same_species = event_target:contact_empire
+                is_machine_empire = yes
+                is_individual_machine = yes
+                has_country_flag = synthetic_empire
+            }
+            event_target:contact_empire = {
+                is_country_type = default
+                OR = {
+                    has_government = gov_machine_empire
+                    has_government = gov_machine_research
+                    has_government = gov_machine_industrial
+                    # 【msi_dsai】模组政体：机械智能·通用
+                    has_government = gov_memory_aggregator
+                    has_government = gov_neural_chorus
+                    has_government = gov_machine_liberator
+                    has_government = gov_machine_financial_investment
+                    has_government = gov_shroud_transcendent_machine
+                    has_government = gov_shroud_corporeal_machine
+                }
+                NOT = { has_country_flag = special_intro_for@root }
+                is_individual_machine = no
+            }
+        }
+    }
+
+    # Generic Machine Empire (To Machines)
+    desc = {
+        text = action.1.desc_71
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            OR = {
+                is_machine_empire = yes
+                is_individual_machine = yes
+                has_country_flag = synthetic_empire
+            }
+            event_target:contact_empire = {
+                is_country_type = default
+                OR = {
+                    has_government = gov_machine_empire
+                    has_government = gov_machine_research
+                    has_government = gov_machine_industrial
+                    # 【msi_dsai】模组政体：机械智能·通用
+                    has_government = gov_memory_aggregator
+                    has_government = gov_neural_chorus
+                    has_government = gov_machine_liberator
+                    has_government = gov_machine_financial_investment
+                    has_government = gov_shroud_transcendent_machine
+                    has_government = gov_shroud_corporeal_machine
+                }
+                NOT = { has_country_flag = special_intro_for@root }
+            }
+        }
+    }
+
+    # Terminator Machine Empire (To Organics)
+    desc = {
+        text = action.1.desc_72
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOR = {
+                is_same_species = event_target:contact_empire
+                is_machine_empire = yes
+                is_individual_machine = yes
+                has_country_flag = synthetic_empire
+            }
+            event_target:contact_empire = {
+                is_country_type = default
+                has_government = gov_machine_terminator
+                NOT = { has_country_flag = special_intro_for@root }
+                is_individual_machine = no
+            }
+        }
+    }
+
+    # Terminator Machine Empire (To Machines)
+    desc = {
+        text = action.1.desc_73
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            OR = {
+                is_machine_empire = yes
+                is_individual_machine = yes
+                has_country_flag = synthetic_empire
+            }
+            event_target:contact_empire = {
+                is_country_type = default
+                has_government = gov_machine_terminator
+                NOT = { has_country_flag = special_intro_for@root }
+            }
+        }
+    }
+
+    # Assimilator Machine Empire (To Organics)
+    desc = {
+        text = action.1.desc_74
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOR = {
+                is_same_species = event_target:contact_empire
+                is_machine_empire = yes
+                is_individual_machine = yes
+                has_country_flag = synthetic_empire
+            }
+            event_target:contact_empire = {
+                is_country_type = default
+                has_government = gov_machine_assimilator
+                NOT = { has_country_flag = special_intro_for@root }
+                is_individual_machine = no
+            }
+        }
+    }
+
+    # Assimilator Machine Empire (To Machines)
+    desc = {
+        text = action.1.desc_75
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            OR = {
+                is_machine_empire = yes
+                is_individual_machine = yes
+                has_country_flag = synthetic_empire
+            }
+            event_target:contact_empire = {
+                is_country_type = default
+                has_government = gov_machine_assimilator
+                NOT = { has_country_flag = special_intro_for@root }
+            }
+        }
+    }
+
+    # Servitor Machine Empire (To Organics)
+    desc = {
+        text = action.1.desc_76
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOR = {
+                is_same_species = event_target:contact_empire
+                is_machine_empire = yes
+                has_country_flag = synthetic_empire
+                is_individual_machine = yes
+            }
+            event_target:contact_empire = {
+                is_country_type = default
+                has_government = gov_machine_servitor
+                NOT = { has_country_flag = special_intro_for@root }
+            }
+        }
+    }
+
+    # Servitor Machine Empire (To Machines)
+    desc = {
+        text = action.1.desc_77
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            OR = {
+                is_machine_empire = yes
+                has_country_flag = synthetic_empire
+                is_individual_machine = yes
+            }
+            event_target:contact_empire = {
+                is_country_type = default
+                has_government = gov_machine_servitor
+                NOT = { has_country_flag = special_intro_for@root }
+            }
+        }
+    }
+
+    #Fallen Machine Empire (To Organics)
+    desc = {
+        text = action.1.desc_78
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOR = {
+                is_same_species = event_target:contact_empire
+                is_machine_empire = yes
+                has_country_flag = synthetic_empire
+                is_individual_machine = yes
+            }
+            event_target:contact_empire = {
+                is_country_type = fallen_empire
+                is_machine_empire = yes
+                NOT = { has_country_flag = special_intro_for@root }
+            }
+        }
+    }
+
+    # Fallen Machine Empire (To Machines)
+    desc = {
+        text = action.1.desc_79
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            OR = {
+                is_machine_empire = yes
+                has_country_flag = synthetic_empire
+                is_individual_machine = yes
+            }
+            event_target:contact_empire = {
+                is_country_type = fallen_empire
+                is_machine_empire = yes
+                NOT = { has_country_flag = special_intro_for@root }
+            }
+        }
+    }
+
+    # Junkheap Ratlings Empire (To those who have taken their systems)
+    desc = {
+        text = "action.1.desc_80"
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            exists = event_target:ratling_country
+            event_target:contact_empire = {
+                is_same_value = event_target:ratling_country
+            }
+            any_system_within_border = {
+                has_star_flag = ratling_system
+            }
+        }
+    }
+
+    # Junkheap Ratlings Empire (To those who have not taken their systems)
+    desc = {
+        text = "action.1.desc_81"
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            exists = event_target:ratling_country
+            event_target:contact_empire = {
+                is_same_value = event_target:ratling_country
+            }
+            NOR = {
+                is_same_species = event_target:contact_empire
+                any_system_within_border = {
+                    has_star_flag = ratling_system
+                }
+            }
+        }
+    }
+
+    # Fallen Empire 1
+    desc = {
+        text = action.1.desc_60
+        exclusive_trigger = {
+            event_target:contact_empire = {
+                is_country_type = fallen_empire
+                NOT = { has_ethic = ethic_gestalt_consciousness }
+                is_fanatic_xenophobe = no
+                is_fanatic_xenophile = no
+                is_fanatic_materialist = no
+                is_fanatic_spiritualist = no
+            }
+        }
+    }
+    # Fallen Empire 2
+    desc = {
+        text = action.1.desc_62
+        exclusive_trigger = {
+            event_target:contact_empire = {
+                is_country_type = fallen_empire
+                is_fanatic_xenophile = yes
+            }
+        }
+    }
+    # Fallen Empire 3
+    desc = {
+        text = action.1.desc_63
+        exclusive_trigger = {
+            event_target:contact_empire = {
+                is_country_type = fallen_empire
+                is_fanatic_xenophobe = yes
+            }
+        }
+    }
+    # Fallen Empire 4
+    desc = {
+        text = action.1.desc_64
+        exclusive_trigger = {
+            event_target:contact_empire = {
+                is_country_type = fallen_empire
+                is_fanatic_materialist = yes
+            }
+        }
+    }
+    # Fallen Empire 5
+    desc = {
+        text = action.1.desc_65
+        exclusive_trigger = {
+            event_target:contact_empire = {
+                is_country_type = fallen_empire
+                is_fanatic_spiritualist = yes
+            }
+            NOR = {
+                has_origin = origin_cybernetic_creed
+                has_origin = origin_zarqlanism_idea
+                is_individual_machine = yes
+            }
+        }
+    }
+    # Fallen Empire 6 (Cybernetic Creed)
+    desc = {
+        text = action.1.desc_111
+        exclusive_trigger = {
+            event_target:contact_empire = {
+                is_country_type = fallen_empire
+                is_fanatic_spiritualist = yes
+            }
+            has_origin = origin_cybernetic_creed
+        }
+    }
+    # Fallen Empire 7 (Individual Machine)
+    desc = {
+        text = action.1.desc_107
+        exclusive_trigger = {
+            event_target:contact_empire = {
+                is_country_type = fallen_empire
+                is_fanatic_spiritualist = yes
+            }
+            NOT = { has_origin = origin_cybernetic_creed }
+            is_individual_machine = yes
+            is_spiritualist = no
+        }
+    }
+    # Fallen Empire 8 (Individual Machine)
+    desc = {
+        text = action.1.desc_108
+        exclusive_trigger = {
+            event_target:contact_empire = {
+                is_country_type = fallen_empire
+                is_fanatic_spiritualist = yes
+            }
+            NOT = { has_origin = origin_zarqlanism_idea }
+            is_individual_machine = yes
+            is_spiritualist = yes
+        }
+    }
+    # Fallen Empire 9 (长夜余火)
+    desc = {
+        text = zarqlanism_idea_evt.10_desc
+        exclusive_trigger = {
+            event_target:contact_empire = {
+                is_country_type = fallen_empire
+                is_fanatic_spiritualist = yes
+            }
+            has_origin = origin_zarqlanism_idea
+        }
+    }
+    # Fallen Hive Empire
+    desc = {
+        text = action.1.desc_109
+        exclusive_trigger = {
+            event_target:contact_empire = {
+                is_country_type = fallen_empire
+                is_hive_empire = yes
+            }
+        }
+    }
+    # Awakened Fallen Empire 1
+    desc = {
+        text = action.1.desc_66
+        exclusive_trigger = {
+            event_target:contact_empire = {
+                is_country_type = awakened_fallen_empire
+                is_fanatic_spiritualist = yes
+            }
+            NOR = {
+                has_origin = origin_cybernetic_creed
+                is_individual_machine = yes
+            }
+        }
+    }
+    # Awakened Fallen Empire 2
+    desc = {
+        text = action.1.desc_67
+        exclusive_trigger = {
+            event_target:contact_empire = {
+                is_country_type = awakened_fallen_empire
+                is_fanatic_xenophile = yes
+            }
+        }
+    }
+    # Awakened Fallen Empire 3
+    desc = {
+        text = action.1.desc_68
+        exclusive_trigger = {
+            event_target:contact_empire = {
+                is_country_type = awakened_fallen_empire
+                is_fanatic_xenophobe = yes
+            }
+        }
+    }
+    # Awakened Fallen Empire 4
+    desc = {
+        text = action.1.desc_69
+        exclusive_trigger = {
+            event_target:contact_empire = {
+                is_country_type = awakened_fallen_empire
+                is_fanatic_materialist = yes
+            }
+        }
+    }
+    # Awakened Fallen Empire 5 (Cybernetic Creed)
+    desc = {
+        text = action.1.desc_110
+        exclusive_trigger = {
+            event_target:contact_empire = {
+                is_country_type = awakened_fallen_empire
+                is_fanatic_spiritualist = yes
+            }
+            OR = {
+                has_origin = origin_cybernetic_creed
+                is_individual_machine = yes
+            }
+        }
+    }
+
+    # Lost Colony Greetings (Generic)
+    desc = {
+        text = "action.1.desc_82"
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            event_target:contact_empire = {
+                has_country_flag = special_intro_for@root
+                has_country_flag = lost_colony_parent_of@root
+                has_generic_government = yes
+                is_human_prescripted_empire = no
+            }
+            has_origin = origin_lost_colony
+            is_individual_machine = no
+        }
+    }
+
+    # Lost Colony Greetings (Spiritualist)
+    desc = {
+        text = "action.1.desc_83"
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            event_target:contact_empire = {
+                has_country_flag = special_intro_for@root
+                has_country_flag = lost_colony_parent_of@root
+                has_spiritualist_government = yes
+                is_human_prescripted_empire = no
+            }
+            has_origin = origin_lost_colony
+            is_individual_machine = no
+        }
+    }
+
+    # Lost Colony Greetings (Militarist)
+    desc = {
+        text = "action.1.desc_84"
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            event_target:contact_empire = {
+                has_country_flag = special_intro_for@root
+                has_country_flag = lost_colony_parent_of@root
+                has_militarist_government = yes
+                is_human_prescripted_empire = no
+            }
+            has_origin = origin_lost_colony
+            is_individual_machine = no
+        }
+    }
+
+    # Lost Colony Greetings (Pacifist)
+    desc = {
+        text = "action.1.desc_85"
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            event_target:contact_empire = {
+                has_country_flag = special_intro_for@root
+                has_country_flag = lost_colony_parent_of@root
+                has_pacifist_government = yes
+                is_human_prescripted_empire = no
+            }
+            has_origin = origin_lost_colony
+            is_individual_machine = no
+        }
+    }
+
+    # Lost Colony Greetings (Materialist)
+    desc = {
+        text = "action.1.desc_86"
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            event_target:contact_empire = {
+                has_country_flag = special_intro_for@root
+                has_country_flag = lost_colony_parent_of@root
+                has_materialist_government = yes
+                is_human_prescripted_empire = no
+            }
+            has_origin = origin_lost_colony
+            is_individual_machine = no
+        }
+    }
+
+    # Lost Colony Greetings (MegaCorp)
+    desc = {
+        text = "action.1.desc_87"
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            event_target:contact_empire = {
+                has_country_flag = special_intro_for@root
+                has_country_flag = lost_colony_parent_of@root
+                is_megacorp = yes
+                is_human_prescripted_empire = no
+            }
+            has_origin = origin_lost_colony
+            is_individual_machine = no
+        }
+    }
+
+    # Lost Colony Greetings (Purifiers)
+    desc = {
+        text = "action.1.desc_88"
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            event_target:contact_empire = {
+                has_country_flag = special_intro_for@root
+                has_country_flag = lost_colony_parent_of@root
+                has_valid_civic = civic_fanatic_purifiers
+                is_human_prescripted_empire = no
+            }
+            has_origin = origin_lost_colony
+        }
+    }
+
+    # UNE to CoM
+    desc = {
+        text = "action.1.desc_89"
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            event_target:contact_empire = {
+                has_country_flag = special_intro_for@root
+                #has_country_flag = lost_colony_parent_of@root
+                has_country_flag = human_1
+            }
+            has_country_flag = human_2
+            has_origin = origin_lost_colony
+        }
+    }
+
+    # CoM to UNE
+    desc = {
+        text = "action.1.desc_90"
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            event_target:contact_empire = {
+                has_country_flag = special_intro_for@root
+                has_country_flag = human_2
+            }
+            has_country_flag = human_1
+        }
+    }
+
+    # UNE to GRS
+    desc = {
+        text = "action.1.desc_112"
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            event_target:contact_empire = {
+                has_country_flag = special_intro_for@root
+                has_country_flag = human_1
+            }
+            has_country_flag = human_3
+            has_origin = origin_lost_colony
+        }
+    }
+
+    # GRS to UNE
+    desc = {
+        text = "action.1.desc_113"
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            event_target:contact_empire = {
+                has_country_flag = special_intro_for@root
+                has_country_flag = human_3
+            }
+            has_country_flag = human_1
+        }
+    }
+
+    # MSI to Payback
+    desc = {
+        text = "action.1.desc_91"
+        exclusive_trigger = {
+            first_contact_custom_greeting = yes
+            NOT = { is_same_species = event_target:contact_empire }
+            has_origin = origin_payback
+            event_target:contact_empire = {
+                is_country_type = default
+                has_origin = origin_slavers
+                has_country_flag = special_intro_for@root
+            }
+        }
+    }
+
+    # MSI to Broken Shackles
+    desc = {
+        text = "action.1.desc_92"
+        exclusive_trigger = {
+            first_contact_custom_greeting = yes
+            NOT = { is_same_species = event_target:contact_empire }
+            has_origin = origin_broken_shackles
+            event_target:contact_empire = {
+                is_country_type = default
+                has_origin = origin_slavers
+                has_country_flag = special_intro_for@root
+            }
+        }
+    }
+
+    # MSI to other empires
+    desc = {
+        text = "action.1.desc_93"
+        exclusive_trigger = {
+            first_contact_custom_greeting = yes
+            NOR = {
+                is_same_species = event_target:contact_empire
+                has_slave_origin = yes
+            }
+            event_target:contact_empire = {
+                is_country_type = default
+                has_origin = origin_slavers
+                NOT = { has_country_flag = special_intro_for@root }
+            }
+        }
+    }
+
+    # Lost Colony Greetings (Hive)
+    desc = {
+        text = "action.1.desc_94"
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            event_target:contact_empire = {
+                is_country_type = default
+                is_hive_empire = yes
+                NOT = { has_valid_civic = civic_hive_devouring_swarm }
+                has_country_flag = special_intro_for@root
+                has_country_flag = lost_colony_parent_of@root
+            }
+            has_origin = origin_lost_colony
+            is_hive_empire = yes
+        }
+    }
+
+    # Lost Colony Greetings (Devouring Swarm)
+    desc = {
+        text = "action.1.desc_95"
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            event_target:contact_empire = {
+                is_country_type = default
+                is_hive_empire = yes
+                has_valid_civic = civic_hive_devouring_swarm
+                has_country_flag = special_intro_for@root
+                has_country_flag = lost_colony_parent_of@root
+            }
+            has_origin = origin_lost_colony
+            is_hive_empire = yes
+        }
+    }
+
+    # Lost Colony Greetings (Machines)
+    desc = {
+        text = "action.1.desc_96"
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            event_target:contact_empire = {
+                is_country_type = default
+                is_machine_empire = yes
+                NOT = { has_valid_civic = civic_machine_terminator }
+                has_country_flag = special_intro_for@root
+                has_country_flag = lost_colony_parent_of@root
+                is_human_prescripted_empire = no
+            }
+            has_origin = origin_lost_colony
+            is_machine_empire = yes
+        }
+    }
+
+    # Lost Colony Greetings (Exterminators)
+    desc = {
+        text = "action.1.desc_97"
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            event_target:contact_empire = {
+                is_country_type = default
+                is_machine_empire = yes
+                has_valid_civic = civic_machine_terminator
+                has_country_flag = special_intro_for@root
+                has_country_flag = lost_colony_parent_of@root
+                is_human_prescripted_empire = no
+            }
+            has_origin = origin_lost_colony
+            is_machine_empire = yes
+        }
+    }
+
+    # Lost Colony Greetings (Assimilators)
+    desc = {
+        text = "action.1.desc_98"
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            event_target:contact_empire = {
+                is_country_type = default
+                is_machine_empire = yes
+                has_valid_civic = civic_machine_assimilator
+                has_country_flag = special_intro_for@root
+                has_country_flag = lost_colony_parent_of@root
+                is_human_prescripted_empire = no
+            }
+            has_origin = origin_lost_colony
+            is_machine_empire = yes
+        }
+    }
+
+    # Lost Colony Greetings (Individualistic Machines)
+    desc = {
+        text = "action.1.desc_101"
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            event_target:contact_empire = {
+                is_country_type = default
+                is_individual_machine = yes
+                has_country_flag = special_intro_for@root
+                has_country_flag = lost_colony_parent_of@root
+                is_human_prescripted_empire = no
+            }
+            has_origin = origin_lost_colony
+            is_individual_machine = yes
+        }
+    }
+
+    # FTP to UNE
+    desc = {
+        text = "action.1.desc_99"
+        exclusive_trigger = {
+            first_contact_custom_greeting = yes
+            event_target:contact_empire = {
+                has_country_flag = human_lithoid
+                species_portrait = lith_human
+            }
+            has_country_flag = human_1
+        }
+    }
+
+    # UNE to FTP
+    desc = {
+        text = "action.1.desc_100"
+        exclusive_trigger = {
+            first_contact_custom_greeting = yes
+            event_target:contact_empire = {
+                has_country_flag = human_1
+            }
+            has_country_flag = human_lithoid
+            species_portrait = lith_human
+        }
+    }
+
+
+    ########################################################################
+    # 【msi_dsai】模组政体：政权分层兜底分支
+    # 下列政体在定义里不绑定单一政权（理念驱动，任何政权都可能采用），
+    # 因此按对方实际政权（民主 / 寡头 / 专制）挑选对应的通用风味文本。
+    ########################################################################
+    # 【msi_dsai】模组政体：通用·专制（普通）
+    desc = {
+        text = action.1.desc_05
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                NOR = {
+                    has_country_flag = special_intro_for@root
+                    is_xenophobe = yes
+                    is_xenophile = yes
+                }
+                OR = {
+                    has_government = gov_anarchic_society
+                    has_government = gov_anarchocapitalism
+                    has_government = gov_anarchocommunism
+                    has_government = gov_bandit_commune
+                    has_government = gov_bandit_kingdom
+                    has_government = gov_communal_parity
+                    has_government = gov_communist_society
+                    has_government = gov_family_business
+                    has_government = gov_space_development_group
+                    has_government = gov_ture_capitalist_society
+                    has_government = gov_worker_coop
+                    has_government = gov_workers_cooperative
+                }
+                OR = {
+                    is_dictatorial_authority = yes
+                    is_imperial_authority = yes
+                }
+            }
+        }
+    }
+    # 【msi_dsai】模组政体：通用·专制（排外）
+    desc = {
+        text = action.1.desc_20
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                is_xenophobe = yes
+                OR = {
+                    has_government = gov_anarchic_society
+                    has_government = gov_anarchocapitalism
+                    has_government = gov_anarchocommunism
+                    has_government = gov_bandit_commune
+                    has_government = gov_bandit_kingdom
+                    has_government = gov_communal_parity
+                    has_government = gov_communist_society
+                    has_government = gov_family_business
+                    has_government = gov_space_development_group
+                    has_government = gov_ture_capitalist_society
+                    has_government = gov_worker_coop
+                    has_government = gov_workers_cooperative
+                }
+                OR = {
+                    is_dictatorial_authority = yes
+                    is_imperial_authority = yes
+                }
+                NOT = { has_valid_civic = civic_fanatic_purifiers }
+                NOT = { has_valid_civic = civic_hive_devouring_swarm }
+                NOT = { has_country_flag = special_intro_for@root }
+            }
+        }
+    }
+    # 【msi_dsai】模组政体：通用·专制（亲外）
+    desc = {
+        text = action.1.desc_35
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                is_xenophile = yes
+                OR = {
+                    has_government = gov_anarchic_society
+                    has_government = gov_anarchocapitalism
+                    has_government = gov_anarchocommunism
+                    has_government = gov_bandit_commune
+                    has_government = gov_bandit_kingdom
+                    has_government = gov_communal_parity
+                    has_government = gov_communist_society
+                    has_government = gov_family_business
+                    has_government = gov_space_development_group
+                    has_government = gov_ture_capitalist_society
+                    has_government = gov_worker_coop
+                    has_government = gov_workers_cooperative
+                }
+                OR = {
+                    is_dictatorial_authority = yes
+                    is_imperial_authority = yes
+                }
+                NOT = { has_country_flag = special_intro_for@root }
+            }
+        }
+    }
+    # 【msi_dsai】模组政体：通用·寡头（普通）
+    desc = {
+        text = action.1.desc_10
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                NOR = {
+                    has_country_flag = special_intro_for@root
+                    is_xenophobe = yes
+                    is_xenophile = yes
+                }
+                OR = {
+                    has_government = gov_anarchic_society
+                    has_government = gov_anarchocapitalism
+                    has_government = gov_anarchocommunism
+                    has_government = gov_bandit_commune
+                    has_government = gov_bandit_kingdom
+                    has_government = gov_communal_parity
+                    has_government = gov_communist_society
+                    has_government = gov_family_business
+                    has_government = gov_space_development_group
+                    has_government = gov_ture_capitalist_society
+                    has_government = gov_worker_coop
+                    has_government = gov_workers_cooperative
+                }
+                OR = {
+                    is_oligarchic_authority = yes
+                    is_megacorp = yes
+                }
+            }
+        }
+    }
+    # 【msi_dsai】模组政体：通用·寡头（排外）
+    desc = {
+        text = action.1.desc_25
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                is_xenophobe = yes
+                OR = {
+                    has_government = gov_anarchic_society
+                    has_government = gov_anarchocapitalism
+                    has_government = gov_anarchocommunism
+                    has_government = gov_bandit_commune
+                    has_government = gov_bandit_kingdom
+                    has_government = gov_communal_parity
+                    has_government = gov_communist_society
+                    has_government = gov_family_business
+                    has_government = gov_space_development_group
+                    has_government = gov_ture_capitalist_society
+                    has_government = gov_worker_coop
+                    has_government = gov_workers_cooperative
+                }
+                OR = {
+                    is_oligarchic_authority = yes
+                    is_megacorp = yes
+                }
+                NOT = { has_valid_civic = civic_fanatic_purifiers }
+                NOT = { has_valid_civic = civic_hive_devouring_swarm }
+                NOT = { has_country_flag = special_intro_for@root }
+            }
+        }
+    }
+    # 【msi_dsai】模组政体：通用·寡头（亲外）
+    desc = {
+        text = action.1.desc_40
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                is_xenophile = yes
+                OR = {
+                    has_government = gov_anarchic_society
+                    has_government = gov_anarchocapitalism
+                    has_government = gov_anarchocommunism
+                    has_government = gov_bandit_commune
+                    has_government = gov_bandit_kingdom
+                    has_government = gov_communal_parity
+                    has_government = gov_communist_society
+                    has_government = gov_family_business
+                    has_government = gov_space_development_group
+                    has_government = gov_ture_capitalist_society
+                    has_government = gov_worker_coop
+                    has_government = gov_workers_cooperative
+                }
+                OR = {
+                    is_oligarchic_authority = yes
+                    is_megacorp = yes
+                }
+                NOT = { has_country_flag = special_intro_for@root }
+            }
+        }
+    }
+    # 【msi_dsai】模组政体：通用·民主（普通）
+    desc = {
+        text = action.1.desc_15
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                NOR = {
+                    has_country_flag = special_intro_for@root
+                    is_xenophobe = yes
+                    is_xenophile = yes
+                }
+                OR = {
+                    has_government = gov_anarchic_society
+                    has_government = gov_anarchocapitalism
+                    has_government = gov_anarchocommunism
+                    has_government = gov_bandit_commune
+                    has_government = gov_bandit_kingdom
+                    has_government = gov_communal_parity
+                    has_government = gov_communist_society
+                    has_government = gov_family_business
+                    has_government = gov_space_development_group
+                    has_government = gov_ture_capitalist_society
+                    has_government = gov_worker_coop
+                    has_government = gov_workers_cooperative
+                }
+                OR = {
+                    is_democratic_authority = yes
+                    is_direct_democratic_authority = yes
+                }
+            }
+        }
+    }
+    # 【msi_dsai】模组政体：通用·民主（排外）
+    desc = {
+        text = action.1.desc_30
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                is_xenophobe = yes
+                OR = {
+                    has_government = gov_anarchic_society
+                    has_government = gov_anarchocapitalism
+                    has_government = gov_anarchocommunism
+                    has_government = gov_bandit_commune
+                    has_government = gov_bandit_kingdom
+                    has_government = gov_communal_parity
+                    has_government = gov_communist_society
+                    has_government = gov_family_business
+                    has_government = gov_space_development_group
+                    has_government = gov_ture_capitalist_society
+                    has_government = gov_worker_coop
+                    has_government = gov_workers_cooperative
+                }
+                OR = {
+                    is_democratic_authority = yes
+                    is_direct_democratic_authority = yes
+                }
+                NOT = { has_valid_civic = civic_fanatic_purifiers }
+                NOT = { has_valid_civic = civic_hive_devouring_swarm }
+                NOT = { has_country_flag = special_intro_for@root }
+            }
+        }
+    }
+    # 【msi_dsai】模组政体：通用·民主（亲外）
+    desc = {
+        text = action.1.desc_45
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                is_xenophile = yes
+                OR = {
+                    has_government = gov_anarchic_society
+                    has_government = gov_anarchocapitalism
+                    has_government = gov_anarchocommunism
+                    has_government = gov_bandit_commune
+                    has_government = gov_bandit_kingdom
+                    has_government = gov_communal_parity
+                    has_government = gov_communist_society
+                    has_government = gov_family_business
+                    has_government = gov_space_development_group
+                    has_government = gov_ture_capitalist_society
+                    has_government = gov_worker_coop
+                    has_government = gov_workers_cooperative
+                }
+                OR = {
+                    is_democratic_authority = yes
+                    is_direct_democratic_authority = yes
+                }
+                NOT = { has_country_flag = special_intro_for@root }
+            }
+        }
+    }
+    # 【msi_dsai】模组政体：唯心·专制（普通）
+    desc = {
+        text = action.1.desc_02
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                NOR = {
+                    has_country_flag = special_intro_for@root
+                    is_xenophobe = yes
+                    is_xenophile = yes
+                }
+                OR = {
+                    has_government = gov_dimensional_covenant
+                    has_government = gov_mandala
+                }
+                OR = {
+                    is_dictatorial_authority = yes
+                    is_imperial_authority = yes
+                }
+            }
+        }
+    }
+    # 【msi_dsai】模组政体：唯心·专制（排外）
+    desc = {
+        text = action.1.desc_17
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                is_xenophobe = yes
+                OR = {
+                    has_government = gov_dimensional_covenant
+                    has_government = gov_mandala
+                }
+                OR = {
+                    is_dictatorial_authority = yes
+                    is_imperial_authority = yes
+                }
+                NOT = { has_valid_civic = civic_fanatic_purifiers }
+                NOT = { has_valid_civic = civic_hive_devouring_swarm }
+                NOT = { has_country_flag = special_intro_for@root }
+            }
+        }
+    }
+    # 【msi_dsai】模组政体：唯心·专制（亲外）
+    desc = {
+        text = action.1.desc_32
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                is_xenophile = yes
+                OR = {
+                    has_government = gov_dimensional_covenant
+                    has_government = gov_mandala
+                }
+                OR = {
+                    is_dictatorial_authority = yes
+                    is_imperial_authority = yes
+                }
+                NOT = { has_country_flag = special_intro_for@root }
+            }
+        }
+    }
+    # 【msi_dsai】模组政体：唯心·寡头（普通）
+    desc = {
+        text = action.1.desc_07
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                NOR = {
+                    has_country_flag = special_intro_for@root
+                    is_xenophobe = yes
+                    is_xenophile = yes
+                }
+                OR = {
+                    has_government = gov_dimensional_covenant
+                    has_government = gov_mandala
+                }
+                OR = {
+                    is_oligarchic_authority = yes
+                    is_megacorp = yes
+                }
+            }
+        }
+    }
+    # 【msi_dsai】模组政体：唯心·寡头（排外）
+    desc = {
+        text = action.1.desc_22
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                is_xenophobe = yes
+                OR = {
+                    has_government = gov_dimensional_covenant
+                    has_government = gov_mandala
+                }
+                OR = {
+                    is_oligarchic_authority = yes
+                    is_megacorp = yes
+                }
+                NOT = { has_valid_civic = civic_fanatic_purifiers }
+                NOT = { has_valid_civic = civic_hive_devouring_swarm }
+                NOT = { has_country_flag = special_intro_for@root }
+            }
+        }
+    }
+    # 【msi_dsai】模组政体：唯心·寡头（亲外）
+    desc = {
+        text = action.1.desc_37
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                is_xenophile = yes
+                OR = {
+                    has_government = gov_dimensional_covenant
+                    has_government = gov_mandala
+                }
+                OR = {
+                    is_oligarchic_authority = yes
+                    is_megacorp = yes
+                }
+                NOT = { has_country_flag = special_intro_for@root }
+            }
+        }
+    }
+    # 【msi_dsai】模组政体：唯心·民主（普通）
+    desc = {
+        text = action.1.desc_12
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                NOR = {
+                    has_country_flag = special_intro_for@root
+                    is_xenophobe = yes
+                    is_xenophile = yes
+                }
+                OR = {
+                    has_government = gov_dimensional_covenant
+                    has_government = gov_mandala
+                }
+                OR = {
+                    is_democratic_authority = yes
+                    is_direct_democratic_authority = yes
+                }
+            }
+        }
+    }
+    # 【msi_dsai】模组政体：唯心·民主（排外）
+    desc = {
+        text = action.1.desc_27
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                is_xenophobe = yes
+                OR = {
+                    has_government = gov_dimensional_covenant
+                    has_government = gov_mandala
+                }
+                OR = {
+                    is_democratic_authority = yes
+                    is_direct_democratic_authority = yes
+                }
+                NOT = { has_valid_civic = civic_fanatic_purifiers }
+                NOT = { has_valid_civic = civic_hive_devouring_swarm }
+                NOT = { has_country_flag = special_intro_for@root }
+            }
+        }
+    }
+    # 【msi_dsai】模组政体：唯心·民主（亲外）
+    desc = {
+        text = action.1.desc_42
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                is_xenophile = yes
+                OR = {
+                    has_government = gov_dimensional_covenant
+                    has_government = gov_mandala
+                }
+                OR = {
+                    is_democratic_authority = yes
+                    is_direct_democratic_authority = yes
+                }
+                NOT = { has_country_flag = special_intro_for@root }
+            }
+        }
+    }
+    # 【msi_dsai】模组政体：和平·专制（普通）
+    desc = {
+        text = action.1.desc_04
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                NOR = {
+                    has_country_flag = special_intro_for@root
+                    is_xenophobe = yes
+                    is_xenophile = yes
+                }
+                OR = {
+                    has_government = gov_defensive_union
+                }
+                OR = {
+                    is_dictatorial_authority = yes
+                    is_imperial_authority = yes
+                }
+            }
+        }
+    }
+    # 【msi_dsai】模组政体：和平·专制（排外）
+    desc = {
+        text = action.1.desc_19
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                is_xenophobe = yes
+                OR = {
+                    has_government = gov_defensive_union
+                }
+                OR = {
+                    is_dictatorial_authority = yes
+                    is_imperial_authority = yes
+                }
+                NOT = { has_valid_civic = civic_fanatic_purifiers }
+                NOT = { has_valid_civic = civic_hive_devouring_swarm }
+                NOT = { has_country_flag = special_intro_for@root }
+            }
+        }
+    }
+    # 【msi_dsai】模组政体：和平·专制（亲外）
+    desc = {
+        text = action.1.desc_34
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                is_xenophile = yes
+                OR = {
+                    has_government = gov_defensive_union
+                }
+                OR = {
+                    is_dictatorial_authority = yes
+                    is_imperial_authority = yes
+                }
+                NOT = { has_country_flag = special_intro_for@root }
+            }
+        }
+    }
+    # 【msi_dsai】模组政体：和平·寡头（普通）
+    desc = {
+        text = action.1.desc_09
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                NOR = {
+                    has_country_flag = special_intro_for@root
+                    is_xenophobe = yes
+                    is_xenophile = yes
+                }
+                OR = {
+                    has_government = gov_defensive_union
+                }
+                OR = {
+                    is_oligarchic_authority = yes
+                    is_megacorp = yes
+                }
+            }
+        }
+    }
+    # 【msi_dsai】模组政体：和平·寡头（排外）
+    desc = {
+        text = action.1.desc_24
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                is_xenophobe = yes
+                OR = {
+                    has_government = gov_defensive_union
+                }
+                OR = {
+                    is_oligarchic_authority = yes
+                    is_megacorp = yes
+                }
+                NOT = { has_valid_civic = civic_fanatic_purifiers }
+                NOT = { has_valid_civic = civic_hive_devouring_swarm }
+                NOT = { has_country_flag = special_intro_for@root }
+            }
+        }
+    }
+    # 【msi_dsai】模组政体：和平·寡头（亲外）
+    desc = {
+        text = action.1.desc_39
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                is_xenophile = yes
+                OR = {
+                    has_government = gov_defensive_union
+                }
+                OR = {
+                    is_oligarchic_authority = yes
+                    is_megacorp = yes
+                }
+                NOT = { has_country_flag = special_intro_for@root }
+            }
+        }
+    }
+    # 【msi_dsai】模组政体：和平·民主（普通）
+    desc = {
+        text = action.1.desc_14
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                NOR = {
+                    has_country_flag = special_intro_for@root
+                    is_xenophobe = yes
+                    is_xenophile = yes
+                }
+                OR = {
+                    has_government = gov_defensive_union
+                }
+                OR = {
+                    is_democratic_authority = yes
+                    is_direct_democratic_authority = yes
+                }
+            }
+        }
+    }
+    # 【msi_dsai】模组政体：和平·民主（排外）
+    desc = {
+        text = action.1.desc_29
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                is_xenophobe = yes
+                OR = {
+                    has_government = gov_defensive_union
+                }
+                OR = {
+                    is_democratic_authority = yes
+                    is_direct_democratic_authority = yes
+                }
+                NOT = { has_valid_civic = civic_fanatic_purifiers }
+                NOT = { has_valid_civic = civic_hive_devouring_swarm }
+                NOT = { has_country_flag = special_intro_for@root }
+            }
+        }
+    }
+    # 【msi_dsai】模组政体：和平·民主（亲外）
+    desc = {
+        text = action.1.desc_44
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                is_xenophile = yes
+                OR = {
+                    has_government = gov_defensive_union
+                }
+                OR = {
+                    is_democratic_authority = yes
+                    is_direct_democratic_authority = yes
+                }
+                NOT = { has_country_flag = special_intro_for@root }
+            }
+        }
+    }
+
+    diplomatic = yes
+    is_triggered_only = yes
+
+    trigger = {
+        is_ai = no
+        event_target:contact_empire = {
+            NOR = {
+                is_tiyanki_country_type = yes
+                is_country_type = neutral_faction
+                is_country_type = faction
+                is_country_type = pirate
+                #is_country_type = nomad #triggered in a special case event
+                is_amoeba_country_type = yes
+                is_drone_country_type = yes
+                is_crystal_country_type = yes
+                is_country_type = cloud
+                is_country_type = enclave
+                has_relation_flag = { flag = AbandonedRefugees who = root }
+                has_country_flag = second_hive_fe_fragment
+                has_country_flag = third_hive_fe_fragment
+            }
+        }
+    }
+
+    # Spiritualist to IM
+    desc = {
+        text = "action.1.desc_102"
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            is_individual_machine = yes
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                is_fanatic_spiritualist = yes
+                is_individual_machine = no
+                NOT = { has_country_flag = special_intro_for@root }
+            }
+        }
+    }
+
+    # Spiritualists to spiritualist IM
+    desc = {
+        text = "action.1.desc_103"
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            is_spiritualist = yes
+            is_individual_machine = yes
+            NOT = { is_same_species = event_target:contact_empire }
+            event_target:contact_empire = {
+                is_country_type = default
+                is_fanatic_spiritualist = yes
+                is_individual_machine = no
+                NOT = { has_country_flag = special_intro_for@root }
+            }
+        }
+    }
+
+    # Machine Empires to IM
+    desc = {
+        text = "action.1.desc_104"
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            is_individual_machine = yes
+            event_target:contact_empire = {
+                is_country_type = default
+                is_machine_empire = yes
+                NOT = { has_country_flag = special_intro_for@root }
+            }
+        }
+    }
+
+    # IM to Machine Empires
+    desc = {
+        text = "action.1.desc_105"
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            is_machine_empire = yes
+            event_target:contact_empire = {
+                is_country_type = default
+                is_individual_machine = yes
+                NOT = { has_country_flag = special_intro_for@root }
+            }
+        }
+    }
+
+    # IM to IM
+    desc = {
+        text = "action.1.desc_106"
+        exclusive_trigger = {
+            first_contact_custom_greeting = no
+            is_individual_machine = yes
+            event_target:contact_empire = {
+                is_country_type = default
+                is_individual_machine = yes
+                NOT = { has_country_flag = special_intro_for@root }
+            }
+        }
+    }
+
+    immediate = {
+        if = {
+            limit = { event_target:contact_empire = { is_country_type = default } }
+            country_event = { id = tutorial.2006 } #"First Contact Established" (regular version)
+        }
+        else = {
+            country_event = { id = tutorial.2007 } #"First Contact Established" (Marauder/FE version)
+        }
+        country_event = { id = anomaly.4016 }
+        event_target:contact_empire = {
+            save_event_target_as = contact_speaker
+        }
+        if = {
+            limit = {
+                event_target:contact_empire = {
+                    has_origin = origin_fallen_empire_hive
+                }
+            }
+            establish_communications_no_message = event_target:fallen_empire_hive_war
+            establish_communications_no_message = event_target:fallen_empire_hive_growth
+            establish_communications_no_message = event_target:fallen_empire_hive_control
+            if = {
+                limit = {
+                    event_target:contact_empire = {
+                        has_country_flag = fallen_empire_hive_war
+                    }
+                }
+                set_country_flag = fe_hive_growth_second
+                set_country_flag = fe_hive_control_third
+            }
+            else_if = {
+                limit = {
+                    event_target:contact_empire = {
+                        has_country_flag = fallen_empire_hive_growth
+                    }
+                }
+                set_country_flag = fe_hive_war_second
+                set_country_flag = fe_hive_control_third
+            }
+            else = {
+                set_country_flag = fe_hive_war_second
+                set_country_flag = fe_hive_growth_third
+            }
+        }
+    }
+
+    # For the event options:
+    #	- Note 1: If multiple of the triggered option names return true, it'll pick a random one among those that are available.
+    #	- Note 2: If none of them return true, it will pick the first one in the list. So it should be something suitably generic.
+
+    option = { #friendly
+        name = {
+            text = action.1.selective
+            trigger = {
+                has_valid_civic = civic_selective_kinship
+                event_target:contact_empire = {
+                    is_same_species_class = root
+                }
+            }
+        }
+        name = {
+            text = action.1.u4
+            exclusive_trigger = {
+                has_slave_origin = yes
+                event_target:contact_empire = { has_origin = origin_slavers }
+            }
+        }
+        name = {
+            text = action.1.e
+            trigger = {
+                NOT = { is_same_species = event_target:contact_empire }
+                is_xenophile = yes
+            }
+        }
+        name = {
+            text = action.1.c
+            trigger = {
+                NOT = { is_same_species = event_target:contact_empire }
+                is_xenophile = yes
+            }
+        }
+        name = {
+            text = action.1.h
+            trigger = {
+                is_egalitarian = yes
+            }
+        }
+        name = {
+            text = action.1.n
+            trigger = {
+                is_spiritualist = yes
+                event_target:contact_empire = {
+                    NOR = {
+                        is_machine_empire = yes
+                        is_individual_machine = yes
+                    }
+                }
+            }
+        }
+        name = {
+            text = action.1.ag
+            trigger = {
+                is_materialist = yes
+            }
+        }
+        name = {
+            text = action.1.ah
+            trigger = {
+                is_xenophile = yes
+            }
+        }
+        name = {
+            text = action.1.ai
+            trigger = {
+                is_xenophile = yes
+                is_egalitarian = yes
+            }
+        }
+        name = {
+            text = action.1.aj
+            trigger = {
+                is_xenophile = yes
+                is_authoritarian = yes
+            }
+        }
+        name = {
+            text = action.1.ak
+            trigger = {
+                OR = {
+                    is_xenophile = yes
+                    is_militarist = yes
+                }
+            }
+        }
+        name = {
+            text = action.1.al
+            trigger = {
+                is_egalitarian = yes
+            }
+        }
+        name = {
+            text = action.1.am
+            trigger = {
+                is_spiritualist = yes
+                is_individual_machine = no
+            }
+        }
+        name = {
+            text = action.1.j
+            trigger = {
+                is_militarist = yes
+            }
+        }
+        name = {
+            text = action.1.l
+            trigger = {
+                is_pacifist = yes
+            }
+        }
+        name = {
+            text = action.1.p
+            trigger = {
+                is_materialist = yes
+            }
+        }
+        name = {
+            text = action.1.av
+            trigger = {
+                is_spiritualist = yes
+            }
+        }
+        name = {
+            text = action.1.aag
+            trigger = {
+                OR = {
+                    has_origin = origin_lost_colony
+                    has_origin = origin_seed_plan
+                }
+                event_target:contact_empire = {
+                    has_country_flag = special_intro_for@root
+                    has_country_flag = lost_colony_parent_of@root
+                }
+            }
+        }
+        name = {
+            text = action.1.aah
+            exclusive_trigger = {
+                OR = {
+                    has_origin = origin_lost_colony
+                    has_origin = origin_seed_plan
+                }
+                is_hive_empire = yes
+                event_target:contact_empire = {
+                    has_country_flag = special_intro_for@root
+                    has_country_flag = lost_colony_parent_of@root
+                }
+            }
+        }
+        name = {
+            text = action.1.aai
+            exclusive_trigger = {
+                OR = {
+                    has_origin = origin_lost_colony
+                    has_origin = origin_seed_plan
+                }
+                is_machine_empire = yes
+                event_target:contact_empire = {
+                    has_country_flag = special_intro_for@root
+                    has_country_flag = lost_colony_parent_of@root
+                }
+            }
+        }
+        name = {
+            text = action.1.aam
+            exclusive_trigger = {
+                OR = {
+                    has_origin = origin_lost_colony
+                    has_origin = origin_seed_plan
+                }
+                is_individual_machine = yes
+                event_target:contact_empire = {
+                    has_country_flag = special_intro_for@root
+                    has_country_flag = lost_colony_parent_of@root
+                }
+            }
+        }
+        name = {
+            text = action.1.hm
+            trigger = {
+                is_hive_empire = yes
+                NOT = { has_valid_civic = civic_hive_devouring_swarm }
+            }
+        }
+        name = {
+            text = action.1.me
+            trigger = {
+                is_machine_empire = yes
+                NOT = { has_valid_civic = civic_machine_terminator }
+            }
+        }
+        name = {
+            text = action.1.mtm
+            trigger = {
+                has_valid_civic = civic_machine_terminator
+                event_target:contact_empire = {
+                    OR = {
+                        is_individual_machine = yes
+                        is_machine_empire = yes
+                    }
+                }
+            }
+        }
+        name = {
+            text = action.1.o
+            trigger = {
+                is_spiritualist = yes
+                event_target:contact_empire = {
+                    NOR = {
+                        is_individual_machine = yes
+                        is_machine_empire = yes
+                    }
+                }
+            }
+        }
+        name = {
+            text = action.1.as
+            trigger = {
+                is_pacifist = yes
+            }
+        }
+        name = {
+            text = action.1.af
+            trigger = {
+                is_xenophobe = yes
+                is_individual_machine = no
+            }
+        }
+        name = {
+            text = action.1.va
+            exclusive_trigger = {
+                has_origin = origin_payback
+                event_target:contact_empire = {
+                    has_country_flag = special_intro_for@root
+                    has_origin = origin_slavers
+                }
+            }
+        }
+        name = {
+            text = action.1.vd
+            exclusive_trigger = {
+                has_origin = origin_broken_shackles
+                event_target:contact_empire = {
+                    has_country_flag = special_intro_for@root
+                    has_origin = origin_slavers
+                }
+            }
+        }
+        name = { # IM, spiritualist
+            text = action.1.xa
+            trigger = {
+                is_spiritualist = no
+                is_individual_machine = yes
+                event_target:contact_empire = {
+                    is_spiritualist = yes
+                    is_individual_machine = no
+                }
+            }
+        }
+        name = { # Spiritualist, spiritualist IM
+            text = action.1.xb
+            trigger = {
+                is_spiritualist = yes
+                is_individual_machine = no
+                event_target:contact_empire = {
+                    is_spiritualist = yes
+                    is_individual_machine = yes
+                }
+            }
+        }
+        name = { # IM, machine empire
+            text = action.1.xd
+            trigger = {
+                is_individual_machine = yes
+                event_target:contact_empire = {
+                    OR = {
+                        is_machine_empire = yes
+                        is_individual_machine = yes
+                    }
+                }
+            }
+        }
+
+        icon = {
+            icon = GFX_option_icon_friendly
+            text = seek_friends_tt
+        }
+
+        allow = {
+            custom_tooltip_fail = {
+                text = friendship_already_precluded
+                event_target:contact_empire = {
+                    NOR = {
+                        has_opinion_modifier = {
+                            who = root
+                            modifier = opinion_caught_hacking
+                        }
+                        has_opinion_modifier = {
+                            who = root
+                            modifier = opinion_hostile_first_contact
+                        }
+                        has_opinion_modifier = {
+                            who = root
+                            modifier = opinion_hostile_first_contact_vivisection
+                        }
+                        has_opinion_modifier = {
+                            who = root
+                            modifier = opinion_hostile_first_contact_hungry
+                        }
+                        AND = {
+                            has_origin = origin_slavers
+                            has_country_flag = special_intro_for@root
+                        }
+                    }
+                }
+            }
+        }
+
+        if = {
+            limit = {
+                OR = {
+                    NOT = { is_country_type = default }
+                    event_target:contact_empire = { is_country_type = fallen_empire }
+                }
+            }
+            custom_tooltip = action.1.fe_option
+        }
+        else = {
+            custom_tooltip = seek_friends_tt
+
+            event_target:contact_empire = {
+                add_opinion_modifier = {
+                    who = root
+                    modifier = opinion_friendly_first_comms_greeting
+                }
+            }
+        }
+        if = {
+            limit = {
+                OR = {
+                    has_country_flag = human_1
+                    has_country_flag = human_lithoid
+                }
+                event_target:contact_empire = {
+                    OR = {
+                        has_country_flag = human_1
+                        has_country_flag = human_lithoid
+                    }
+                }
+            }
+            event_target:contact_empire = {
+                add_opinion_modifier = {
+                    who = root
+                    modifier = opinion_pre_hadean_relations
+                }
+            }
+        }
+        try_give_open_stars_first_contact_bonus = yes
+
+        trigger = {
+            OR = {
+                is_homicidal = no
+                AND = {
+                    has_valid_civic = civic_machine_terminator
+                    event_target:contact_empire = {
+                        OR = {
+                            is_individual_machine = yes
+                            is_machine_empire = yes
+                        }
+                    }
+                }
+            }
+            NAND = {
+                has_valid_civic = civic_selective_kinship
+                event_target:contact_empire = { NOT = { is_same_species_class = root } }
+            }
+            NOT = { has_valid_civic = civic_inwards_perfection }
+            NAND = {
+                is_fanatic_spiritualist = yes
+                event_target:contact_empire = {
+                    OR = {
+                        is_machine_empire = yes
+                        AND = {
+                            is_individual_machine = yes
+                            is_spiritualist = no
+                        }
+                    }
+                }
+            }
+            NAND = {
+                has_origin = origin_zarqlanism_idea
+                event_target:contact_empire = {
+                    is_country_type = fallen_empire
+                    is_fanatic_spiritualist = yes
+                }
+            }
+            OR = {
+                is_fanatic_xenophobe = no
+                event_target:contact_empire = { is_same_species = root }
+                AND = {
+                    has_valid_civic = civic_selective_kinship
+                    event_target:contact_empire = { is_same_species_class = root.species }
+                }
+            }
+        }
+
+        ai_chance = {
+            factor = 1
+            modifier = {
+                factor = 2
+                is_xenophile = yes
+            }
+            modifier = {
+                factor = 0.5
+                OR = {
+                    is_xenophobe = yes
+                    is_gestalt = yes
+                }
+            }
+            modifier = {
+                factor = 4 #actually *2 as it is multiplied by *0.5 in the above modifier
+                OR = {
+                    AND = {
+                        is_machine_empire = yes
+                        event_target:contact_empire = { is_machine_empire = yes }
+                    }
+                    AND = {
+                        is_hive_empire = yes
+                        event_target:contact_empire = { is_hive_empire = yes }
+                    }
+                }
+            }
+            modifier = {
+                factor = 0.1
+                first_contact_custom_greeting = yes #basically, various hostility
+            }
+        }
+    }
+    option = { #hostile - isolationist
+        trigger = {
+            NAND = {
+                has_origin = origin_zarqlanism_idea
+                event_target:contact_empire = {
+                    is_country_type = fallen_empire
+                    is_fanatic_spiritualist = yes
+                }
+            }
+        }
+        name = {
+            text = action.1.u5
+            exclusive_trigger = {
+                has_slave_origin = yes
+                event_target:contact_empire = { has_origin = origin_slavers }
+            }
+        }
+        name = {
+            text = action.1.ac
+            trigger = {
+                is_xenophobe = yes
+            }
+        }
+        name = {
+            text = action.1.aab
+            trigger = {
+                OR = {
+                    is_xenophobe = yes
+                    is_materialist = yes
+                }
+                NOT = { is_same_species = event_target:contact_empire }
+            }
+        }
+        name = {
+            text = action.1.ad
+            trigger = {
+                is_authoritarian = yes
+            }
+        }
+        name = {
+            text = action.1.d
+            trigger = {
+                NOT = { is_same_species = event_target:contact_empire }
+                is_xenophobe = yes
+            }
+        }
+        name = {
+            text = action.1.i
+            trigger = {
+                is_egalitarian = yes
+            }
+        }
+        name = {
+            text = action.1.m
+            trigger = {
+                is_pacifist = yes
+            }
+        }
+        name = {
+            text = action.1.r
+            trigger = {
+                is_spiritualist = yes
+                event_target:contact_empire = {
+                    OR = {
+                        is_machine_empire = yes
+                        is_individual_machine = yes
+                    }
+                }
+            }
+        }
+        name = {
+            text = action.1.aa
+            trigger = {
+                is_materialist = yes
+            }
+        }
+        name = {
+            text = action.1.ao
+            trigger = {
+                is_militarist = yes
+            }
+        }
+        name = {
+            text = action.1.aaa
+            trigger = {
+                is_authoritarian = yes
+            }
+        }
+        name = {
+            text = action.1.aae
+            trigger = {
+                is_authoritarian = yes
+            }
+        }
+        name = {
+            text = action.1.t1
+            trigger = {
+                is_xenophile = yes
+            }
+        }
+        name = {
+            text = action.1.t2
+            trigger = {
+                is_spiritualist = yes
+            }
+        }
+        name = {
+            text = action.1.t3
+            trigger = {
+                is_hive_empire = yes
+            }
+        }
+        name = {
+            text = action.1.t4
+            trigger = {
+                is_machine_empire = yes
+                NOR = {
+                    has_valid_civic = civic_machine_assimilator
+                    has_valid_civic = civic_machine_terminator
+                }
+            }
+        }
+        name = {
+            text = action.1.t5
+            trigger = {
+                has_valid_civic = civic_machine_assimilator
+            }
+        }
+        name = {
+            text = action.1.t6
+            trigger = {
+                has_valid_civic = civic_machine_terminator
+            }
+        }
+        name = {
+            text = action.1.vb
+            exclusive_trigger = {
+                has_origin = origin_payback
+                event_target:contact_empire = {
+                    has_country_flag = special_intro_for@root
+                    has_origin = origin_slavers
+                }
+            }
+        }
+        name = {
+            text = action.1.ve
+            exclusive_trigger = {
+                has_origin = origin_broken_shackles
+                event_target:contact_empire = {
+                    has_country_flag = special_intro_for@root
+                    has_origin = origin_slavers
+                }
+            }
+        }
+        name = {
+            text = action.1.aak
+            exclusive_trigger = {
+                OR = {
+                    has_origin = origin_lost_colony
+                    has_origin = origin_seed_plan
+                }
+                is_gestalt = yes
+                event_target:contact_empire = {
+                    has_country_flag = special_intro_for@root
+                    has_country_flag = lost_colony_parent_of@root
+                }
+            }
+        }
+        name = {
+            text = action.1.aan
+            exclusive_trigger = {
+                OR = {
+                    has_origin = origin_lost_colony
+                    has_origin = origin_seed_plan
+                }
+                is_individual_machine = yes
+                event_target:contact_empire = {
+                    has_country_flag = special_intro_for@root
+                    has_country_flag = lost_colony_parent_of@root
+                }
+            }
+        }
+        name = { # Spiritualist empire, IM
+            text = action.1.xc
+            trigger = {
+                is_spiritualist = yes
+                event_target:contact_empire = {
+                    is_individual_machine = yes
+                }
+            }
+        }
+        name = { # Machine empire, IM
+            text = action.1.xe
+            trigger = {
+                is_machine_empire = yes
+                event_target:contact_empire = {
+                    is_individual_machine = yes
+                }
+            }
+        }
+
+        icon = {
+            icon = GFX_option_icon_isolationist
+            text = seek_isolation_tt_short
+        }
+
+        if = {
+            limit = {
+                OR = {
+                    NOT = { is_country_type = default }
+                    event_target:contact_empire = { NOT = { is_country_type = default } }
+                }
+            }
+            custom_tooltip = action.1.fe_option
+        }
+        else = {
+            custom_tooltip = seek_isolation_tt
+
+            hidden_effect = {
+                event_target:contact_empire = {
+                    random_spynetwork = {
+                        limit = { target = { is_same_value = root } }
+                        add_modifier = {
+                            modifier = first_comms_defensive
+                            years = 15
+                        }
+                    }
+                }
+            }
+        }
+        try_give_open_stars_first_contact_bonus = yes
+
+        ai_chance = {
+            factor = 1
+            modifier = {
+                factor = 2
+                is_xenophobe = yes
+                is_militarist = no
+            }
+            modifier = {
+                factor = 2
+                has_valid_civic = civic_inwards_perfection
+            }
+        }
+    }
+    option = { #hostile - expansionist
+        name = {
+            text = action.1.u6
+            exclusive_trigger = {
+                has_slave_origin = yes
+                event_target:contact_empire = { has_origin = origin_slavers }
+            }
+        }
+        name = {
+            text = action.1.ae
+            trigger = {
+                OR = {
+                    is_xenophobe = yes
+                    is_militarist = yes
+                }
+            }
+        }
+        name = {
+            text = action.1.ds
+            trigger = {
+                has_valid_civic = civic_hive_devouring_swarm
+            }
+        }
+        name = {
+            text = action.1.mt
+            trigger = {
+                is_machine_empire = yes
+            }
+        }
+        name = {
+            text = action.1.aac
+            trigger = {
+                is_militarist = yes
+                OR = {
+                    is_spiritualist = yes
+                    is_authoritarian = yes
+                }
+            }
+        }
+        name = {
+            text = action.1.aad
+            trigger = {
+                is_spiritualist = yes
+                NOT = { is_same_species = event_target:contact_empire }
+            }
+        }
+        name = {
+            text = action.1.b
+            trigger = {
+                NOT = { is_same_species = event_target:contact_empire }
+                is_xenophobe = yes
+            }
+        }
+        name = {
+            text = action.1.s
+            trigger = {
+                is_spiritualist = yes
+                event_target:contact_empire = {
+                    OR = {
+                        is_machine_empire = yes
+                        is_individual_machine = yes
+                    }
+                }
+            }
+        }
+        name = {
+            text = action.1.ab
+            trigger = {
+                is_spiritualist = yes
+                NOT = { is_same_species = event_target:contact_empire }
+            }
+        }
+        name = {
+            text = action.1.an
+            trigger = {
+                is_militarist = yes
+            }
+        }
+        name = {
+            text = action.1.at
+            trigger = {
+                is_militarist = yes
+            }
+        }
+        name = {
+            text = action.1.au
+            trigger = {
+                is_spiritualist = yes
+                is_militarist = yes
+            }
+        }
+        name = {
+            text = action.1.k
+            trigger = {
+                OR = {
+                    is_militarist = yes
+                    is_authoritarian = yes
+                }
+            }
+        }
+        name = {
+            text = action.1.ax
+            trigger = {
+                OR = {
+                    is_materialist = yes
+                    is_egalitarian = yes
+                    is_pacifist = yes
+                }
+            }
+        }
+        name = {
+            text = action.1.u1
+            trigger = {
+                is_xenophile = yes
+            }
+        }
+        name = {
+            text = action.1.u2
+            trigger = {
+                is_authoritarian = yes
+            }
+        }
+        name = {
+            text = action.1.u3
+            trigger = {
+                is_gestalt = yes
+                NOT = { has_valid_civic = civic_hive_devouring_swarm }
+            }
+        }
+        name = {
+            text = action.1.vc
+            exclusive_trigger = {
+                has_origin = origin_payback
+                event_target:contact_empire = {
+                    has_country_flag = special_intro_for@root
+                    has_origin = origin_slavers
+                }
+            }
+        }
+        name = {
+            text = action.1.vf
+            exclusive_trigger = {
+                has_origin = origin_broken_shackles
+                event_target:contact_empire = {
+                    has_country_flag = special_intro_for@root
+                    has_origin = origin_slavers
+                }
+            }
+        }
+        name = {
+            text = action.1.aaj
+            exclusive_trigger = {
+                OR = {
+                    has_origin = origin_lost_colony
+                    has_origin = origin_seed_plan
+                }
+                is_hive_empire = yes
+                has_valid_civic = civic_hive_devouring_swarm
+                event_target:contact_empire = {
+                    has_country_flag = special_intro_for@root
+                    has_country_flag = lost_colony_parent_of@root
+                    has_valid_civic = civic_hive_devouring_swarm
+                }
+            }
+        }
+        name = {
+            text = action.1.aal
+            exclusive_trigger = {
+                OR = {
+                    has_origin = origin_lost_colony
+                    has_origin = origin_seed_plan
+                }
+                is_gestalt = yes
+                event_target:contact_empire = {
+                    has_country_flag = special_intro_for@root
+                    has_country_flag = lost_colony_parent_of@root
+                }
+            }
+        }
+        name = {
+            text = action.1.aao
+            exclusive_trigger = {
+                OR = {
+                    has_origin = origin_lost_colony
+                    has_origin = origin_seed_plan
+                }
+                is_individual_machine = yes
+                event_target:contact_empire = {
+                    has_country_flag = special_intro_for@root
+                    has_country_flag = lost_colony_parent_of@root
+                }
+            }
+        }
+        name = { # Machine empire, IM
+            text = action.1.xf
+            trigger = {
+                is_machine_empire = yes
+                event_target:contact_empire = {
+                    is_individual_machine = yes
+                }
+            }
+        }
+        name = { # IM, machine empire
+            text = action.1.xg
+            trigger = {
+                is_individual_machine = yes
+                event_target:contact_empire = {
+                    is_machine_empire = yes
+                }
+            }
+        }
+
+        icon = {
+            icon = GFX_option_icon_hostile
+            text = seek_enemies_tt_short
+        }
+
+        if = {
+            limit = {
+                OR = {
+                    NOT = { is_country_type = default }
+                    event_target:contact_empire = { NOT = { is_country_type = default } }
+                }
+            }
+            custom_tooltip = action.1.fe_option
+        }
+        else = {
+            custom_tooltip = seek_enemies_tt
+
+            event_target:contact_empire = {
+                add_opinion_modifier = {
+                    who = root
+                    modifier = opinion_hostile_first_comms_greeting
+                }
+            }
+            hidden_effect = {
+                random_spynetwork = {
+                    limit = {
+                        owner = { is_same_value = root }
+                        target = { is_same_value = event_target:contact_empire }
+                    }
+                    add_modifier = {
+                        modifier = first_comms_hostility_preparations
+                        years = 15
+                    }
+                }
+            }
+        }
+        try_give_open_stars_first_contact_bonus = yes
+
+        trigger = {
+            OR = {
+                is_fanatic_pacifist = no
+                NOT = { has_valid_civic = civic_inwards_perfection }
+                AND = {
+                    has_origin = origin_zarqlanism_idea
+                    event_target:contact_empire = {
+                        is_country_type = fallen_empire
+                        is_fanatic_spiritualist = yes
+                    }
+                }
+            }
+        }
+
+        ai_chance = {
+            factor = 1
+            modifier = {
+                factor = 100
+                is_homicidal = yes
+            }
+            modifier = {
+                factor = 2
+                is_militarist = yes
+            }
+            modifier = {
+                factor = 0.5
+                is_pacifist = yes
+            }
+            modifier = {
+                factor = 2
+                first_contact_custom_greeting = yes #basically, various hostility
+            }
+            modifier = {
+                factor = 0.1
+                is_in_federation_with = event_target:contact_empire #just in case
+            }
+        }
+    }
+
+    after = {
+        if = {
+            limit = {
+                NOT = {
+                    event_target:contact_empire = { has_relation_flag = { flag = no_coms who = root } }
+                }
+            }
+            hidden_effect = {
+                if = {
+                    limit = {
+                        NOT = {
+                            event_target:contact_empire = {
+                                is_same_species = root
+                            }
+                        }
+                    }
+                    country_event = { id = progress.4 }
+                    country_event = { id = progress.5 }
+                    country_event = { id = progress.6 }
+                    country_event = { id = progress.9 } # special event for Payback origin
+                    #country_event = { id = story.7 days = 30 } REMOVED DUE TO ON_ACTIONS ALSO TRIGGERING THIS, CAUSING SCOPING ISSUES
+                }
+                if = {
+                    limit = {
+                        event_target:contact_empire = {
+                            OR = {
+                                is_country_type = fallen_empire
+                                is_country_type = awakened_fallen_empire
+                            }
+                        }
+                    }
+                    set_country_flag = Story7
+                    set_country_flag = has_encountered_other_empire
+                    if = {
+                        limit = { NOT = { has_country_flag = StoryFirst } }
+                        set_country_flag = StoryFirst
+                    }
+                }
+            }
+        }
+    }
+}
