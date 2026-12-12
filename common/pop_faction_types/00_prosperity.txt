@@ -12,28 +12,20 @@ prosperity = {
 			trigger = { is_faction_fanatic = yes }
 			visual_ethic = ethic_fanatic_pacifist_texticon
 		}
+		swap_type = {
+			trigger = { exists = ideology }
+			weight = 5
+			name = pft_ideological_faction_pacifist
+			desc = pft_ideological_faction_pacifist_desc
+			icon = GFX_faction_ideological_pacifist
+		}
 	}
-	inline_script = {
-		script = pop_faction_types/ideological_swap
-		ETHIC = pacifist
-	}
+	inline_script = pop_faction_types/attraction/ideological_tags
+	inline_script = pop_faction_types/demands/custodian
 
 
 	unique = yes
 	support_multiplier = 1
-
-	is_potential = {
-		is_faction_allowed = yes
-		NOT = { has_country_flag = suppressed_prosperity_destroyed }
-		owner = { is_egalitarian = no }
-	}
-	valid = {
-		is_faction_valid = yes
-		is_ideology_leftover_faction = no
-	}
-
-
-
 
 	resources = {
 		category = pop_factions
@@ -62,7 +54,6 @@ prosperity = {
 			mult = @crowdsourcing_multiplier
 		}
 	}
-
 	extortion_resource = {
 		category = pop_factions
 		produces = {
@@ -92,18 +83,53 @@ prosperity = {
 		}
 	}
 
+	is_potential = {
+		is_faction_allowed = yes
+		NOT = { has_country_flag = suppressed_prosperity_destroyed }
+		owner = { is_egalitarian = no }
+	}
+	valid = {
+		is_faction_valid = yes
+		is_ideology_leftover_faction = no
+	}
+
+
 	can_join_pre_triggers = {
 		is_enslaved = no
 		is_being_purged = no
 	}
 
 	can_join_faction = {
-		is_shackled_robot = no
-		can_think = yes
+		inline_script = pop_faction_types/can_join_faction/base
+	}
+
+	pop_attraction_tag = {
+		desc = POP_ATTRACTION_XENOPHILE_POS
+		trigger = {
+			NOT = { exists = ideology }
+			owner? = {
+				is_xenophile = yes
+			}
+		}
+	}
+
+	pop_attraction_tag = {
+		desc = POP_ATTRACTION_CITIZENSHIP_POS
+		trigger = {
+			NOT = { exists = ideology }
+			owner? = {
+				any_owned_pop_group = {
+					has_citizenship_rights = no
+				}
+			}
+		}
 	}
 
 	attraction = {
 		base = 100
+
+		inline_script = pop_faction_types/attraction/ideological_attraction
+		inline_script = pop_faction_types/attraction/leader_attraction
 
 		modifier = {
 			factor = 1.25
@@ -152,414 +178,9 @@ prosperity = {
 		}
 	}
 
-	# DEMAND: Faction Outraged (by a GalCom Resolution)
 	inline_script = {
-		script = pop_faction_types/demands/outraged
-		FLAG = galcom_resolution_passed_anti_prosperity
+		script = pop_faction_types/demands/msi_dsai_prosperity
 	}
-
-	# DEMAND: Faction Pleased (by a GalCom Resolution)
-	inline_script = {
-		script = pop_faction_types/demands/pleased
-		FLAG = galcom_resolution_passed_pro_prosperity
-	}
-
-	demand = { # 市场放任
-		title = "DEMAND_ECONOMY_FREE"
-		unfulfilled_title = "DEMAND_ECONOMY_FREE"
-		desc = "DEMAND_ECONOMY_FREE_DESC"
-		fulfilled_effect = 10
-		#unfulfilled_effect = 0 # Yellow
-		potential = {
-			exists = owner
-			owner = {
-				NOR = {
-					has_policy_flag = economic_stance_gift_economy
-					has_policy_flag = economic_stance_credit_economy
-					has_policy_flag = economic_stance_gestalt_economy
-					has_policy_flag = economic_stance_emotional_economy
-				}
-				has_policy_flag = economic_stance_market
-			}
-		}
-		trigger = {
-			exists = owner
-			owner = {
-				has_policy_flag = economic_stance_market
-			}
-		}
-	}
-	demand = {
-		title = "DEMAND_ECONOMY_FREE"
-		unfulfilled_title = "DEMAND_ECONOMY_FREE"
-		desc = "DEMAND_ECONOMY_FREE_DESC"
-		fulfilled_effect = 5
-		unfulfilled_effect = -10
-		potential = {
-			exists = owner
-			owner = {
-				NOR = {
-					has_policy_flag = economic_stance_market
-					has_policy_flag = economic_stance_gift_economy
-					has_policy_flag = economic_stance_credit_economy
-					has_policy_flag = economic_stance_gestalt_economy
-					has_policy_flag = economic_stance_emotional_economy
-				}
-			}
-		}
-		trigger = {
-			exists = owner
-			owner = {
-				has_policy_flag = economic_stance_mixed
-			}
-		}
-	}
-
-	demand = { # 企业政府 (企业优先，不要太民主或专制)
-		title = "DEMAND_GOVERNMENT_ENTERPRISE"
-		unfulfilled_title = "DEMAND_GOVERNMENT_ENTERPRISE"
-		desc = "DEMAND_GOVERNMENT_ENTERPRISE_DESC"
-		fulfilled_effect = 10
-		#unfulfilled_effect = 0 # Yellow
-		potential = {
-			exists = owner
-			owner = {
-				OR = {
-					is_eci_megacorp = yes
-					is_indirect_democracy = yes
-					is_dictatorial = yes
-				}
-			}
-		}
-		trigger = {
-			owner = {
-				is_eci_megacorp = yes
-			}
-		}
-	}
-	demand = {
-		title = "DEMAND_GOVERNMENT_ENTERPRISE"
-		unfulfilled_title = "DEMAND_GOVERNMENT_ENTERPRISE"
-		desc = "DEMAND_GOVERNMENT_ENTERPRISE_DESC"
-		fulfilled_effect = 5
-		unfulfilled_effect = -10
-		potential = {
-			exists = owner
-			owner = {
-				NOR = {
-					is_eci_megacorp = yes
-					is_indirect_democracy = yes
-					is_dictatorial = yes
-				}
-			}
-		}
-		trigger = {
-			owner = {
-				is_oligarchy = yes
-			}
-		}
-	}
-
-	demand = {
-		title = "PROSPERITY_LIQUIDITY"
-		unfulfilled_title = "PROSPERITY_NO_LIQUIDITY"
-		desc = "PROSPERITY_LIQUIDITY_DESC"
-
-		fulfilled_effect = 10
-		unfulfilled_effect = -0.001
-
-		potential = {
-			exists = owner
-			owner = {
-				num_owned_colonies >= 3
-			}
-		}
-
-		trigger = {
-			owner = { resource_stockpile_compare = { resource = energy value >= 5000 } }
-		}
-	}
-
-	demand = {
-		title = "PROSPERITY_PHILOSOPHY"
-		unfulfilled_title = "PROSPERITY_NO_PHILOSOPHY"
-		desc = "PROSPERITY_PHILOSOPHY_DESC"
-
-		fulfilled_effect = 10
-		unfulfilled_effect = -10
-
-		potential = {
-			exists = owner
-			owner = {
-				any_relation = {
-					has_communications = root.owner
-					is_country_type = default
-					NOT = { exists = overlord }
-				}
-			}
-		}
-
-		trigger = {
-			owner = {
-				has_policy_flag = no_wars
-			}
-		}
-	}
-
-	demand = {
-		title = "PROSPERITY_PEACE"
-		unfulfilled_title = "PROSPERITY_NO_PEACE"
-		desc = "PROSPERITY_PEACE_DESC"
-
-		fulfilled_effect = 5
-		unfulfilled_effect = -10
-
-		potential = {
-			exists = owner
-		}
-
-		trigger = {
-			owner = {
-				is_at_war = no
-			}
-		}
-	}
-
-	demand = { # 反对征兵
-		title = "DEMAND_CONSCRIPTION_NO"
-		unfulfilled_title = "DEMAND_CONSCRIPTION_NO"
-		desc = "DEMAND_CONSCRIPTION_NO_DESC"
-		#fulfilled_effect = 0 # Yellow
-		unfulfilled_effect = -5
-		potential = {
-			exists = owner
-		}
-		trigger = {
-			owner = {
-				OR = {
-					has_policy_flag = volunteer_military_service
-					has_policy_flag = demilitarized_state
-				}
-			}
-		}
-	}
-
-	demand = {
-		title = "PROSPERITY_NOT_AGGRESSOR"
-		unfulfilled_title = "PROSPERITY_AGGRESSOR"
-		desc = "PROSPERITY_NOT_AGGRESSOR_DESC"
-
-		unfulfilled_effect = -30
-		fulfilled_effect = 0.001
-
-		potential = {
-			exists = owner
-			owner = {
-				num_communications > 2
-			}
-		}
-
-		trigger = {
-			owner = {
-				NOR = {
-					has_country_flag = entered_war_as_attacker
-					any_war = { is_war_participant = { who = prev side = attackers } }
-				}
-			}
-		}
-	}
-
-	demand = {
-		title = "PROSPERITY_PEACEFUL_APPLICATIONS"
-		unfulfilled_title = "PROSPERITY_NO_PEACEFUL_APPLICATIONS"
-		desc = "PROSPERITY_PEACEFUL_APPLICATIONS_DESC"
-
-		fulfilled_effect = 5
-		unfulfilled_effect = -0.001
-
-		potential = {
-			exists = owner
-			owner = {
-				host_has_dlc = "Ancient Relics Story Pack"
-				has_technology = tech_arcane_deciphering
-				OR = {
-					has_modifier = artifact_find_peaceful_application_happy_bios
-					has_modifier = artifact_find_peaceful_application_consumer_goods
-					has_modifier = artifact_find_peaceful_application_amenities
-					has_modifier = artifact_find_peaceful_application_leader_improvement
-				}
-			}
-		}
-
-		trigger = {
-			owner = {
-				OR = {
-					has_modifier = artifact_find_peaceful_application_happy_bios
-					has_modifier = artifact_find_peaceful_application_consumer_goods
-					has_modifier = artifact_find_peaceful_application_amenities
-					has_modifier = artifact_find_peaceful_application_leader_improvement
-				}
-			}
-		}
-	}
-
-	demand = {
-		title = "PROSPERITY_MILITARY_APPLICATIONS"
-		unfulfilled_title = "PROSPERITY_NO_MILITARY_APPLICATIONS"
-		desc = "PROSPERITY_MILITARY_APPLICATIONS_DESC"
-
-		unfulfilled_effect = -5
-		fulfilled_effect = +0.001
-
-		potential = {
-			exists = owner
-			owner = {
-				host_has_dlc = "Ancient Relics Story Pack"
-				has_technology = tech_arcane_deciphering
-				OR = {
-					has_modifier = artifact_find_military_application_army
-					has_modifier = artifact_find_military_application_shield_damage
-					has_modifier = artifact_find_military_application_armor_damage
-				}
-			}
-		}
-
-		trigger = {
-			owner = {
-				NOR = {
-					has_modifier = artifact_find_military_application_army
-					has_modifier = artifact_find_military_application_shield_damage
-					has_modifier = artifact_find_military_application_armor_damage
-				}
-			}
-		}
-	}
-
-	demand = {
-		title = "MERCANTILE_DIPLO_STANCE"
-		unfulfilled_title = "MERCANTILE_DIPLO_STANCE"
-		desc = "MERCANTILE_DIPLO_STANCE_DESC"
-
-		fulfilled_effect = 10
-		unfulfilled_effect = -0.001
-
-		potential = {
-			exists = owner
-			owner = {
-				is_homicidal = no
-				is_country_type = default
-				has_policy_flag = diplo_stance_mercantile
-			}
-		}
-
-		trigger = {
-			owner = {
-				has_policy_flag = diplo_stance_mercantile
-			}
-		}
-	}
-
-	demand = {
-		title = PROSPERITY_FEDERATION
-		unfulfilled_title = PROSPERITY_FEDERATION_NOT_MILITARIST
-		desc = PROSPERITY_FEDERATION_DESC
-
-		unfulfilled_effect = -10
-		fulfilled_effect = 0.001
-
-		potential = {
-			exists = owner.federation
-			owner.federation = { has_federation_type = military_federation }
-		}
-
-		trigger = {
-			OR = {
-				NOT = { exists = owner.federation }
-				owner.federation = {
-					NOT = { has_federation_type = military_federation }
-				}
-			}
-		}
-	}
-
-	demand = {
-		title = "AGGRESSIVE_DIPLO_STANCE"
-		unfulfilled_title = "AGGRESSIVE_DIPLO_STANCE"
-		desc = "AGGRESSIVE_DIPLO_STANCE_DESC"
-
-		fulfilled_effect = 0.001
-		unfulfilled_effect = -10
-
-		potential = {
-			exists = owner
-			owner = {
-				is_homicidal = no
-				is_country_type = default
-				OR = {
-					has_policy_flag = diplo_stance_belligerent
-					has_policy_flag = diplo_stance_supremacist
-				}
-			}
-		}
-
-		trigger = {
-			owner = {
-				NOR = {
-					has_policy_flag = diplo_stance_belligerent
-					has_policy_flag = diplo_stance_supremacist
-				}
-			}
-		}
-	}
-
-	demand = { # Unplugged: De-Cyberize
-		title = PROSPERITY_UNPLUGGED_DECYBERIZE
-		unfulfilled_title = PROSPERITY_UNPLUGGED_NOT_DECYBERIZE
-		desc = PROSPERITY_UNPLUGGED_DECYBERIZE_DESC
-
-		unfulfilled_effect = -10
-		fulfilled_effect = 5
-
-		potential = {
-			exists = owner
-			owner = {
-				has_origin = origin_unplugged
-				any_situation = {
-					is_situation_type = situation_unplugged_identity
-				}
-			}
-		}
-
-		trigger = {
-			owner = {
-				any_situation = {
-					is_situation_type = situation_unplugged_identity
-					OR = {
-						AND = { # safely in the De-Cyberize stage
-							current_stage = unplugged_identity_stage_1
-							situation_monthly_progress < 0
-						}
-						AND = { # trending towards De-Cyberization and our Approach is aligned
-							situation_monthly_progress < 0.05
-							OR = {
-								current_situation_approach = situation_unplugged_identity_discourage_change
-								current_situation_approach = situation_unplugged_identity_embrace_opinion
-							}
-						}
-					}
-				}
-			}
-		}
-	}
-
-	# Faction Demands for Ruler and Council positions.
-	inline_script = {
-		script = pop_faction_types/demands/global
-		ETHIC = ethic_pacifist
-		ETHIC_FANATIC = ethic_fanatic_pacifist
-		ETHIC_OPPOSED = ethic_militarist
-	}
-
 	on_create = {
 		pop_faction_event = { id = factions.0 }
 		owner = { remove_country_flag = suppressed_prosperity_destroyed }
@@ -597,83 +218,9 @@ prosperity = {
 		ETHIC = pacifist
 	}
 
-	actions = {
-
-		# Faction Extortion Buttons
-		extort_faction = {
-			title = "EXTORT_FACTION"
-			description = "EXTORT_FACTION_DESC"
-
-			potential = {
-				exists = owner
-				owner = {
-					is_oligarchic_authority = yes
-					has_country_flag = cyber_collectivist
-					NOR = {
-						has_valid_civic = civic_crowdsourcing
-						has_valid_civic = civic_corporate_crowdsourcing
-					}
-				}
-				is_faction_extorted = no
-			}
-
-			effect = {
-				set_faction_extorted = yes
-				custom_tooltip = energy_extortion_tt
-				custom_tooltip = ONLY_ONE_EXTORTED_FACTION_TT
-			}
-
-			ai_weight = {
-				base = 0
-			}
-		}
-		extort_faction_crowdsourcing = { #Crowdsourcing version
-			title = "EXTORT_FACTION"
-			description = "EXTORT_FACTION_DESC"
-
-			potential = {
-				exists = owner
-				owner = {
-					is_oligarchic_authority = yes
-					has_country_flag = cyber_collectivist
-					OR = {
-						has_valid_civic = civic_crowdsourcing
-						has_valid_civic = civic_corporate_crowdsourcing
-					}
-				}
-				is_faction_extorted = no
-			}
-
-			effect = {
-				set_faction_extorted = yes
-				custom_tooltip = crowdsourced_extortion_tt
-				custom_tooltip = ONLY_ONE_EXTORTED_FACTION_TT
-			}
-
-			ai_weight = {
-				base = 0
-			}
-		}
-		cancel_extort_faction = {
-			title = "CANCEL_EXTORT_FACTION"
-			description = "CANCEL_EXTORT_FACTION_DESC"
-
-			potential = {
-				exists = owner
-				owner = {
-					is_oligarchic_authority = yes
-					has_country_flag = cyber_collectivist
-				}
-				is_faction_extorted = yes
-			}
-
-			effect = {
-				set_faction_extorted = no
-			}
-
-			ai_weight = {
-				base = 0
-			}
-		}
+	inline_script = {
+		script = pop_faction_types/actions/extort_faction_crowdsourcing
+		RESOURCE = energy
+		CROWDSOURCE_TT = crowdsourced_extortion_tt
 	}
 }

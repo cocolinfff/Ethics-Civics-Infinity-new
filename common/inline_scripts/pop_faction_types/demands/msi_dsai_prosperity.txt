@@ -1,0 +1,412 @@
+###########################
+# Prosperity Demands
+###########################
+
+# Faction Demands for Ruler and Council positions.
+inline_script = {
+	script = pop_faction_types/demands/global
+	ETHIC = ethic_pacifist
+	ETHIC_OPPOSED = ethic_militarist
+}
+
+# DEMAND: Faction Outraged (by a GalCom Resolution)
+inline_script = {
+	script = pop_faction_types/demands/outraged
+	FLAG = galcom_resolution_passed_anti_prosperity
+}
+
+# DEMAND: Faction Pleased (by a GalCom Resolution)
+inline_script = {
+	script = pop_faction_types/demands/pleased
+	FLAG = galcom_resolution_passed_pro_prosperity
+}
+
+demand = { # 市场放任
+	title = "DEMAND_ECONOMY_FREE"
+	unfulfilled_title = "DEMAND_ECONOMY_FREE"
+	desc = "DEMAND_ECONOMY_FREE_DESC"
+	fulfilled_effect = 10
+	#unfulfilled_effect = 0 # Yellow
+	potential = {
+		exists = owner
+		owner = {
+			NOR = {
+				has_policy_flag = economic_stance_gift_economy
+				has_policy_flag = economic_stance_credit_economy
+				has_policy_flag = economic_stance_gestalt_economy
+				has_policy_flag = economic_stance_emotional_economy
+			}
+			has_policy_flag = economic_stance_market
+		}
+	}
+	trigger = {
+		exists = owner
+		owner = {
+			has_policy_flag = economic_stance_market
+		}
+	}
+}
+
+demand = {
+	title = "DEMAND_ECONOMY_FREE"
+	unfulfilled_title = "DEMAND_ECONOMY_FREE"
+	desc = "DEMAND_ECONOMY_FREE_DESC"
+	fulfilled_effect = 5
+	unfulfilled_effect = -10
+	potential = {
+		exists = owner
+		owner = {
+			NOR = {
+				has_policy_flag = economic_stance_market
+				has_policy_flag = economic_stance_gift_economy
+				has_policy_flag = economic_stance_credit_economy
+				has_policy_flag = economic_stance_gestalt_economy
+				has_policy_flag = economic_stance_emotional_economy
+			}
+		}
+	}
+	trigger = {
+		exists = owner
+		owner = {
+			has_policy_flag = economic_stance_mixed
+		}
+	}
+}
+
+demand = { # 企业政府 (企业优先，不要太民主或专制)
+	title = "DEMAND_GOVERNMENT_ENTERPRISE"
+	unfulfilled_title = "DEMAND_GOVERNMENT_ENTERPRISE"
+	desc = "DEMAND_GOVERNMENT_ENTERPRISE_DESC"
+	fulfilled_effect = 10
+	#unfulfilled_effect = 0 # Yellow
+	potential = {
+		exists = owner
+		owner = {
+			OR = {
+				is_eci_megacorp = yes
+				is_indirect_democracy = yes
+				is_dictatorial = yes
+			}
+		}
+	}
+	trigger = {
+		owner = {
+			is_eci_megacorp = yes
+		}
+	}
+}
+
+demand = {
+	title = "DEMAND_GOVERNMENT_ENTERPRISE"
+	unfulfilled_title = "DEMAND_GOVERNMENT_ENTERPRISE"
+	desc = "DEMAND_GOVERNMENT_ENTERPRISE_DESC"
+	fulfilled_effect = 5
+	unfulfilled_effect = -10
+	potential = {
+		exists = owner
+		owner = {
+			NOR = {
+				is_eci_megacorp = yes
+				is_indirect_democracy = yes
+				is_dictatorial = yes
+			}
+		}
+	}
+	trigger = {
+		owner = {
+			is_oligarchy = yes
+		}
+	}
+}
+
+demand = {
+	title = "PROSPERITY_LIQUIDITY"
+	unfulfilled_title = "PROSPERITY_NO_LIQUIDITY"
+	desc = "PROSPERITY_LIQUIDITY_DESC"
+
+	fulfilled_effect = 10
+	unfulfilled_effect = -0.001
+
+	potential = {
+		exists = owner
+		owner = {
+			num_owned_colonies >= 3
+		}
+	}
+
+	trigger = {
+		owner = { resource_stockpile_compare = { resource = energy value >= 5000 } }
+	}
+}
+
+demand = {
+	title = "PROSPERITY_PHILOSOPHY"
+	unfulfilled_title = "PROSPERITY_NO_PHILOSOPHY"
+	desc = "PROSPERITY_PHILOSOPHY_DESC"
+
+	fulfilled_effect = 10
+	unfulfilled_effect = -10
+
+	potential = {
+		exists = owner
+		owner = {
+			any_relation = {
+				has_communications = root.owner
+				is_country_type = default
+				NOT = { exists = overlord }
+			}
+		}
+	}
+
+	trigger = {
+		owner = {
+			has_policy_flag = no_wars
+		}
+	}
+}
+
+demand = {
+	title = "PROSPERITY_PEACE"
+	unfulfilled_title = "PROSPERITY_NO_PEACE"
+	desc = "PROSPERITY_PEACE_DESC"
+
+	fulfilled_effect = 5
+	unfulfilled_effect = -10
+
+	potential = {
+		exists = owner
+	}
+
+	trigger = {
+		owner = {
+			is_at_war = no
+		}
+	}
+}
+
+demand = { # 反对征兵
+	title = "DEMAND_CONSCRIPTION_NO"
+	unfulfilled_title = "DEMAND_CONSCRIPTION_NO"
+	desc = "DEMAND_CONSCRIPTION_NO_DESC"
+	#fulfilled_effect = 0 # Yellow
+	unfulfilled_effect = -5
+	potential = {
+		exists = owner
+	}
+	trigger = {
+		owner = {
+			OR = {
+				has_policy_flag = volunteers_only
+				has_policy_flag = demilitarized_state
+			}
+		}
+	}
+}
+
+demand = {
+	title = "PROSPERITY_NOT_AGGRESSOR"
+	unfulfilled_title = "PROSPERITY_AGGRESSOR"
+	desc = "PROSPERITY_NOT_AGGRESSOR_DESC"
+
+	unfulfilled_effect = -30
+	fulfilled_effect = 0.001
+
+	potential = {
+		exists = owner
+		owner = {
+			num_communications > 2
+		}
+	}
+
+	trigger = {
+		owner = {
+			NOR = {
+				has_country_flag = entered_war_as_attacker
+				any_war = { is_war_participant = { who = prev side = attackers } }
+			}
+		}
+	}
+}
+
+demand = {
+	title = "PROSPERITY_PEACEFUL_APPLICATIONS"
+	unfulfilled_title = "PROSPERITY_NO_PEACEFUL_APPLICATIONS"
+	desc = "PROSPERITY_PEACEFUL_APPLICATIONS_DESC"
+
+	fulfilled_effect = 5
+	unfulfilled_effect = -0.001
+
+	potential = {
+		exists = owner
+		owner = {
+			host_has_dlc = "Ancient Relics Story Pack"
+			has_technology = tech_arcane_deciphering
+			OR = {
+				has_modifier = artifact_find_peaceful_application_happy_bios
+				has_modifier = artifact_find_peaceful_application_consumer_goods
+				has_modifier = artifact_find_peaceful_application_amenities
+				has_modifier = artifact_find_peaceful_application_leader_improvement
+			}
+		}
+	}
+
+	trigger = {
+		owner = {
+			OR = {
+				has_modifier = artifact_find_peaceful_application_happy_bios
+				has_modifier = artifact_find_peaceful_application_consumer_goods
+				has_modifier = artifact_find_peaceful_application_amenities
+				has_modifier = artifact_find_peaceful_application_leader_improvement
+			}
+		}
+	}
+}
+
+demand = {
+	title = "PROSPERITY_MILITARY_APPLICATIONS"
+	unfulfilled_title = "PROSPERITY_NO_MILITARY_APPLICATIONS"
+	desc = "PROSPERITY_MILITARY_APPLICATIONS_DESC"
+
+	unfulfilled_effect = -5
+	fulfilled_effect = +0.001
+
+	potential = {
+		exists = owner
+		owner = {
+			host_has_dlc = "Ancient Relics Story Pack"
+			has_technology = tech_arcane_deciphering
+			OR = {
+				has_modifier = artifact_find_military_application_army
+				has_modifier = artifact_find_military_application_shield_damage
+				has_modifier = artifact_find_military_application_armor_damage
+			}
+		}
+	}
+
+	trigger = {
+		owner = {
+			NOR = {
+				has_modifier = artifact_find_military_application_army
+				has_modifier = artifact_find_military_application_shield_damage
+				has_modifier = artifact_find_military_application_armor_damage
+			}
+		}
+	}
+}
+
+demand = {
+	title = "MERCANTILE_DIPLO_STANCE"
+	unfulfilled_title = "MERCANTILE_DIPLO_STANCE"
+	desc = "MERCANTILE_DIPLO_STANCE_DESC"
+
+	fulfilled_effect = 10
+	unfulfilled_effect = -0.001
+
+	potential = {
+		exists = owner
+		owner = {
+			is_homicidal = no
+			is_country_type = default
+			has_policy_flag = diplo_stance_mercantile
+		}
+	}
+
+	trigger = {
+		owner = {
+			has_policy_flag = diplo_stance_mercantile
+		}
+	}
+}
+
+demand = {
+	title = PROSPERITY_FEDERATION
+	unfulfilled_title = PROSPERITY_FEDERATION_NOT_MILITARIST
+	desc = PROSPERITY_FEDERATION_DESC
+
+	unfulfilled_effect = -10
+	fulfilled_effect = 0.001
+
+	potential = {
+		exists = owner.federation
+		owner.federation = { has_federation_type = military_federation }
+	}
+
+	trigger = {
+		OR = {
+			NOT = { exists = owner.federation }
+			owner.federation = {
+				NOT = { has_federation_type = military_federation }
+			}
+		}
+	}
+}
+
+demand = {
+	title = "AGGRESSIVE_DIPLO_STANCE"
+	unfulfilled_title = "AGGRESSIVE_DIPLO_STANCE"
+	desc = "AGGRESSIVE_DIPLO_STANCE_DESC"
+
+	fulfilled_effect = 0.001
+	unfulfilled_effect = -10
+
+	potential = {
+		exists = owner
+		owner = {
+			is_homicidal = no
+			is_country_type = default
+			OR = {
+				has_policy_flag = diplo_stance_belligerent
+				has_policy_flag = diplo_stance_supremacist
+			}
+		}
+	}
+
+	trigger = {
+		owner = {
+			NOR = {
+				has_policy_flag = diplo_stance_belligerent
+				has_policy_flag = diplo_stance_supremacist
+			}
+		}
+	}
+}
+
+demand = { # Unplugged: De-Cyberize
+	title = PROSPERITY_UNPLUGGED_DECYBERIZE
+	unfulfilled_title = PROSPERITY_UNPLUGGED_NOT_DECYBERIZE
+	desc = PROSPERITY_UNPLUGGED_DECYBERIZE_DESC
+
+	unfulfilled_effect = -10
+	fulfilled_effect = 5
+
+	potential = {
+		exists = owner
+		owner = {
+			has_origin = origin_unplugged
+			any_situation = {
+				is_situation_type = situation_unplugged_identity
+			}
+		}
+	}
+
+	trigger = {
+		owner = {
+			any_situation = {
+				is_situation_type = situation_unplugged_identity
+				OR = {
+					AND = { # safely in the De-Cyberize stage
+						current_stage = unplugged_identity_stage_1
+						situation_monthly_progress < 0
+					}
+					AND = { # trending towards De-Cyberization and our Approach is aligned
+						situation_monthly_progress < 0.05
+						OR = {
+							current_situation_approach = situation_unplugged_identity_discourage_change
+							current_situation_approach = situation_unplugged_identity_embrace_opinion
+						}
+					}
+				}
+			}
+		}
+	}
+}

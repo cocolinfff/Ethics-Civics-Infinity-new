@@ -111,11 +111,13 @@ supporters = {
 		is_being_purged = no
 	}
 	can_join_faction = {
-		is_shackled_robot = no
-		can_think = yes
+		inline_script = pop_faction_types/can_join_faction/base
 	}
 	attraction = {
 		base = 10
+
+		inline_script = pop_faction_types/attraction/ideological_attraction
+		inline_script = pop_faction_types/attraction/leader_attraction
 		modifier = {
 			factor = 10
 			has_ethic = ethic_nationalism
@@ -171,55 +173,9 @@ supporters = {
 		}
 	}
 
-	# DEMAND: Faction Outraged (by a GalCom Resolution)
 	inline_script = {
-		script = pop_faction_types/demands/outraged
-		FLAG = galcom_resolution_passed_anti_supporters
+		script = pop_faction_types/demands/msi_dsai_supporters
 	}
-
-	# DEMAND: Faction Pleased (by a GalCom Resolution)
-	inline_script = {
-		script = pop_faction_types/demands/pleased
-		FLAG = galcom_resolution_passed_pro_supporters
-	}
-
-	# No Demands
-	demand = { # Support Forever, but not thoroughly?
-		title = "DEMAND_SUPPORTERS"
-		unfulfilled_title = "DEMAND_SUPPORTERS"
-		desc = "DEMAND_SUPPORTERS_DESC"
-		fulfilled_effect = 35
-		unfulfilled_effect = 0
-		potential = {
-			exists = owner
-			owner = { is_community_society = no }
-		}
-		trigger = {
-			always = yes
-		}
-	}
-	demand = { # Nobody hate A Real Communism
-		title = "DEMAND_SUPPORTERS_COMMUNISM"
-		unfulfilled_title = "DEMAND_SUPPORTERS"
-		desc = "DEMAND_SUPPORTERS_COMMUNISM_DESC"
-		fulfilled_effect = 50
-		unfulfilled_effect = 35
-		potential = {
-			exists = owner
-			owner = { is_community_society = yes }
-		}
-		trigger = {
-			always = yes
-		}
-	}
-
-	# 派系的委员会和领导人诉求
-	inline_script = {
-		script = pop_faction_types/demands/global
-		ETHIC = ethic_nationalism
-		ETHIC_OPPOSED = ethic_nationalism
-	}
-
 	on_create = {
 		pop_faction_event = { id = factions.0 }
 		owner = { remove_country_flag = suppressed_supporters_destroyed }
@@ -257,83 +213,9 @@ supporters = {
 		ETHIC = nationalism
 	}
 
-	actions = {
-
-		# Faction Extortion Buttons
-		extort_faction = {
-			title = "EXTORT_FACTION"
-			description = "EXTORT_FACTION_DESC"
-
-			potential = {
-				exists = owner
-				owner = {
-					is_oligarchic_authority = yes
-					has_country_flag = cyber_collectivist
-					NOR = {
-						has_valid_civic = civic_crowdsourcing
-						has_valid_civic = civic_corporate_crowdsourcing
-					}
-				}
-				is_faction_extorted = no
-			}
-
-			effect = {
-				set_faction_extorted = yes
-				custom_tooltip = minerals_extortion_tt
-				custom_tooltip = ONLY_ONE_EXTORTED_FACTION_TT
-			}
-
-			ai_weight = {
-				base = 0
-			}
-		}
-		extort_faction_crowdsourcing = { #Crowdsourcing version
-			title = "EXTORT_FACTION"
-			description = "EXTORT_FACTION_DESC"
-
-			potential = {
-				exists = owner
-				owner = {
-					is_oligarchic_authority = yes
-					has_country_flag = cyber_collectivist
-					OR = {
-						has_valid_civic = civic_crowdsourcing
-						has_valid_civic = civic_corporate_crowdsourcing
-					}
-				}
-				is_faction_extorted = no
-			}
-
-			effect = {
-				set_faction_extorted = yes
-				custom_tooltip = crowdsourced_extortion_tt
-				custom_tooltip = ONLY_ONE_EXTORTED_FACTION_TT
-			}
-
-			ai_weight = {
-				base = 0
-			}
-		}
-		cancel_extort_faction = {
-			title = "CANCEL_EXTORT_FACTION"
-			description = "CANCEL_EXTORT_FACTION_DESC"
-
-			potential = {
-				exists = owner
-				owner = {
-					is_oligarchic_authority = yes
-					has_country_flag = cyber_collectivist
-				}
-				is_faction_extorted = yes
-			}
-
-			effect = {
-				set_faction_extorted = no
-			}
-
-			ai_weight = {
-				base = 0
-			}
-		}
+	inline_script = {
+		script = pop_faction_types/actions/extort_faction_crowdsourcing
+		RESOURCE = minerals
+		CROWDSOURCE_TT = crowdsourced_extortion_tt
 	}
 }
