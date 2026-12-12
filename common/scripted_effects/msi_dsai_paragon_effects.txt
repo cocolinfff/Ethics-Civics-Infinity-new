@@ -5,10 +5,16 @@
 ###################################
 
 # Country scope.
-# Plants the AM-001 anomaly on an uncolonized rocky planet in the capital system
+# Plants the AM-001 anomaly on an uncolonized planet in the capital system
 # and marks the planet so msi_dsai_am001_anomaly_exists_trigger can see it.
 # If the capital system has no such body, a second pass accepts any unowned
 # planet except the capital and the ark.
+#
+# Ring world segments are excluded in both passes: an anomaly planted on one
+# of them can go missing from the situation log's anomaly list even though the
+# discovery window pops, which silently drops the chain. Vanilla's tutorial
+# anomaly skips ring worlds the same way when it plants an anomaly in the
+# capital system (events/advisor_events.txt, advisor.1).
 msi_dsai_am001_plant_anomaly_effect = {
 	capital_scope = {
 		solar_system = {
@@ -16,8 +22,10 @@ msi_dsai_am001_plant_anomaly_effect = {
 				limit = {
 					is_capital = no
 					is_star = no
+					is_ringworld = no
 					is_colony = no
 					has_anomaly = no
+					is_preventing_anomaly = no
 					NOT = { is_planet_class = pc_ark }
 					NOT = { is_planet_class = pc_gas_giant }
 					NOT = { has_planet_flag = suppress_archaeological_sites }
@@ -39,7 +47,9 @@ msi_dsai_am001_plant_anomaly_effect = {
 					limit = {
 						is_capital = no
 						is_star = no
+						is_ringworld = no
 						has_anomaly = no
+						is_preventing_anomaly = no
 						NOT = { is_planet_class = pc_ark }
 						NOT = { has_planet_flag = suppress_archaeological_sites }
 					}
