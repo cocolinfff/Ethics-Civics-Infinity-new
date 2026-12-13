@@ -61,7 +61,7 @@ msi_dsai_seed_plan_spawn_one_seed_effect = {
 			# 普通帝国完全随机（参照原版失落殖民地父国的 default parent 分支）；
 			# 格式塔帝国政体只有一种，随机理念。
 			if = {
-				limit = { is_gestalt = yes }
+				limit = { root = { is_gestalt = yes } }
 				create_country = {
 					species = root.species
 					name_list = root
@@ -97,23 +97,61 @@ msi_dsai_seed_plan_spawn_one_seed_effect = {
 			}
 			last_created_country = {
 				# 专长：1 智识 / 2 工业 / 3 军事 / 4 商贸 / 5 文化
-				# human_2 开局不生成科研火种；human_3 开局不生成军事火种
+				# 人类预设（human_1 / human_2 / human_3）开局不生成文化火种。
+				# human_1 开局另有条件：银河中有人类联邦（human_2）则不生成军事火种；
+				# 有人类星舰文明（human_3）则不生成科研火种。
 				if = {
-					limit = { root = { has_country_flag = human_2 } }
-					random_list = {
-						25 = { set_variable = { which = msi_dsai_seed_type value = 2 } }
-						25 = { set_variable = { which = msi_dsai_seed_type value = 3 } }
-						25 = { set_variable = { which = msi_dsai_seed_type value = 4 } }
-						25 = { set_variable = { which = msi_dsai_seed_type value = 5 } }
+					limit = { root = { is_human_prescripted_empire = yes } }
+					if = {
+						limit = {
+							root = {
+								OR = {
+									has_country_flag = human_1
+									has_country_flag = china
+								}
+							}
+						}
+						if = {
+							limit = { any_country = { has_country_flag = human_2 } }
+							if = {
+								limit = { any_country = { has_country_flag = human_3 } }
+								random_list = {
+									50 = { set_variable = { which = msi_dsai_seed_type value = 2 } }
+									50 = { set_variable = { which = msi_dsai_seed_type value = 4 } }
+								}
+							}
+							else = {
+								random_list = {
+									34 = { set_variable = { which = msi_dsai_seed_type value = 1 } }
+									33 = { set_variable = { which = msi_dsai_seed_type value = 2 } }
+									33 = { set_variable = { which = msi_dsai_seed_type value = 4 } }
+								}
+							}
+						}
+						else_if = {
+							limit = { any_country = { has_country_flag = human_3 } }
+							random_list = {
+								34 = { set_variable = { which = msi_dsai_seed_type value = 2 } }
+								33 = { set_variable = { which = msi_dsai_seed_type value = 3 } }
+								33 = { set_variable = { which = msi_dsai_seed_type value = 4 } }
+							}
+						}
+						else = {
+							random_list = {
+								25 = { set_variable = { which = msi_dsai_seed_type value = 1 } }
+								25 = { set_variable = { which = msi_dsai_seed_type value = 2 } }
+								25 = { set_variable = { which = msi_dsai_seed_type value = 3 } }
+								25 = { set_variable = { which = msi_dsai_seed_type value = 4 } }
+							}
+						}
 					}
-				}
-				else_if = {
-					limit = { root = { has_country_flag = human_3 } }
-					random_list = {
-						25 = { set_variable = { which = msi_dsai_seed_type value = 1 } }
-						25 = { set_variable = { which = msi_dsai_seed_type value = 2 } }
-						25 = { set_variable = { which = msi_dsai_seed_type value = 4 } }
-						25 = { set_variable = { which = msi_dsai_seed_type value = 5 } }
+					else = {
+						random_list = {
+							25 = { set_variable = { which = msi_dsai_seed_type value = 1 } }
+							25 = { set_variable = { which = msi_dsai_seed_type value = 2 } }
+							25 = { set_variable = { which = msi_dsai_seed_type value = 3 } }
+							25 = { set_variable = { which = msi_dsai_seed_type value = 4 } }
+						}
 					}
 				}
 				else = {
@@ -125,6 +163,18 @@ msi_dsai_seed_plan_spawn_one_seed_effect = {
 						20 = { set_variable = { which = msi_dsai_seed_type value = 5 } }
 					}
 				}
+				# 人类预设开局：银河中存在人类-布洛葛合众国（prescripted_blorg）时不生成商贸火种
+				if = {
+					limit = {
+						root = { is_human_prescripted_empire = yes }
+						any_country = { has_country_flag = prescripted_blorg }
+						check_variable = { which = msi_dsai_seed_type value = 4 }
+					}
+					set_variable = {
+						which = msi_dsai_seed_type
+						value = 2
+					}
+				}
 				# 同族分支，科技水平与母舰同步
 				copy_techs_from = { target = root }
 				# 按火种专长分配方舟类型
@@ -133,30 +183,54 @@ msi_dsai_seed_plan_spawn_one_seed_effect = {
 					limit = { check_variable = { which = msi_dsai_seed_type value = 1 } }
 					give_technology = { tech = tech_science_arkship message = no }
 					refresh_auto_generated_ship_designs = yes
-					msi_dsai_seed_plan_build_arkship_effect = { DESIGN = science_arkship_tier_1 }
+					if = {
+						limit = { root = { is_human_prescripted_empire = yes } }
+						msi_dsai_seed_plan_build_arkship_effect = { DESIGN = science_arkship_tier_1 NAME = NAME_seed_hyacinth }
+					}
+					else = {
+						msi_dsai_seed_plan_build_arkship_effect = { DESIGN = science_arkship_tier_1 NAME = random }
+					}
 				}
 				else_if = {
 					limit = { check_variable = { which = msi_dsai_seed_type value = 2 } }
 					give_technology = { tech = tech_civilian_arkship message = no }
 					refresh_auto_generated_ship_designs = yes
-					msi_dsai_seed_plan_build_arkship_effect = { DESIGN = civilian_arkship_tier_1 }
+					if = {
+						limit = { root = { is_human_prescripted_empire = yes } }
+						msi_dsai_seed_plan_build_arkship_effect = { DESIGN = civilian_arkship_tier_1 NAME = NAME_seed_peony }
+					}
+					else = {
+						msi_dsai_seed_plan_build_arkship_effect = { DESIGN = civilian_arkship_tier_1 NAME = random }
+					}
 				}
 				else_if = {
 					limit = { check_variable = { which = msi_dsai_seed_type value = 3 } }
 					give_technology = { tech = tech_military_arkship message = no }
 					refresh_auto_generated_ship_designs = yes
-					msi_dsai_seed_plan_build_arkship_effect = { DESIGN = military_arkship_tier_1 }
+					if = {
+						limit = { root = { is_human_prescripted_empire = yes } }
+						msi_dsai_seed_plan_build_arkship_effect = { DESIGN = military_arkship_tier_1 NAME = NAME_seed_chrysanthemum }
+					}
+					else = {
+						msi_dsai_seed_plan_build_arkship_effect = { DESIGN = military_arkship_tier_1 NAME = random }
+					}
 				}
 				else_if = {
 					limit = { check_variable = { which = msi_dsai_seed_type value = 4 } }
 					give_technology = { tech = tech_civilian_arkship message = no }
 					refresh_auto_generated_ship_designs = yes
-					msi_dsai_seed_plan_build_arkship_effect = { DESIGN = civilian_arkship_tier_1 }
+					if = {
+						limit = { root = { is_human_prescripted_empire = yes } }
+						msi_dsai_seed_plan_build_arkship_effect = { DESIGN = civilian_arkship_tier_1 NAME = NAME_seed_mayflower }
+					}
+					else = {
+						msi_dsai_seed_plan_build_arkship_effect = { DESIGN = civilian_arkship_tier_1 NAME = random }
+					}
 				}
 				else = {
 					give_technology = { tech = tech_science_arkship message = no }
 					refresh_auto_generated_ship_designs = yes
-					msi_dsai_seed_plan_build_arkship_effect = { DESIGN = science_arkship_tier_1 }
+					msi_dsai_seed_plan_build_arkship_effect = { DESIGN = science_arkship_tier_1 NAME = random }
 				}
 				# 首都方舟就位后，再跑星舰文明的开局设置
 				# （nomad_country_initial_setup_effect 需要 capital_scope）
@@ -174,6 +248,7 @@ msi_dsai_seed_plan_spawn_one_seed_effect = {
 msi_dsai_seed_plan_country_init = {
 	save_event_target_as = msi_dsai_seed_country
 	set_country_flag = msi_dsai_seed_plan_seed
+	owner_species = { save_event_target_as = msi_dsai_seed_species }
 	set_country_as_nomad_effect = { IS_NOMAD = yes }
 	add_resource = {
 		minerals = 1200
@@ -461,7 +536,7 @@ msi_dsai_seed_plan_build_arkship_effect = {
 		effect = {
 			set_owner = prev
 			create_ship = {
-				name = random
+				name = $NAME$
 				random_existing_design = $DESIGN$
 				effect = {
 					initialize_arkship_starbase_effect = yes
@@ -481,5 +556,51 @@ msi_dsai_seed_plan_build_arkship_effect = {
 				angle = random
 			}
 		}
+	}
+}
+
+# 人类预设开局：30 年后调度漂流救生舱事件
+msi_dsai_seed_plan_schedule_nomads_1580 = {
+	country_event = {
+		id = msi_dsai_seed_plan.50
+		years = 30
+	}
+}
+
+# 触发原版 nomads.1580（流浪公主招募）
+msi_dsai_seed_plan_trigger_nomads_1580 = {
+	country_event = {
+		id = nomads.1580
+	}
+}
+
+# 非人类预设、非布洛葛开局：在一颗无主可殖民行星上生成同族的前太空文明
+# 参照原版 generate_pre_ftls_on_planet / create_pre_ftl_species / create_pre_ftl_empire 的写法
+msi_dsai_seed_plan_create_pre_ftl_homeworld = {
+	random_system = {
+		limit = { has_owner = no }
+		random_system_planet = {
+			limit = {
+				is_colonizable = yes
+				has_owner = no
+			}
+			save_event_target_as = msi_dsai_seed_homeworld
+			# 先把星球改成陆地，前太空物种按陆地适应生成
+			change_pc = pc_continental
+			create_pre_ftl_species = yes
+			# 复制母舰物种的肖像，并把宜居特质改成陆地星球适应
+			modify_species = {
+				species = event_target:msi_dsai_seed_species
+				ideal_planet_class = pc_continental
+				change_scoped_species = no
+			}
+			create_pre_ftl_empire = yes
+			setup_pre_ftl_planet = yes
+			pre_ftl_clean_up_effect = yes
+		}
+	}
+	# 母舰物种与前太空文明的物种母星都改为这颗星球
+	event_target:msi_dsai_seed_species = {
+		set_species_homeworld = event_target:msi_dsai_seed_homeworld
 	}
 }
