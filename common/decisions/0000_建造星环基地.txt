@@ -1,0 +1,98 @@
+decision_msi_create_orbital_ring = {
+    owned_planets_only = yes
+    sound = event_administrative_work
+    icon = decision_mastery_of_nature
+    enactment_time = 1080
+
+    resources = {
+        category = megastructures
+        cost = {
+            influence = 50
+        }
+        cost = {
+            trigger = {
+                country_uses_bio_ships = no
+            }
+            alloys = @starhold_cost
+        }
+        cost = {
+            trigger = {
+                country_uses_bio_ships = yes
+            }
+            alloys = @starhold_cost
+            mult = 0.5
+        }
+        cost = {
+            trigger = {
+                country_uses_bio_ships = yes
+            }
+            food = @starhold_cost
+            mult = @halved_alloy_to_food_cost_ratio
+        }
+    }
+
+    potential = {
+        exists = owner
+        owner = { has_technology = tech_orbital_ring_tier_1 }
+        is_a_planet = yes
+        is_artificial = no
+        exists = controller
+        controller = { is_same_value = root }
+        # orbital_defence is the local station fleet; planet.starbase
+        # is not a reliable test for whether this planet has a ring.
+        NOT = { exists = orbital_defence }
+        NOR = {
+            is_planet_class = pc_shattered_ring_habitable
+            is_planet_class = pc_cosmogenesis_world
+            has_planet_flag = megastructure
+            has_planet_flag = has_megastructure
+            has_planet_flag = ruined_orbital_ring_planet
+            has_carrier_flag = has_orbital_debris
+            solar_system = { has_star_flag = ring_world_built }
+        }
+    }
+
+    allow = {
+        custom_tooltip = {
+            fail_text = "requires_no_anomaly"
+            NOT = { has_anomaly = yes }
+        }
+        custom_tooltip = {
+            fail_text = "requires_no_existing_megastructure"
+            #can_build_megastructure_on_planet = yes
+            NOR = {
+                has_planet_flag = megastructure
+                AND = {
+                    has_planet_flag = has_megastructure
+                    # Special exception so you can build an orbital ring even if you have MSI's warship as a habitat.
+                    NOT = {
+                        has_carrier_flag = has_payback_habitat
+                    }
+                }
+                has_planet_flag = ruined_orbital_ring_planet
+                solar_system = {
+                    has_star_flag = ring_world_built
+                }
+                is_artificial = yes
+            }
+        }
+    }
+
+    effect = {
+        custom_tooltip = decision_msi_create_orbital_ring_effects
+        hidden_effect = {
+            create_starbase = {
+                owner = root
+                size = orbital_ring_tier_1
+            }
+            if = {
+                limit = { exists = orbital_defence }
+                set_planet_flag = has_megastructure
+            }
+        }
+    }
+
+    ai_weight = {
+        weight = 5
+    }
+}

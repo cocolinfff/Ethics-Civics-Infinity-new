@@ -439,13 +439,22 @@ country_event = {
 		name = lilith_mia.17.a
 		custom_tooltip = lilith_mia.17.a.tooltip
 		hidden_effect = {
+			# 先向玩家注册原版“落日帝国”设计。
+			# 若无国家主导的设计，舰队便无法重建其编组
+			# 当合并时（在02_machine_age_effects中，基础版本同样如此，其中
+			# 被唤醒的堕落帝国收到了他们的完整设计清单。
+			add_global_ship_design = "NAME_Eternal"
 			create_fleet = {
 				name = "NAME_Eternal"
 				settings = {
 					can_upgrade = no
+					# 合并舰队会改变其构成；事件舰队仅允许
+					# 当此参数被显式设置时（参见crisis_events_1.txt文件）。
+					can_change_composition = yes
 					can_change_leader = yes
 					can_disband = yes
 					spawn_debris = yes
+					uses_naval_capacity = no
 				}
 				effect = {
 					set_owner = root
@@ -469,5 +478,132 @@ country_event = {
 		name = lilith_mia.17.b
 		response_text = lilith_mia.17.b.response
 		is_dialog_only = yes
+	}
+}
+
+###################################
+#  圣殿造船厂（圣地守护者）
+###################################
+
+# 圣地守护者已灭：只有人类玩家能获得圣殿造船厂核心，
+# 击溃他们的那个帝国将接手他们最后的秘密。
+# scope: this = 被摧毁国家，from = 摧毁者（国家）
+country_event = {
+	id = lilith_mia.18
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		from = {
+			is_ai = no
+			exists = capital_scope
+			NOT = { has_relic = relic_temple_shipyard_core }
+		}
+		OR = {
+			has_country_flag = fallen_empire_2
+			has_ai_personality = fallen_empire_spiritualist
+			has_ai_personality = awakened_fallen_empire_spiritualist
+		}
+	}
+
+	immediate = {
+		from = {
+			if = {
+				limit = {
+					any_owned_leader = { has_leader_flag = lilith_mia }
+				}
+				country_event = { id = lilith_mia.19 }
+			}
+			else = {
+				country_event = { id = lilith_mia.21 }
+			}
+		}
+	}
+}
+
+# 莉莉丝在朝，并且认出了这座核心。
+country_event = {
+	id = lilith_mia.19
+	title = "lilith_mia.19.name"
+	desc = "lilith_mia.19.desc"
+	picture = GFX_evt_temple_of_whispers
+
+	is_triggered_only = yes
+
+	trigger = {
+		exists = capital_scope
+		any_owned_leader = { has_leader_flag = lilith_mia }
+		NOT = { has_relic = relic_temple_shipyard_core }
+	}
+
+	# Non-gestalt empires: the eight standard ethics.
+	option = {
+		name = lilith_mia.19.a
+		hidden_effect = {
+			country_event = { id = lilith_mia.20 }
+		}
+	}
+}
+country_event = {
+	id = lilith_mia.20
+	title = "lilith_mia.19.name"
+	desc = "lilith_mia.20.desc"
+	picture = GFX_evt_temple_of_whispers
+	show_sound = event_ship_thrusters
+	location = capital_scope
+
+	is_triggered_only = yes
+	diplomatic = yes
+
+	immediate = {
+		random_owned_leader = {
+			limit = { has_leader_flag = lilith_mia }
+			save_global_event_target_as = msi_dsai_lilith_leader
+		}
+	}
+
+	picture_event_data = {
+		portrait = event_target:msi_dsai_lilith_leader
+		room = synthetics_room
+	}
+
+	option = {
+		name = lilith_mia.20.a
+		response_text = lilith_mia.20.a.response
+		is_dialog_only = yes
+	}
+
+	option = {
+		name = lilith_mia.20.b
+		custom_tooltip = lilith_mia.20.b.tooltip
+		hidden_effect = {
+			add_relic = relic_temple_shipyard_core
+		}
+	}
+}
+
+# 莉莉丝不在朝：科研团队自行回收核心。
+country_event = {
+	id = lilith_mia.21
+	title = "lilith_mia.21.name"
+	desc = "lilith_mia.21.desc"
+	picture = GFX_evt_relic_world_building
+	location = capital_scope
+
+	is_triggered_only = yes
+	diplomatic = yes
+
+	trigger = {
+		exists = capital_scope
+		NOT = { any_owned_leader = { has_leader_flag = lilith_mia } }
+		NOT = { has_relic = relic_temple_shipyard_core }
+	}
+
+	option = {
+		name = lilith_mia.21.a
+		custom_tooltip = lilith_mia.21.a.tooltip
+		hidden_effect = {
+			add_relic = relic_temple_shipyard_core
+		}
 	}
 }
