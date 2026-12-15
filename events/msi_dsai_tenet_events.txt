@@ -1,0 +1,350 @@
+# 意识形态信条配套事件（周期效果与复杂触发）
+
+namespace = msi_dsai_tenet
+
+# 速度与激情：每年检阅一次，给军用舰船挂上等量的亚光速航速与射速修正
+country_event = {
+	id = msi_dsai_tenet.1
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		has_active_tenet = tenet_hyperspace_specialty
+	}
+
+	immediate = {
+		remove_modifier = msi_dsai_tenet_inspection_1
+		remove_modifier = msi_dsai_tenet_inspection_2
+		remove_modifier = msi_dsai_tenet_inspection_3
+		if = {
+			limit = {
+				get_tenet_tier = {
+					tenet = tenet_hyperspace_specialty
+					value = 3
+				}
+			}
+			add_modifier = { modifier = msi_dsai_tenet_inspection_3 years = 1 }
+		}
+		else_if = {
+			limit = {
+				get_tenet_tier = {
+					tenet = tenet_hyperspace_specialty
+					value = 2
+				}
+			}
+			add_modifier = { modifier = msi_dsai_tenet_inspection_2 years = 1 }
+		}
+		else = {
+			add_modifier = { modifier = msi_dsai_tenet_inspection_1 years = 1 }
+		}
+	}
+}
+
+# 星之开拓者：完成殖民时获得数月凝聚力（T1 2 / T2 4 / T3 6）
+carrier_event = {
+	id = msi_dsai_tenet.2
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		exists = owner
+		owner = {
+			is_gestalt = no
+			has_active_tenet = tenet_star_settlers
+		}
+	}
+
+	immediate = {
+		if = {
+			limit = {
+				owner = {
+					get_tenet_tier = {
+						tenet = tenet_star_settlers
+						value = 3
+					}
+				}
+			}
+			owner = {
+				export_monthly_resource_to_variable = {
+					RESOURCE = unity
+					VALUE = 6
+					MIN = 0
+					MAX = 1000000
+					MULT = 1
+				}
+				add_resource = { unity = 1 mult = unity_produce }
+			}
+		}
+		else_if = {
+			limit = {
+				owner = {
+					get_tenet_tier = {
+						tenet = tenet_star_settlers
+						value = 2
+					}
+				}
+			}
+			owner = {
+				export_monthly_resource_to_variable = {
+					RESOURCE = unity
+					VALUE = 4
+					MIN = 0
+					MAX = 1000000
+					MULT = 1
+				}
+				add_resource = { unity = 1 mult = unity_produce }
+			}
+		}
+		else = {
+			owner = {
+				export_monthly_resource_to_variable = {
+					RESOURCE = unity
+					VALUE = 2
+					MIN = 0
+					MAX = 1000000
+					MULT = 1
+				}
+				add_resource = { unity = 1 mult = unity_produce }
+			}
+		}
+	}
+}
+
+# 福音传道：陆军登陆时，当地人口改信进攻方的意识形态
+carrier_event = {
+	id = msi_dsai_tenet.3
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		exists = owner
+		exists = from
+		from = {
+			has_active_tenet = tenet_evangelism
+			is_gestalt = no
+			exists = ideology
+		}
+	}
+
+	immediate = {
+		save_event_target_as = msi_dsai_evangelism_colony
+		from = { save_event_target_as = msi_dsai_evangelism_attacker }
+		owner = {
+			every_owned_pop_group = {
+				limit = {
+					planet = {
+						is_same_value = event_target:msi_dsai_evangelism_colony
+					}
+				}
+				convert_to_ideology = {
+					ideology = event_target:msi_dsai_evangelism_attacker.ideology
+					amount = 100000
+				}
+			}
+		}
+	}
+}
+
+# 自由庇护所：新任统治者上台时随机选择一个任期效果
+country_event = {
+	id = msi_dsai_tenet.4
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		has_active_tenet = tenet_free_haven
+		is_gestalt = no
+	}
+
+	immediate = {
+		remove_country_flag = msi_dsai_free_haven_rights
+		remove_country_flag = msi_dsai_free_haven_purge
+		random_list = {
+			50 = {
+				set_country_flag = msi_dsai_free_haven_rights
+			}
+			50 = {
+				set_country_flag = msi_dsai_free_haven_purge
+			}
+		}
+	}
+}
+
+# 自由庇护所：每年清除少量异星人口
+country_event = {
+	id = msi_dsai_tenet.5
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		has_active_tenet = tenet_free_haven
+		is_gestalt = no
+		has_country_flag = msi_dsai_free_haven_purge
+	}
+
+	immediate = {
+		every_owned_pop_group = {
+			limit = {
+				NOT = { is_same_species = root }
+			}
+			kill_pop_group = {
+				pop_group = this
+				amount = 4
+			}
+		}
+	}
+}
+
+# 美美与共：每年从商业协议伙伴处获得外交支持
+country_event = {
+	id = msi_dsai_tenet.6
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		has_active_tenet = tenet_shared_beauty
+		is_gestalt = no
+	}
+
+	immediate = {
+		every_country = {
+			limit = {
+				has_commercial_pact = root
+			}
+			root = {
+				add_favors = {
+					target = prev
+					value = 1
+				}
+			}
+		}
+	}
+}
+
+# 枪口朝钱：击毁敌方恒星基地时获得数月贸易额
+starbase_event = {
+	id = msi_dsai_tenet.7
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		exists = owner
+		exists = from
+		from = {
+			exists = owner
+			owner = { has_active_tenet = tenet_hired_guns }
+		}
+		NOT = {
+			owner = { is_same_value = from.owner }
+		}
+	}
+
+	immediate = {
+		from = {
+			owner = {
+				if = {
+					limit = {
+						get_tenet_tier = {
+							tenet = tenet_hired_guns
+							value = 3
+						}
+					}
+					export_monthly_resource_to_variable = {
+						RESOURCE = trade
+						VALUE = 2
+						MIN = 0
+						MAX = 1000000
+						MULT = 1
+					}
+				}
+				else_if = {
+					limit = {
+						get_tenet_tier = {
+							tenet = tenet_hired_guns
+							value = 2
+						}
+					}
+					export_monthly_resource_to_variable = {
+						RESOURCE = trade
+						VALUE = 1.33
+						MIN = 0
+						MAX = 1000000
+						MULT = 1
+					}
+				}
+				else = {
+					export_monthly_resource_to_variable = {
+						RESOURCE = trade
+						VALUE = 0.67
+						MIN = 0
+						MAX = 1000000
+						MULT = 1
+					}
+				}
+				add_resource = { trade = 1 mult = trade_produce }
+			}
+		}
+	}
+}
+
+# 解放者：解放战争中登陆战胜利时获得数月凝聚力（T1 3.33 / T2 6.67 / T3 10）
+country_event = {
+	id = msi_dsai_tenet.8
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		has_active_tenet = tenet_liberator
+		is_gestalt = no
+		any_war = {
+			using_war_goal = {
+				type = wg_force_ideology
+				owner = root
+			}
+			defender = { is_same_value = from }
+		}
+	}
+
+	immediate = {
+		if = {
+			limit = {
+				get_tenet_tier = {
+					tenet = tenet_liberator
+					value = 3
+				}
+			}
+			export_monthly_resource_to_variable = {
+				RESOURCE = unity
+				VALUE = 10
+				MIN = 0
+				MAX = 1000000
+				MULT = 1
+			}
+		}
+		else_if = {
+			limit = {
+				get_tenet_tier = {
+					tenet = tenet_liberator
+					value = 2
+				}
+			}
+			export_monthly_resource_to_variable = {
+				RESOURCE = unity
+				VALUE = 6.7
+				MIN = 0
+				MAX = 1000000
+				MULT = 1
+			}
+		}
+		else = {
+			export_monthly_resource_to_variable = {
+				RESOURCE = unity
+				VALUE = 3.3
+				MIN = 0
+				MAX = 1000000
+				MULT = 1
+			}
+		}
+		add_resource = { unity = 1 mult = unity_produce }
+	}
+}
