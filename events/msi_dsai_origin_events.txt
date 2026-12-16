@@ -1,4 +1,111 @@
 # ============================================================================
+# 起源类事件 —— msi_dsai_origin_events.txt
+# 合并自：msi_dsai_behemoth_arkship_events.txt / msi_dsai_seed_plan_events.txt / msi_dsai_ley_rift_jobs_events.txt
+# 归档规则：events 按事件大类归档；单文件超过 5000 行时新开 msi_dsai_<分类>_events_2.txt，
+#           不再往旧文件里写；未完代码块也要严格按照格式迁移至新文件。
+# ============================================================================
+
+
+# ============================================================================
+# 来源文件：msi_dsai_behemoth_arkship_events.txt
+# ============================================================================
+
+# ============================================================================
+# 龙裔起源（origin_behemoth_arkship）：把开局那艘方舟「原地」变成龙之残躯
+#
+# 做法完全照原版方舟升阶（common/scripted_effects/02_machine_age_effects.txt 的天灾方舟升阶段）：
+#   random_owned_fleet = {
+#       limit = { is_arkship_fleet = yes  starbase? = { colony? = { is_capital = yes } } }
+#       starbase = { set_starbase_size = <新船体>  …  colony = { … } }
+#   }
+# 原版换方舟船体就是改 starbase 的 size，不新建舰队、不删旧方舟、也不动殖民地载体，
+# 殖民地对象自始至终是同一个。
+#
+# 注意：不再另造一艘舰、也不再删旧方舟。此前所有闪退都出在「销毁带殖民地的方舟」这条路上
+# （详见 docs/任务日志/2026-12-10_龙裔起源第二天闪退修复.md）。
+#
+# 触发：events/origin_events.txt 的 ethic_behemoth_arkship.0 调两次
+#   一次立即、一次 days = 1 兜底（开局帝国初始化期间可能还查不到首都方舟的星港）
+# ============================================================================
+namespace = ethic_behemoth_arkship
+
+country_event = {
+    id = ethic_behemoth_arkship.1
+    hide_window = yes
+    is_triggered_only = yes
+
+    trigger = {
+        has_origin = origin_behemoth_arkship
+    }
+
+    immediate = {
+        # 找首都方舟（原版天灾升阶用的是同一套 limit）
+        every_owned_fleet = {
+            limit = {
+                is_arkship_fleet = yes
+                starbase? = {
+                    colony? = {
+                        is_capital = yes
+                    }
+                }
+            }
+            save_event_target_as = behemoth_arkship_fleet
+            starbase = {
+                save_event_target_as = behemoth_arkship_starbase
+                if = {
+                    limit = {
+                        NOT = { has_starbase_size = behemoth_03_arkship }
+                    }
+                    # 原版换方舟船体的唯一写法
+                    set_starbase_size = behemoth_03_arkship
+                }
+            }
+        }
+
+        if = {
+            limit = {
+                exists = event_target:behemoth_arkship_starbase
+            }
+            event_target:behemoth_arkship_starbase = {
+                # 换设计：龙之残躯的船体声明了 required_component_set，
+                # 用自带设计补齐核心组件（原版 biogenesis_crisis_events.txt 换设计同款写法）
+                ship? = {
+                    set_ship_design = {
+                        design = NAME_behemoth_arkship
+                    }
+                    # 船体声明的模块实体是 military_arkship_* 那一套
+                    set_graphical_culture = military_arkship
+                }
+                colony = {
+                    save_event_target_as = behemoth_arkship_colony
+                    # 殖民地换成龙躯行星类（district_set 同为 nomad，原版 change_pc 支持 ship/colony 作用域）
+                    if = {
+                        limit = {
+                            NOT = { is_planet_class = pc_behemoth_03_arkship }
+                        }
+                        change_pc = pc_behemoth_03_arkship
+                    }
+                    # 龙裔：开局的区划按相当于两艘方舟布置（查漏补缺，不会重复添加）
+                    msi_dsai_behemoth_arkship_start_layout = yes
+                    if = {
+                        limit = {
+                            owner = { is_valid_coalition_government = yes }
+                        }
+                        set_variable = { which = msi_dsai_ms_owner value = 0 }
+                        add_modifier = { modifier = msi_dsai_pm_ms_joint }
+                    }
+                }
+            }
+        }
+    }
+}
+
+
+# ============================================================================
+# 来源文件：msi_dsai_seed_plan_events.txt
+# ============================================================================
+
+# ============================================================================
 # 火种计划（origin_seed_plan）事件
 #
 # 钩子（common/on_actions/msi_dsai_on_actions.txt）：
@@ -440,5 +547,84 @@ country_event = {
 	option = {
 		name = msi_dsai_seed_plan.50.a
 		hidden_effect = { msi_dsai_seed_plan_trigger_nomads_1580 = yes }
+	}
+}
+
+
+# ============================================================================
+# 来源文件：msi_dsai_ley_rift_jobs_events.txt
+# ============================================================================
+
+namespace = msi_dsai_ley_rift_jobs
+
+# ROOT 为国家。每年按符合条件的国家检查一次裂隙列表，而非按殖民地检查。
+# 拥有魔能裂隙（ley_rift）的殖民地，按帝国境内星界裂隙数量获得额外的岗位产出加成。
+country_event = {
+	id = msi_dsai_ley_rift_jobs.1
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		any_owned_colony = {
+			OR = {
+				msi_dsai_ley_rift_jobs_has_source = yes
+				has_modifier = msi_dsai_ley_rift_jobs_bonus
+			}
+		}
+	}
+
+	immediate = {
+		# astral_rift 迭代器不包含星界细缝。按星系归属统计，
+		# 与探索过该裂隙的国家及其完成状态无关。
+		set_variable = { which = msi_dsai_ley_rift_jobs_count value = 0 }
+		every_astral_rift = {
+			limit = {
+				solar_system = {
+					exists = owner
+					is_owned_by = root
+				}
+			}
+			root = { change_variable = { which = msi_dsai_ley_rift_jobs_count value = 1 } }
+		}
+
+		# 仅在星界裂隙数量变化时重置额外加成。
+		if = {
+			limit = { NOT = { is_variable_set = msi_dsai_ley_rift_jobs_previous } }
+			set_variable = { which = msi_dsai_ley_rift_jobs_previous value = -1 }
+		}
+		if = {
+			limit = {
+				NOT = { check_variable = { which = msi_dsai_ley_rift_jobs_previous value = msi_dsai_ley_rift_jobs_count } }
+			}
+			every_owned_colony = {
+				limit = { has_modifier = msi_dsai_ley_rift_jobs_bonus }
+				remove_modifier = msi_dsai_ley_rift_jobs_bonus
+			}
+			set_variable = { which = msi_dsai_ley_rift_jobs_previous value = msi_dsai_ley_rift_jobs_count }
+		}
+
+		# 新殖民地以及 ley_rift 的变化在数量不变时也要处理。
+		every_owned_colony = {
+			if = {
+				limit = {
+					root = { check_variable = { which = msi_dsai_ley_rift_jobs_count value > 0 } }
+					msi_dsai_ley_rift_jobs_has_source = yes
+				}
+				if = {
+					limit = { NOT = { has_modifier = msi_dsai_ley_rift_jobs_bonus } }
+					add_modifier = {
+						modifier = msi_dsai_ley_rift_jobs_bonus
+						multiplier = root.msi_dsai_ley_rift_jobs_count
+						days = -1
+						clear_on_owner_change = yes
+					}
+				}
+			}
+			else_if = {
+				limit = { has_modifier = msi_dsai_ley_rift_jobs_bonus }
+				remove_modifier = msi_dsai_ley_rift_jobs_bonus
+			}
+		}
+		clear_variable = msi_dsai_ley_rift_jobs_count
 	}
 }

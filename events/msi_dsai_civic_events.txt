@@ -1,3 +1,15 @@
+# ============================================================================
+# 理念类事件 —— msi_dsai_civic_events.txt
+# 合并自：msi_dsai_events.txt
+# 归档规则：events 按事件大类归档；单文件超过 5000 行时新开 msi_dsai_<分类>_events_2.txt，
+#           不再往旧文件里写；未完代码块也要严格按照格式迁移至新文件。
+# ============================================================================
+
+
+# ============================================================================
+# 来源文件：msi_dsai_events.txt
+# ============================================================================
+
 # 蟊星者事件
 # msi_dsai_events：maoxingzhe.1 蚕食宗主国（每 5 年），maoxingzhe.10 借壳复活。
 # 触发器定义在 common/scripted_triggers/msi_dsai_triggers.txt。
@@ -185,7 +197,7 @@ country_event = {
 # 造神运动（civic_deification_campaign）：
 # 领袖一旦持有任意负面特质，立即被抹杀。
 # 触发源：on_leader_level_up / on_leader_spawned（country 作用域，from = leader）
-# scope: this = country, from = leader
+# 作用域：this = country，from = leader
 country_event = {
 	id = msi_dsai.4
 	hide_window = yes
@@ -209,7 +221,7 @@ country_event = {
 # 造神运动 —— 雇佣入口。
 # on_leader_hired 的 This 是 Leader（原版 00_on_actions.txt L2408-2410），
 # 不能向 country_event 投递，否则报
-# "attempted to execute an event on an unsupported scope!"。
+# “试图在不支持的作用域上执行事件！”（原报错：attempted to execute an event on an unsupported scope!）。
 # 因此单独用 leader_event：this = leader，owner = 所属国家。
 leader_event = {
 	id = msi_dsai.12
@@ -229,7 +241,7 @@ leader_event = {
 # 战争主理人（civic_war_broker）：
 # 与本国关系中立以上的国家进入战争且本国未参战时，给参战国 +33% 舰船射速与陆军伤害。
 # 触发源：on_war_beginning（Root = 参战国, From = War）
-# scope: this = 参战国
+# 作用域：this = 参战国
 country_event = {
 	id = msi_dsai.6
 	hide_window = yes
@@ -281,7 +293,7 @@ country_event = {
 # 天人感应（civic_heaven_human_resonance）：
 # 每年检查本国殖民地，犯罪率 > 60 或稳定度 < 60 时，在该星球所在星系生成灵能风暴。
 # 触发源：on_yearly_pulse_country
-# scope: this = country
+# 作用域：this = country
 country_event = {
 	id = msi_dsai.8
 	hide_window = yes
@@ -315,7 +327,7 @@ country_event = {
 # 社会竞争每隔两年物理淘汰 1% 的人口。
 # 触发源：on_yearly_pulse_country（每年触发），用国家 flag 交替实现“每两年执行一次”。
 # 淘汰方式：遍历全国每个 pop group，各 2% 概率杀掉该群组中的 1 个 pop。
-# scope: this = country
+# 作用域：this = country
 country_event = {
 	id = msi_dsai.9
 	hide_window = yes
@@ -353,7 +365,7 @@ country_event = {
 # 祝福语取自网络上长辈对晚辈的新年祝福（12 句，见 localisation/<lang>/msi_dsai_event_newyear_l_*.yml）。
 # msi_dsai.10 负责判定与抽祝福（隐藏），msi_dsai.11 负责弹窗（格式参考原版先辈子弟问候事件 origin.10）。
 # 触发源：on_yearly_pulse_country
-# scope: this = country
+# 作用域：this = country
 country_event = {
 	id = msi_dsai.10
 	hide_window = yes
@@ -363,7 +375,7 @@ country_event = {
 		has_valid_civic = civic_ancient_customs
 		is_subject = yes
 		exists = overlord
-		# overlord must be a fallen empire or awakened fallen empire
+		# 宗主国必须是堕落帝国或觉醒堕落帝国
 		overlord = {
 			OR = {
 				is_country_type = fallen_empire
@@ -504,6 +516,42 @@ country_event = {
 			remove_country_flag = msi_dsai_newyear_10
 			remove_country_flag = msi_dsai_newyear_11
 			remove_country_flag = msi_dsai_newyear_12
+		}
+	}
+}
+
+# 绝对唯心「宗教教义」岗位效率：每月及政府改革后刷新一次。
+# 每采纳一个宗教教义理念（concept_religious_creed），岗位效率 +10%。
+# 写法参照原版 forceofwill.2005：先摘除旧修正，再按数量用 mult 重新挂载。
+country_event = {
+	id = msi_dsai.20
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		OR = {
+			has_modifier = msi_dsai_ethic_absolute_spiritualist_religious_creed
+			AND = {
+				has_ethic = ethic_absolute_spiritualist
+				msi_dsai_has_religious_creed = yes
+			}
+		}
+	}
+
+	immediate = {
+		if = {
+			limit = { has_modifier = msi_dsai_ethic_absolute_spiritualist_religious_creed }
+			remove_modifier = msi_dsai_ethic_absolute_spiritualist_religious_creed
+		}
+		if = {
+			limit = {
+				has_ethic = ethic_absolute_spiritualist
+				msi_dsai_has_religious_creed = yes
+			}
+			add_modifier = {
+				modifier = msi_dsai_ethic_absolute_spiritualist_religious_creed
+				mult = value:msi_dsai_religious_creed_count
+			}
 		}
 	}
 }

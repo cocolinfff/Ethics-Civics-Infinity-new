@@ -107,3 +107,376 @@ msi_dsai_leader_has_negative_trait = {
 		has_trait = leader_trait_blinded
 	}
 }
+
+
+# ============================================================================
+# 合并自 msi_dsai_huazhang_triggers.txt
+# ============================================================================
+
+# 【华章】事件链复刻用的触发器
+#
+# 旧版 common/scripted_triggers/原版trigger扩写.txt 里的 is_capitalism 依赖
+# ethic_capitalism / ethic_fanatic_capitalism / civic_characteristic_socialism_pioneer，
+# 这三者在 4.x 版本化里已随旧思潮与旧国策一起删除，导致事件链的入口条件直接报错。
+# 这里用当前 4.5 仍在使用的威权思潮与「特色社会主义」国策重新定义同一语义：
+#   “在赤色黎明眼里，威权统治者与自称社会主义的特色国家都是资本主义”。
+# 定义放在独立文件里，不动用户手改的 原版trigger扩写.txt。
+
+is_capitalism = {
+	OR = {
+		has_ethic = ethic_authoritarian
+		has_ethic = ethic_fanatic_authoritarian
+		has_ethic = ethic_absolute_authoritarian
+		has_valid_civic = civic_characteristic_socialism
+	}
+}
+
+
+# ============================================================================
+# 合并自 msi_dsai_ley_rift_jobs_triggers.txt
+# ============================================================================
+
+# 星界裂隙岗位加成 —— 触发器
+# 殖民地是否拥有魔能裂隙来源。来源修正 ley_rift 可能挂在殖民地或殖民船载体上。
+# scope: colony/planet
+msi_dsai_ley_rift_jobs_has_source = {
+	OR = {
+		has_modifier = ley_rift
+		AND = {
+			exists = carrier
+			carrier = { has_modifier = ley_rift }
+		}
+	}
+}
+
+
+# ============================================================================
+# 合并自 msi_dsai_member_triggers.txt
+# ============================================================================
+
+# ============================================================================
+# 成员国管理 —— 共用触发器
+# 系统只对拥有 civic_coalition_government 或 civic_coalition_government_overlord
+# 的文明开启；星际邦联（星际联邦）与联合政府共用同一套成员国数据。
+# ============================================================================
+
+# 是否拥有可启用成员国系统的两个理念之一
+msi_dsai_ms_has_access = {
+	is_valid_coalition_government = yes
+}
+
+# 系统是否已初始化（初始化时会为首都挂上全部五个成员国的主权修正）
+msi_dsai_ms_is_initialized = {
+	has_country_flag = msi_dsai_ms_initialized
+}
+
+# 当前选中的成员国是否为轮值主席（轮值主席不可被制裁）
+# 用显式五组比较，避免 check_variable 右值变量在不同版本的解析差异。
+msi_dsai_ms_selected_is_chair = {
+	OR = {
+		AND = {
+			check_variable = { which = msi_dsai_ms_selected value = 1 }
+			check_variable = { which = msi_dsai_ms_chair value = 1 }
+		}
+		AND = {
+			check_variable = { which = msi_dsai_ms_selected value = 2 }
+			check_variable = { which = msi_dsai_ms_chair value = 2 }
+		}
+		AND = {
+			check_variable = { which = msi_dsai_ms_selected value = 3 }
+			check_variable = { which = msi_dsai_ms_chair value = 3 }
+		}
+		AND = {
+			check_variable = { which = msi_dsai_ms_selected value = 4 }
+			check_variable = { which = msi_dsai_ms_chair value = 4 }
+		}
+		AND = {
+			check_variable = { which = msi_dsai_ms_selected value = 5 }
+			check_variable = { which = msi_dsai_ms_chair value = 5 }
+		}
+		AND = {
+			check_variable = { which = msi_dsai_ms_selected value = 6 }
+			check_variable = { which = msi_dsai_ms_chair value = 6 }
+		}
+		AND = {
+			check_variable = { which = msi_dsai_ms_selected value = 7 }
+			check_variable = { which = msi_dsai_ms_chair value = 7 }
+		}
+		AND = {
+			check_variable = { which = msi_dsai_ms_selected value = 8 }
+			check_variable = { which = msi_dsai_ms_chair value = 8 }
+		}
+	}
+}
+
+# 当前选中的成员国编号 >= 1 且 <= 5（面板与按钮的前置校验）
+msi_dsai_ms_selected_valid = {
+	check_variable = { which = msi_dsai_ms_selected value >= 1 }
+	check_variable = { which = msi_dsai_ms_selected value <= 8 }
+}
+
+# 某成员国是否处于忠诚档（满意度 >= 80）
+msi_dsai_ms_sat_1_loyal = {
+	check_variable = { which = msi_dsai_ms_sat_1 value >= @msi_dsai_ms_sat_loyal }
+}
+msi_dsai_ms_sat_2_loyal = {
+	check_variable = { which = msi_dsai_ms_sat_2 value >= @msi_dsai_ms_sat_loyal }
+}
+msi_dsai_ms_sat_3_loyal = {
+	check_variable = { which = msi_dsai_ms_sat_3 value >= @msi_dsai_ms_sat_loyal }
+}
+msi_dsai_ms_sat_4_loyal = {
+	check_variable = { which = msi_dsai_ms_sat_4 value >= @msi_dsai_ms_sat_loyal }
+}
+msi_dsai_ms_sat_5_loyal = {
+	check_variable = { which = msi_dsai_ms_sat_5 value >= @msi_dsai_ms_sat_loyal }
+}
+msi_dsai_ms_sat_6_loyal = {
+	check_variable = { which = msi_dsai_ms_sat_6 value >= @msi_dsai_ms_sat_loyal }
+}
+msi_dsai_ms_sat_7_loyal = {
+	check_variable = { which = msi_dsai_ms_sat_7 value >= @msi_dsai_ms_sat_loyal }
+}
+msi_dsai_ms_sat_8_loyal = {
+	check_variable = { which = msi_dsai_ms_sat_8 value >= @msi_dsai_ms_sat_loyal }
+}
+
+# ---------------------------------------------------------------------------
+# 起源“和平共处”（origin_advanced_start_independent）与首都割据地块
+#
+# 若玩家起源为和平共处，且首都（母星）上存在下列割据地块，则对应的成员国
+# 在联合政府面板中不可被选中与操作。仅限 country scope 使用（capital_scope）。
+# ---------------------------------------------------------------------------
+msi_dsai_ms_blocked_1 = {
+	has_origin = origin_advanced_start_independent
+	capital_scope = { has_deposit = d_eci_United_States }
+}
+
+msi_dsai_ms_blocked_3 = {
+	has_origin = origin_advanced_start_independent
+	capital_scope = { has_deposit = d_eci_Wasteland_Federation }
+}
+
+msi_dsai_ms_blocked_4 = {
+	has_origin = origin_advanced_start_independent
+	capital_scope = { has_deposit = d_eci_United_Kingdom }
+}
+
+msi_dsai_ms_blocked_5 = {
+	has_origin = origin_advanced_start_independent
+	capital_scope = { has_deposit = d_eci_Consortium }
+}
+
+msi_dsai_ms_blocked_6 = {
+	has_origin = origin_advanced_start_independent
+	capital_scope = { has_deposit = d_eci_Warlord_Nations }
+}
+# no partitioned capital deposit exists for this member state; never blocked
+msi_dsai_ms_blocked_2 = {
+	always = no
+}
+
+# no partitioned capital deposit exists for this member state; never blocked
+msi_dsai_ms_blocked_7 = {
+	always = no
+}
+
+# no partitioned capital deposit exists for this member state; never blocked
+msi_dsai_ms_blocked_8 = {
+	always = no
+}
+
+
+# 当前选中的成员国是否处于上述不可操作状态
+msi_dsai_ms_selected_blocked = {
+	OR = {
+		AND = {
+			check_variable = { which = msi_dsai_ms_selected value = 1 }
+			msi_dsai_ms_blocked_1 = yes
+		}
+		AND = {
+			check_variable = { which = msi_dsai_ms_selected value = 3 }
+			msi_dsai_ms_blocked_3 = yes
+		}
+		AND = {
+			check_variable = { which = msi_dsai_ms_selected value = 4 }
+			msi_dsai_ms_blocked_4 = yes
+		}
+		AND = {
+			check_variable = { which = msi_dsai_ms_selected value = 5 }
+			msi_dsai_ms_blocked_5 = yes
+		}
+		AND = {
+			check_variable = { which = msi_dsai_ms_selected value = 6 }
+			msi_dsai_ms_blocked_6 = yes
+		}
+	}
+}
+
+# 当前轮值主席国是否因首都割据地块而不可担任（用于轮换时跳过）
+msi_dsai_ms_chair_blocked = {
+	OR = {
+		AND = {
+			check_variable = { which = msi_dsai_ms_chair value = 1 }
+			msi_dsai_ms_blocked_1 = yes
+		}
+		AND = {
+			check_variable = { which = msi_dsai_ms_chair value = 3 }
+			msi_dsai_ms_blocked_3 = yes
+		}
+		AND = {
+			check_variable = { which = msi_dsai_ms_chair value = 4 }
+			msi_dsai_ms_blocked_4 = yes
+		}
+		AND = {
+			check_variable = { which = msi_dsai_ms_chair value = 5 }
+			msi_dsai_ms_blocked_5 = yes
+		}
+		AND = {
+			check_variable = { which = msi_dsai_ms_chair value = 6 }
+			msi_dsai_ms_blocked_6 = yes
+		}
+	}
+}
+
+# 当前轮值主席国是否在活动议席（执行委员会）内
+msi_dsai_ms_chair_in_seat = {
+	OR = {
+		check_variable = { which = msi_dsai_ms_chair value = msi_dsai_ms_seat_1 }
+		check_variable = { which = msi_dsai_ms_chair value = msi_dsai_ms_seat_2 }
+		check_variable = { which = msi_dsai_ms_chair value = msi_dsai_ms_seat_3 }
+	}
+}
+
+# member state currently holding an active seat
+msi_dsai_ms_in_seat_1 = {
+	OR = {
+		check_variable = { which = msi_dsai_ms_seat_1 value = 1 }
+		check_variable = { which = msi_dsai_ms_seat_2 value = 1 }
+		check_variable = { which = msi_dsai_ms_seat_3 value = 1 }
+	}
+}
+
+msi_dsai_ms_in_seat_2 = {
+	OR = {
+		check_variable = { which = msi_dsai_ms_seat_1 value = 2 }
+		check_variable = { which = msi_dsai_ms_seat_2 value = 2 }
+		check_variable = { which = msi_dsai_ms_seat_3 value = 2 }
+	}
+}
+
+msi_dsai_ms_in_seat_3 = {
+	OR = {
+		check_variable = { which = msi_dsai_ms_seat_1 value = 3 }
+		check_variable = { which = msi_dsai_ms_seat_2 value = 3 }
+		check_variable = { which = msi_dsai_ms_seat_3 value = 3 }
+	}
+}
+
+msi_dsai_ms_in_seat_4 = {
+	OR = {
+		check_variable = { which = msi_dsai_ms_seat_1 value = 4 }
+		check_variable = { which = msi_dsai_ms_seat_2 value = 4 }
+		check_variable = { which = msi_dsai_ms_seat_3 value = 4 }
+	}
+}
+
+msi_dsai_ms_in_seat_5 = {
+	OR = {
+		check_variable = { which = msi_dsai_ms_seat_1 value = 5 }
+		check_variable = { which = msi_dsai_ms_seat_2 value = 5 }
+		check_variable = { which = msi_dsai_ms_seat_3 value = 5 }
+	}
+}
+msi_dsai_ms_in_seat_6 = {
+	OR = {
+		check_variable = { which = msi_dsai_ms_seat_1 value = 6 }
+		check_variable = { which = msi_dsai_ms_seat_2 value = 6 }
+		check_variable = { which = msi_dsai_ms_seat_3 value = 6 }
+	}
+}
+msi_dsai_ms_in_seat_7 = {
+	OR = {
+		check_variable = { which = msi_dsai_ms_seat_1 value = 7 }
+		check_variable = { which = msi_dsai_ms_seat_2 value = 7 }
+		check_variable = { which = msi_dsai_ms_seat_3 value = 7 }
+	}
+}
+msi_dsai_ms_in_seat_8 = {
+	OR = {
+		check_variable = { which = msi_dsai_ms_seat_1 value = 8 }
+		check_variable = { which = msi_dsai_ms_seat_2 value = 8 }
+		check_variable = { which = msi_dsai_ms_seat_3 value = 8 }
+	}
+}
+
+
+# ============================================================================
+# 合并自 msi_dsai_paragon_triggers.txt
+# ============================================================================
+
+# Scripted triggers shared by the two paragon event chains.
+
+# True if the Su dig site exists anywhere msi_dsai_su_spawn_digsite_effect can
+# place it: a planet inside our borders (normal empires), or a planet in the
+# current capital system (nomadic empires and ark capitals, whose capital
+# system is not covered by any_planet_within_border). Scope: country.
+msi_dsai_su_digsite_exists_trigger = {
+	OR = {
+		any_planet_within_border = {
+			has_planet_flag = msi_dsai_su_digsite_planet
+		}
+		capital_scope? = {
+			solar_system = {
+				any_system_planet = {
+					has_planet_flag = msi_dsai_su_digsite_planet
+				}
+			}
+		}
+	}
+}
+
+# True if the AM-001 anomaly has been planted in the capital system. Scope: country.
+msi_dsai_am001_anomaly_exists_trigger = {
+	capital_scope? = {
+		solar_system = {
+			any_system_planet = {
+				has_anomaly = yes
+				has_planet_flag = msi_dsai_am001_anomaly_planet
+			}
+		}
+	}
+}
+
+
+# 国家是否采纳了至少一个宗教教义理念（concept_religious_creed）
+# 作用域：country
+msi_dsai_has_religious_creed = {
+	OR = {
+		has_valid_civic = civic_Fertility_worship
+		has_valid_civic = civic_The_Druid_Way
+		has_valid_civic = civic_asceticism
+		has_valid_civic = civic_creators_ballad
+		has_valid_civic = civic_crusader_spirit
+		has_valid_civic = civic_death_cult
+		has_valid_civic = civic_deification_campaign
+		has_valid_civic = civic_dimensional_worship
+		has_valid_civic = civic_divine_order
+		has_valid_civic = civic_echoes_of_suffering
+		has_valid_civic = civic_ecological_social_democratic_progressive_ideology
+		has_valid_civic = civic_eternal_jihad
+		has_valid_civic = civic_eternal_victory
+		has_valid_civic = civic_flowers_in_mist
+		has_valid_civic = civic_force_labor_mind
+		has_valid_civic = civic_knowledge_seeker
+		has_valid_civic = civic_liberation_theology
+		has_valid_civic = civic_lost_children
+		has_valid_civic = civic_machine_soul_servant
+		has_valid_civic = civic_mandala
+		has_valid_civic = civic_natural_design
+		has_valid_civic = civic_practical_geomancy
+		has_valid_civic = civic_pyrolatry
+		has_valid_civic = civic_spiritual_seekers
+		has_valid_civic = civic_star_worship
+	}
+}

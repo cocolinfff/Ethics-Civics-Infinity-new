@@ -1,0 +1,617 @@
+# ============================================================================
+# 领袖类事件 —— msi_dsai_leader_events.txt
+# 合并自：msi_dsai_am001_events.txt / msi_dsai_su_events.txt
+# 归档规则：events 按事件大类归档；单文件超过 5000 行时新开 msi_dsai_<分类>_events_2.txt，
+#           不再往旧文件里写；未完代码块也要严格按照格式迁移至新文件。
+# ============================================================================
+
+
+# ============================================================================
+# 来源文件：msi_dsai_am001_events.txt
+# ============================================================================
+
+# AM-001 —— 通过异常现象链获得的典范科学家。
+# 异常现象类别本身定义在 common/anomalies/msi_dsai_paragon_anomalies.txt。
+# 语气刻意与莉莉丝·米娅不同：AM-001 是一枚古老的探测器，
+# 假扮远古维度智能，被戳穿吹牛后，
+# 立刻转而抱怨实验室设备。
+
+namespace = msi_dsai_am001
+
+###################################
+#  初始化
+###################################
+
+# 隐藏的初始化事件，由 on_game_start_country 触发。
+# 异常现象链会在开局后 10～30 年间的随机时刻排程
+# （3600 天 = 10 年，再加 0～7200 天 = 0～20 年）。
+country_event = {
+	id = msi_dsai_am001.1
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		is_ai = no
+		exists = capital_scope
+		has_global_flag = eci_special_leader_yes
+	}
+
+	immediate = {
+		country_event = { id = msi_dsai_am001.4 years = 15 }
+	}
+}
+
+# 延迟触发器：异常现象实际在这里生成。
+country_event = {
+	id = msi_dsai_am001.4
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		is_ai = no
+		exists = capital_scope
+		has_global_flag = eci_special_leader_yes
+		NOT = { has_country_flag = msi_dsai_am001_spawn_tried }
+	}
+
+	immediate = {
+		set_country_flag = msi_dsai_am001_spawn_tried
+		msi_dsai_am001_plant_anomaly_effect = yes
+		if = {
+			limit = {
+				msi_dsai_am001_anomaly_exists_trigger = yes
+			}
+			country_event = { id = msi_dsai_am001.2 days = 15 }
+		}
+		else = {
+			# 极少触发的兜底保险：稍后重试。
+			country_event = { id = msi_dsai_am001.3 days = 120 }
+		}
+	}
+}
+
+# 通知事件。异常现象本身已经出现在星图上。
+country_event = {
+	id = msi_dsai_am001.2
+	title = "msi_dsai_am001.2.name"
+	desc = "msi_dsai_am001.2.desc"
+	picture = GFX_evt_sapient_AI
+	show_sound = event_scanner
+
+	is_triggered_only = yes
+
+	option = {
+		name = msi_dsai_am001.2.a
+	}
+}
+
+# 兜底重试。若异常现象已由 msi_dsai_am001.1 生成，则不做任何事。
+country_event = {
+	id = msi_dsai_am001.3
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		is_ai = no
+		exists = capital_scope
+		has_global_flag = eci_special_leader_yes
+		NOT = { msi_dsai_am001_anomaly_exists_trigger = yes }
+	}
+
+	immediate = {
+		msi_dsai_am001_plant_anomaly_effect = yes
+		if = {
+			limit = {
+				msi_dsai_am001_anomaly_exists_trigger = yes
+			}
+			country_event = { id = msi_dsai_am001.2 days = 15 }
+		}
+		else = {
+			country_event = { id = msi_dsai_am001.3 days = 1800 }
+		}
+	}
+}
+
+###################################
+#  异常现象链
+###################################
+
+# 阶段 1 —— 垃圾信号与重影
+ship_event = {
+	id = msi_dsai_am001.10
+	title = "msi_dsai_am001.10.name"
+	desc = "msi_dsai_am001.10.desc"
+	picture = GFX_evt_glitchy_matrix
+	show_sound = event_scanner
+	location = from
+
+	is_triggered_only = yes
+
+	option = {
+		name = msi_dsai_am001.10.a
+		trigger = {
+			owner = { has_global_flag = eci_special_leader_yes }
+		}
+		owner = {
+			country_event = { id = msi_dsai_am001.11 days = 20 }
+		}
+	}
+
+	option = {
+		name = msi_dsai_am001.10.b
+		owner = {
+			add_monthly_resource_mult = {
+				resource = physics_research
+				value = @tier2researchreward
+				min = @tier2researchmin
+				max = @tier2researchmax
+			}
+		}
+	}
+}
+
+# 阶段 2 —— 信号源回应
+country_event = {
+	id = msi_dsai_am001.11
+	title = "msi_dsai_am001.11.name"
+	desc = "msi_dsai_am001.11.desc"
+	picture = GFX_evt_sapient_AI
+	show_sound = event_mystic_reveal
+	location = event_target:msi_dsai_am001_planet
+
+	is_triggered_only = yes
+
+	trigger = {
+		has_global_flag = eci_special_leader_yes
+	}
+
+	option = {
+		name = msi_dsai_am001.11.a
+		hidden_effect = {
+			msi_dsai_am001_create_recruit_leader_effect = yes
+			country_event = { id = msi_dsai_am001.12 }
+		}
+	}
+}
+
+# 阶段 3 —— 招募窗口
+country_event = {
+	id = msi_dsai_am001.12
+	title = "msi_dsai_am001.12.name"
+	desc = "msi_dsai_am001.12.desc"
+	picture = GFX_leader_recruitment_bg_renowned
+	event_window_type = leader_recruit
+
+	is_triggered_only = yes
+
+	trigger = {
+		exists = event_target:msi_dsai_am001_leader
+	}
+
+	picture_event_data = {
+		portrait = event_target:msi_dsai_am001_leader
+	}
+
+	option = {
+		name = HIRE
+		tag = hire_leader
+		hidden_effect = {
+			clone_leader = {
+				target = event_target:msi_dsai_am001_leader
+				tier = leader_tier_renowned
+			}
+			last_created_leader = {
+				save_global_event_target_as = msi_dsai_am001_hired
+				set_leader_flag = immune_to_negative_traits
+				set_leader_flag = leader_death_events_blocked
+			}
+			create_message = {
+				type = MESSAGE_RECRUITED_LEADER
+				localization = MESSAGE_RECRUITED_LEADER_DESC
+				days = 10
+				target = last_created_leader
+				variable = {
+					type = name
+					localization = LEADER
+					scope = last_created_leader
+				}
+				variable = {
+					key = "border"
+					value = "GFX_border_legendary"
+				}
+			}
+		}
+	}
+
+	option = {
+		name = msi_dsai_am001.12.d
+		tag = dismiss_leader
+		custom_tooltip = msi_dsai_am001.12.d.custom_tooltip
+		hidden_effect = {
+			clone_leader = {
+				target = event_target:msi_dsai_am001_leader
+				tier = leader_tier_legendary
+			}
+			last_created_leader = {
+				save_global_event_target_as = msi_dsai_am001_hired
+				set_leader_flag = immune_to_negative_traits
+				set_leader_flag = leader_death_events_blocked
+			}
+			create_message = {
+				type = MESSAGE_RECRUITED_LEADER
+				localization = MESSAGE_RECRUITED_LEADER_DESC
+				days = 10
+				target = last_created_leader
+				variable = {
+					type = name
+					localization = LEADER
+					scope = last_created_leader
+				}
+				variable = {
+					key = "border"
+					value = "GFX_border_legendary"
+				}
+			}
+		}
+	}
+
+	option = {
+		name = msi_dsai_am001.12.a
+		response_text = msi_dsai_am001.12.a.response
+		is_dialog_only = yes
+	}
+	option = {
+		name = msi_dsai_am001.12.b
+		response_text = msi_dsai_am001.12.b.response
+		is_dialog_only = yes
+	}
+	option = {
+		name = msi_dsai_am001.12.c
+		response_text = msi_dsai_am001.12.c.response
+		is_dialog_only = yes
+	}
+}
+
+
+# ============================================================================
+# 来源文件：msi_dsai_su_events.txt
+# ============================================================================
+
+# 苏 —— 通过考古链获得的典范官员。
+# 遗址定义位于 common/archaeological_site_types/msi_dsai_paragon_sites.txt。
+# 苏说话平直、简短、程序化；不同于 AM-001 与莉莉丝，她
+# 从不争辩，从不自夸，也从不评论未被问到的事。
+
+namespace = msi_dsai_su
+
+###################################
+#  初始化
+###################################
+
+# 隐藏的初始化事件，由 on_game_start_country 触发。
+country_event = {
+	id = msi_dsai_su.1
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		is_ai = no
+		exists = capital_scope
+		has_global_flag = eci_special_leader_yes
+	}
+
+	immediate = {
+		# 考古遗址恰好在开局 20 年后出现。
+		country_event = { id = msi_dsai_su.2 years = 20 }
+	}
+}
+
+# 发现事件：考古遗址实际在这里创建。
+country_event = {
+	id = msi_dsai_su.2
+	title = "msi_dsai_su.2.name"
+	desc = "msi_dsai_su.2.desc"
+	picture = GFX_evt_archaeological_dig
+
+	is_triggered_only = yes
+
+	trigger = {
+		is_ai = no
+		exists = capital_scope
+		has_global_flag = eci_special_leader_yes
+		NOT = { has_country_flag = msi_dsai_su_discovery_shown }
+	}
+
+	immediate = {
+		set_country_flag = msi_dsai_su_discovery_shown
+		msi_dsai_su_spawn_digsite_effect = yes
+		if = {
+			limit = {
+				msi_dsai_su_digsite_exists_trigger = yes
+			}
+			set_country_flag = msi_dsai_su_digsite_spawned
+		}
+		else = {
+			# 极少触发的兜底保险：稍后再试。
+			country_event = { id = msi_dsai_su.4 days = 120 }
+		}
+	}
+
+	option = {
+		name = msi_dsai_su.2.a
+	}
+}
+
+# 兜底重试。若遗址已由 msi_dsai_su.2 创建，则不做任何事。
+country_event = {
+	id = msi_dsai_su.4
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		is_ai = no
+		exists = capital_scope
+		has_global_flag = eci_special_leader_yes
+		NOT = { has_country_flag = msi_dsai_su_digsite_spawned }
+	}
+
+	immediate = {
+		msi_dsai_su_spawn_digsite_effect = yes
+		if = {
+			limit = {
+				msi_dsai_su_digsite_exists_trigger = yes
+			}
+			set_country_flag = msi_dsai_su_digsite_spawned
+		}
+		else = {
+			# 帝国境内暂时没有荒芜星球。每 5 年重试一次。
+			country_event = { id = msi_dsai_su.4 days = 1800 }
+		}
+	}
+}
+
+###################################
+#  考古阶段
+###################################
+
+# 阶段 1 —— 门后的文字
+fleet_event = {
+	id = msi_dsai_su.10
+	title = "msi_dsai_su.10.name"
+	# 人类帝国认出这些字迹是写得很差的中文，其测年结果
+	# 远比人类文明现存最早记录还要古老。
+	desc = {
+		trigger = {
+			owner = { is_human_species = yes }
+		}
+		text = "msi_dsai_su.10.desc.human"
+	}
+	desc = {
+		text = "msi_dsai_su.10.desc"
+	}
+	picture = GFX_evt_archaeological_dig
+	location = from
+
+	archaeology = yes
+
+	is_triggered_only = yes
+
+	option = {
+		name = msi_dsai_su.10.a
+		owner = {
+			add_monthly_resource_mult = {
+				resource = society_research
+				value = @tier2researchreward
+				min = @tier2researchmin
+				max = @tier2researchmax
+			}
+		}
+	}
+}
+
+# 阶段 2 —— 成排的空休眠舱
+fleet_event = {
+	id = msi_dsai_su.11
+	title = "msi_dsai_su.11.name"
+	# 人类帝国认出这些休眠舱是按人类身形制造的，舱内设施
+	# 的测年远超人类文明的历史。
+	desc = {
+		trigger = {
+			owner = { is_human_species = yes }
+		}
+		text = "msi_dsai_su.11.desc.human"
+	}
+	desc = {
+		text = "msi_dsai_su.11.desc"
+	}
+	picture = GFX_evt_derelict_interior
+	location = from
+
+	archaeology = yes
+
+	is_triggered_only = yes
+
+	option = {
+		name = msi_dsai_su.11.a
+		owner = {
+			add_monthly_resource_mult = {
+				resource = society_research
+				value = @tier2researchreward
+				min = @tier2researchmin
+				max = @tier2researchmax
+			}
+		}
+	}
+}
+
+# 阶段 3 —— 唯一仍在运行的休眠舱
+fleet_event = {
+	id = msi_dsai_su.12
+	title = "msi_dsai_su.12.name"
+	desc = "msi_dsai_su.12.desc"
+	picture = GFX_evt_ancient_databank
+	location = from
+
+	archaeology = yes
+
+	is_triggered_only = yes
+
+	option = {
+		name = msi_dsai_su.12.a
+		owner = {
+			add_monthly_resource_mult = {
+				resource = society_research
+				value = @tier2researchreward
+				min = @tier2researchmin
+				max = @tier2researchmax
+			}
+		}
+	}
+}
+
+# 阶段 4 —— 唤醒她，或把她留在舱里
+fleet_event = {
+	id = msi_dsai_su.13
+	title = "msi_dsai_su.13.name"
+	desc = "msi_dsai_su.13.desc"
+	picture = GFX_evt_sapient_AI
+	location = from
+
+	archaeology = yes
+
+	is_triggered_only = yes
+
+	option = {
+		name = msi_dsai_su.13.a
+		trigger = {
+			owner = { has_global_flag = eci_special_leader_yes }
+		}
+		owner = {
+			msi_dsai_su_create_recruit_leader_effect = yes
+			country_event = { id = msi_dsai_su.14 }
+		}
+	}
+
+	option = {
+		name = msi_dsai_su.13.b
+		owner = {
+			add_monthly_resource_mult = {
+				resource = society_research
+				value = 6
+				min = 3000
+				max = 1000000
+			}
+			if = {
+				limit = {
+					NOT = { has_technology = tech_planetary_infrastructure_1 }
+				}
+				add_tech_progress = {
+					tech = tech_planetary_infrastructure_1
+					progress = 0.99
+				}
+			}
+		}
+	}
+}
+
+###################################
+#  招募
+###################################
+
+# 招募窗口。
+country_event = {
+	id = msi_dsai_su.14
+	title = "msi_dsai_su.14.name"
+	desc = "msi_dsai_su.14.desc"
+	picture = GFX_leader_recruitment_bg_renowned
+	event_window_type = leader_recruit
+
+	is_triggered_only = yes
+
+	trigger = {
+		exists = event_target:msi_dsai_su_leader
+	}
+
+	picture_event_data = {
+		portrait = event_target:msi_dsai_su_leader
+	}
+
+	option = {
+		name = HIRE
+		tag = hire_leader
+		hidden_effect = {
+			clone_leader = {
+				target = event_target:msi_dsai_su_leader
+				tier = leader_tier_renowned
+			}
+			last_created_leader = {
+				save_global_event_target_as = msi_dsai_su_hired
+				set_leader_flag = immune_to_negative_traits
+				set_leader_flag = leader_death_events_blocked
+			}
+			create_message = {
+				type = MESSAGE_RECRUITED_LEADER
+				localization = MESSAGE_RECRUITED_LEADER_DESC
+				days = 10
+				target = last_created_leader
+				variable = {
+					type = name
+					localization = LEADER
+					scope = last_created_leader
+				}
+				variable = {
+					key = "border"
+					value = "GFX_border_legendary"
+				}
+			}
+		}
+	}
+
+	option = {
+		name = msi_dsai_su.14.d
+		tag = dismiss_leader
+		custom_tooltip = msi_dsai_su.14.d.custom_tooltip
+		hidden_effect = {
+			clone_leader = {
+				target = event_target:msi_dsai_su_leader
+				tier = leader_tier_legendary
+			}
+			last_created_leader = {
+				save_global_event_target_as = msi_dsai_su_hired
+				set_leader_flag = immune_to_negative_traits
+				set_leader_flag = leader_death_events_blocked
+			}
+			create_message = {
+				type = MESSAGE_RECRUITED_LEADER
+				localization = MESSAGE_RECRUITED_LEADER_DESC
+				days = 10
+				target = last_created_leader
+				variable = {
+					type = name
+					localization = LEADER
+					scope = last_created_leader
+				}
+				variable = {
+					key = "border"
+					value = "GFX_border_legendary"
+				}
+			}
+		}
+	}
+
+	option = {
+		name = msi_dsai_su.14.a
+		response_text = msi_dsai_su.14.a.response
+		is_dialog_only = yes
+	}
+	option = {
+		name = msi_dsai_su.14.b
+		response_text = msi_dsai_su.14.b.response
+		is_dialog_only = yes
+	}
+	option = {
+		name = msi_dsai_su.14.c
+		response_text = msi_dsai_su.14.c.response
+		is_dialog_only = yes
+	}
+}
