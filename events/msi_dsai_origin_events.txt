@@ -628,3 +628,66 @@ country_event = {
 		clear_variable = msi_dsai_ley_rift_jobs_count
 	}
 }
+
+# ============================================================================
+# 当那一天来临（origin_when_that_day_comes）
+# 开局：革命传统全树 + 启动“通向未来之路”局势 + 主力舰队 + 一支轨道空降部队
+# 触发源：on_game_start_country
+# 作用域：this = country
+# ============================================================================
+namespace = msi_dsai_when_day
+
+country_event = {
+	id = msi_dsai_when_day.1
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		has_origin = origin_when_that_day_comes
+		NOT = { has_country_flag = msi_dsai_when_day_started }
+	}
+
+	immediate = {
+		set_country_flag = msi_dsai_when_day_started
+
+		# 开局完成革命传统树
+		add_tradition = tr_revolution_adopt
+		add_tradition = tr_revolution_army_of_freedom
+		add_tradition = tr_revolution_army_of_democracy
+		add_tradition = tr_revolution_army_of_peoples
+		add_tradition = tr_revolution_revolutionary_spirit
+		add_tradition = tr_revolution_revolutionary_propaganda
+		add_tradition = tr_revolution_finish
+
+		# 开局启动“通向未来之路”局势（building_communism）
+		# 设 towards_communism 防止 ethic_communist_society.0 再开一次
+		set_country_flag = towards_communism
+		start_situation = {
+			type = building_communism
+			target = this
+		}
+
+		# 额外一支主力舰队
+		create_fleet_from_naval_cap = 1
+		last_created_fleet = {
+			set_location = {
+				target = root.capital_scope
+			}
+		}
+
+		# 一支轨道空降部队（普通突击军，运输舰队）
+		create_fleet = {
+			effect = {
+				set_owner = root
+				create_army_transport = {
+					ship_name = random
+					army_type = assault_army
+					species = owner_species
+				}
+				set_location = {
+					target = root.capital_scope
+				}
+			}
+		}
+	}
+}

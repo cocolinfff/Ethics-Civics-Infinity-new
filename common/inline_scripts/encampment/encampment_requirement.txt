@@ -1,0 +1,43 @@
+# 本文件是原版 common/inline_scripts/encampment/encampment_requirement.txt 的【整文件同名覆盖】。
+# 唯一改动：游牧局势在本 mod 中是 9 档（thriving 档为 7/8/9），原版写死的
+# situation_nomad_economy_stage_3_thriving 在本 mod 里不存在，导致运行储备已满、
+# 繁星之典进度 ≥50 时仍然开不了庆典。现改为匹配 7/8/9 三个 thriving 档。
+custom_tooltip = {
+	fail_text = celebration_requirements
+	owner? = { is_star_seeker_empire = yes }
+	OR = {
+		owner? = {
+			check_variable = {
+				which = visited_systems_nomad
+				value >= 50
+			}
+			any_situation = {
+				is_situation_type = situation_nomad_economy
+				# 本 mod 把游牧局势改成 9 档（thriving 为 7/8/9 三档），原版的 stage_3_thriving 已不存在。
+				# 原版这里要的是“运行储备为高”，对应改为 mod 的三个 thriving 档任一。
+				OR = {
+					current_stage = situation_nomad_economy_stage_7_thriving
+					current_stage = situation_nomad_economy_stage_8_thriving
+					current_stage = situation_nomad_economy_stage_9_thriving
+				}
+			}
+		}
+		hidden_trigger = {
+			is_system_locked = yes
+		}
+	}
+}
+# Separate tooltip so the cooldown reason renders on its own line instead of being
+# swallowed by the celebration_requirements custom_tooltip above. The is_system_locked
+# escape hatch keeps un-encamping available while on cooldown.
+custom_tooltip = {
+	fail_text = festival_on_cooldown
+	OR = {
+		owner? = {
+			NOT = { has_country_flag = festival_cooldown }
+		}
+		hidden_trigger = {
+			is_system_locked = yes
+		}
+	}
+}

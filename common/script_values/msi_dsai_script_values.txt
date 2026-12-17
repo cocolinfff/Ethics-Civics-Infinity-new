@@ -154,4 +154,100 @@ msi_dsai_religious_creed_count = {
 		has_valid_civic = civic_star_worship
 		add = 1
 	}
+	modifier = {
+		has_valid_civic = civic_anointing
+		add = 1
+	}
+}
+
+###################################
+# 恩膏（civic_anointing）
+#   元首等级：ruler.trigger:has_total_skill（原版 08_script_values_nomads.txt
+#   nomadic_sage_ruler_skill_mult 同款导出）。
+#   祭司岗位数：num_assigned_jobs = priest（国家作用域求值即全国总数，
+#   星球作用域求值即本地总数；原版 psionic_workforce_from_telepaths 同款）。
+###################################
+msi_dsai_anointing_ruler_level = {
+	base = 0
+	add = ruler.trigger:has_total_skill
+}
+
+msi_dsai_anointing_priest_count = {
+	base = 0
+	complex_trigger_modifier = {
+		trigger = num_assigned_jobs
+		parameters = {
+			job = priest
+		}
+		mode = add
+	}
+}
+
+###################################
+# 通用：国家元首技能等级、精英（统治者）人口每 100 人
+###################################
+msi_dsai_ruler_skill_level = {
+	base = 0
+	add = ruler.trigger:has_total_skill
+}
+
+msi_dsai_ruler_pops_per_100 = {
+	base = 0
+	complex_trigger_modifier = {
+		trigger = count_owned_pop_amount
+		parameters = {
+			limit = {
+				is_pop_category = ruler
+			}
+		}
+		mode = add
+	}
+	divide = 100
+}
+
+###################################
+# 身后名（civic_posthumous_name）
+#   msi_dsai_posthumous_dead_pos / neg：去世领袖的正面 / 负面特质数
+#   msi_dsai_posthumous_pos_total / neg_total：永久累计变量（供永久修正重新挂载）
+###################################
+msi_dsai_posthumous_dead_pos = {
+	base = 0
+	add = event_target:msi_dsai_dead_leader.trigger:num_positive_traits
+}
+
+msi_dsai_posthumous_dead_neg = {
+	base = 0
+	add = event_target:msi_dsai_dead_leader.trigger:num_negative_traits
+}
+
+msi_dsai_posthumous_pos_after = {
+	base = 0
+	add = value:msi_dsai_posthumous_dead_pos
+	modifier = {
+		add = this.msi_dsai_posthumous_pos
+		is_variable_set = msi_dsai_posthumous_pos
+	}
+}
+
+msi_dsai_posthumous_neg_after = {
+	base = 0
+	add = value:msi_dsai_posthumous_dead_neg
+	modifier = {
+		add = this.msi_dsai_posthumous_neg
+		is_variable_set = msi_dsai_posthumous_neg
+	}
+}
+
+###################################
+# 极权帝国主义（civic_totalitarian_imperialism）
+#   附庸国人口每满 50 人 -> 1 个产业工人 / 冶金工人岗位
+###################################
+msi_dsai_totalitarian_subject_jobs_value = {
+	base = 0
+	complex_trigger_modifier = {
+		trigger = count_owned_pop_amount
+		mode = add
+	}
+	divide = 50
+	floor = yes
 }

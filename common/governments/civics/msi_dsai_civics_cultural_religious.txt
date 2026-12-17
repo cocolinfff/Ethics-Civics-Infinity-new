@@ -506,3 +506,307 @@ civic_ancient_customs = {
 		base = @civic_rare_random_weight
 	}
 }
+
+# 失语症（Aphasia）
+# 【国民文化】长期的解构运动让语言承载的信息量持续衰减，人们不得不在意义缺失的情况下摸索沟通。
+#
+# 需求：没有国民理念：劳动民主 / 没有国民理念：先锋队政治
+#
+# 效果（均为【效果】，三条数值用 add_modifier 挂载 msi_dsai_aphasia_debuff）：
+#   一、岗位效率 / 科研速度 / 稳定度 -50% -> common/static_modifiers/msi_dsai_modifiers.txt
+#       （本地化里伪装成【修正】样式，参照 civic_tooltip_cyber_dictatorship_effects）
+#   二、每年向接壤或已建交国家随机传播 1 个 -> events/msi_dsai_civic_events.txt 的 msi_dsai.21
+#   三、采纳 / 改革后立即同步修正 -> msi_dsai.22（钩子见 common/on_actions/msi_dsai_on_actions.txt）
+civic_aphasia = {
+	description = civic_tooltip_aphasia_effects
+
+	potential = {
+		ethics = {
+			NOT = {
+				value = ethic_gestalt_consciousness
+			}
+		}
+	}
+
+	possible = {
+		civics = {
+			# 没有国民理念：劳动民主 / 先锋队政治
+			NOR = {
+				value = civic_labor_rights
+				value = civic_socialistic
+			}
+		}
+	}
+
+	random_weight = {
+		base = 10
+	}
+}
+
+# 恩膏（Anointing）
+# 【宗教教义】统治者通过复现古代先知的神迹来治理民众。
+#
+# 需求：是教权主义
+#
+# 效果（两条均为【效果】，文本写入手写 tooltip，实际用 triggered 修正实现）：
+#   一、国家元首每级：领袖寿命 -10、每月基础食物 +1000
+#       -> 脚本值 msi_dsai_anointing_ruler_level（ruler.trigger:has_total_skill）
+#   二、每月食物净收入 > 0 时，每名祭司岗位 +5 行政管理能力、+1 稳定度
+#       -> 脚本值 msi_dsai_anointing_priest_count（num_assigned_jobs = priest）
+civic_anointing = {
+	description = civic_tooltip_anointing_effects
+	hide_modifiers = yes
+
+	potential = {
+		ethics = {
+			NOT = {
+				value = ethic_gestalt_consciousness
+			}
+		}
+	}
+
+	possible = {
+		ethics = {
+			# 是教权主义
+			OR = {
+				text = civic_tooltip_spiritualist_fanatic
+				value = ethic_fanatic_spiritualist
+				value = ethic_absolute_spiritualist
+			}
+		}
+	}
+
+	# 效果一：按国家元首等级缩放
+	triggered_country_modifier = {
+		leader_lifespan_add = -10
+		country_base_food_produces_add = 1000
+		mult = value:msi_dsai_anointing_ruler_level
+	}
+
+	# 效果二（国家层面）：食物充足时，每名祭司岗位提供 +5 行政管理能力和 +1 稳定度
+	triggered_country_modifier = {
+		potential = {
+			has_monthly_income = {
+				resource = food
+				value > 0
+			}
+		}
+		country_admin_cap_add = 5
+		planet_stability_add = 1
+		mult = value:msi_dsai_anointing_priest_count
+	}
+
+	random_weight = {
+		base = 10
+	}
+}
+
+# 身后名（Posthumous Name）
+# 【国民文化】严密的监控网络记录一切，却只在被监视者死后的追悼会上公开。
+#
+# 需求：是一定程度的实用主义（含该轴中立思潮实用主义）
+#
+# 修正（只进 modifier，不写本地化）：
+#   一、领袖负面特质上限 -2 -> negative_traits_leader
+#   二、犯罪率 -50% -> planet_crime_mult
+#
+# 效果（4 条，全部由事件 msi_dsai.23 处理，触发源 on_leader_death）：
+#   一、传奇领袖去世：10 年内传统花费 -10%，一座殖民地以其名重命名
+#   二、传奇领袖去世：20 年内传统花费 -10%，一座殖民地以其名重命名（按用户要求两条都保留）
+#   三、知名领袖去世：20 年内传统花费 -5%，一座空间站以其名重命名
+#   四、领袖去世：每个正面特质 10 年内岗位效率 +1%，每个负面特质 10 年内凝聚力产出 -1%；
+#       国家元首、传奇领袖、知名领袖的这部分效果永久累计（变量 msi_dsai_posthumous_pos/neg）
+civic_posthumous_name = {
+	description = civic_tooltip_posthumous_name_effects
+
+	potential = {
+		ethics = {
+			NOT = {
+				value = ethic_gestalt_consciousness
+			}
+		}
+	}
+
+	possible = {
+		ethics = {
+			# 是一定程度的实用主义
+			OR = {
+				text = civic_tooltip_pragmatism
+				value = ethic_spiritualist
+				value = ethic_pragmatism
+				value = ethic_materialist
+			}
+		}
+	}
+
+	modifier = {
+		# 修正：领袖负面特质上限、犯罪率
+		negative_traits_leader = -2
+		planet_crime_mult = -0.5
+	}
+
+	random_weight = {
+		base = 10
+	}
+}
+
+# 君臣夫妻论（Marital Governance）
+# 【国民文化】统治者以管理家庭的方式维护与部下的关系，认为和睦夫妻般的君臣才能治国。
+#
+# 需求：是一定程度的精英主义 / 是一定程度的道德主义（和平轴）
+#
+# 三条效果都由 triggered 修正实现（hide_modifiers = yes，手写 tooltip）：
+#   一、国家元首每级 +1 领袖上限 -> triggered_country_modifier + msi_dsai_ruler_skill_level
+#   二、行星总督每级 +10 稳定度与 +10% 精英岗位效率
+#       -> triggered_planet_modifier + leader.trigger:has_total_skill
+#   三、每 100 精英人口 +1% 专家岗位效率
+#       -> triggered_country_modifier + msi_dsai_ruler_pops_per_100
+civic_marital_governance = {
+	description = civic_tooltip_marital_governance_effects
+	hide_modifiers = yes
+
+	potential = {
+		ethics = {
+			NOT = {
+				value = ethic_gestalt_consciousness
+			}
+		}
+	}
+
+	possible = {
+		ethics = {
+			# 是一定程度的精英主义
+			OR = {
+				text = civic_tooltip_authoritarian
+				value = ethic_conciliationsm
+				value = ethic_authoritarian
+				value = ethic_fanatic_authoritarian
+				value = ethic_absolute_authoritarian
+			}
+			# 是一定程度的道德主义（和平轴）
+			OR = {
+				text = civic_tooltip_pacifist
+				value = ethic_defensivism
+				value = ethic_pacifist
+				value = ethic_fanatic_pacifist
+				value = ethic_absolute_pacifist
+			}
+		}
+	}
+
+	# 效果一：国家元首每级 +1 领袖上限
+	triggered_country_modifier = {
+		country_leader_cap_add = 1
+		mult = value:msi_dsai_ruler_skill_level
+	}
+
+	# 效果二：行星总督每级 +10 稳定度、+10% 精英岗位效率
+	triggered_planet_modifier = {
+		potential = {
+			exists = leader
+		}
+		planet_stability_add = 10
+		pop_cat_ruler_bonus_workforce_mult = 0.1
+		mult = leader.trigger:has_total_skill
+	}
+
+	# 效果三：每 100 精英人口 +1% 专家岗位效率
+	triggered_country_modifier = {
+		pop_cat_specialist_bonus_workforce_mult = 0.01
+		mult = value:msi_dsai_ruler_pops_per_100
+	}
+
+	random_weight = {
+		base = 10
+	}
+}
+
+# 极权帝国主义（Totalitarian Imperialism）
+# 【国民文化】通过向落后地区输出工业体系大肆殖民，如今把这一行径带向太空。
+#
+# 需求：是一定程度的平等主义 / 不是任何程度的排外主义（含单一主义）
+#
+# 四条效果全部作用于附庸（全部写进 tooltip）：
+#   一、附庸国每 50 人口 +1 产业工人 -> events/msi_dsai_civic_events.txt 的 msi_dsai.24
+#   二、附庸国每 50 人口 +1 冶金工人 -> 同上
+#   三、附庸国岗位能量币/矿物/食物产出 +30% -> 同上（静态修正）
+#   四、附庸国对宗主国好感度 -50 -> 自动好感修正 msi_dsai_opinion_totalitarian_imperialism
+civic_totalitarian_imperialism = {
+	description = civic_tooltip_totalitarian_imperialism_effects
+
+	potential = {
+		ethics = {
+			NOT = {
+				value = ethic_gestalt_consciousness
+			}
+		}
+	}
+
+	possible = {
+		ethics = {
+			# 是一定程度的平等主义
+			OR = {
+				text = civic_tooltip_egalitarian
+				value = ethic_conciliationsm
+				value = ethic_egalitarian
+				value = ethic_fanatic_egalitarian
+				value = ethic_absolute_egalitarian
+			}
+			# 不是任何程度的排外主义（含单一主义）
+			NOR = {
+				text = civic_tooltip_not_xenophobe
+				value = ethic_nationalism
+				value = ethic_xenophobe
+				value = ethic_fanatic_xenophobe
+				value = ethic_absolute_xenophobe
+			}
+		}
+	}
+
+	random_weight = {
+		base = 10
+	}
+}
+
+# 最终幻想（Final Fantasy）
+# 【国民文化】社会民众普遍对统治者抱有性幻想。
+#
+# 需求：是教权主义
+#
+# 两条效果：
+#   一、国家元首每级稳定度 +10 -> triggered_country_modifier + msi_dsai_ruler_skill_level
+#   二、其他国家元首等级越高，本国对其好感度越高（每级 +10）
+#       -> 自动好感修正 msi_dsai_opinion_final_fantasy（按对方元首等级叠加档位）
+civic_final_fantasy = {
+	description = civic_tooltip_final_fantasy_effects
+	hide_modifiers = yes
+
+	potential = {
+		ethics = {
+			NOT = {
+				value = ethic_gestalt_consciousness
+			}
+		}
+	}
+
+	possible = {
+		ethics = {
+			# 是教权主义
+			OR = {
+				text = civic_tooltip_spiritualist_fanatic
+				value = ethic_fanatic_spiritualist
+				value = ethic_absolute_spiritualist
+			}
+		}
+	}
+
+	# 效果一：国家元首每级稳定度 +10
+	triggered_country_modifier = {
+		planet_stability_add = 10
+		mult = value:msi_dsai_ruler_skill_level
+	}
+
+	random_weight = {
+		base = 10
+	}
+}
