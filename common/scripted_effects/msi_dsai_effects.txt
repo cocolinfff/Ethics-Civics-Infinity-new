@@ -3811,3 +3811,149 @@ msi_dsai_seed_plan_create_pre_ftl_homeworld = {
 		set_species_homeworld = event_target:msi_dsai_seed_homeworld
 	}
 }
+
+
+# ============================================================================
+# 自我革命（civic_self_revolution）：发起内战并切换玩家视角
+# 作用域：this = 发起革命的国家（原国家）
+# 流程：选择一个非首都殖民地作为起义军首都；原国家领袖流亡后转任起义军领袖；
+#       建立起义军国家、宣战，并把玩家视角切换到起义军；旧国家由新统治者接管。
+# 起义军层数写入 msi_dsai_self_revolution_stack，起义军修正按层数叠加。
+# ============================================================================
+msi_dsai_self_revolution_start_effect = {
+	if = {
+		limit = {
+			any_owned_colony = {
+				is_capital = no
+			}
+		}
+		save_event_target_as = msi_dsai_self_revolution_old_country
+
+		if = {
+			limit = {
+				NOT = { is_variable_set = msi_dsai_self_revolution_stack }
+			}
+			set_variable = {
+				which = msi_dsai_self_revolution_stack
+				value = 0
+			}
+		}
+		set_variable = {
+			which = msi_dsai_self_revolution_next_stack
+			value = msi_dsai_self_revolution_stack
+		}
+		change_variable = {
+			which = msi_dsai_self_revolution_next_stack
+			value = 1
+		}
+
+		if = {
+			limit = { has_modifier = msi_dsai_self_revolution_rebel_buff }
+			remove_modifier = msi_dsai_self_revolution_rebel_buff
+		}
+		if = {
+			limit = {
+				NOT = { has_modifier = msi_dsai_self_revolution_cooldown }
+			}
+			add_modifier = {
+				modifier = msi_dsai_self_revolution_cooldown
+				years = 50
+			}
+		}
+
+		# 原国家领袖流亡，随后在起义军国家中重新就任统治者
+		if = {
+			limit = { exists = ruler }
+			ruler = {
+				save_event_target_as = msi_dsai_self_revolution_legacy_ruler
+				exile_leader_as = msi_dsai_self_revolution_legacy_ruler
+			}
+		}
+
+		# 选一个非首都殖民地作为起义军首都
+		random_owned_colony = {
+			limit = { is_capital = no }
+			save_event_target_as = msi_dsai_self_revolution_rebel_colony
+			create_country = {
+				name = random
+				type = default
+				species = root.species
+				authority = root
+				civics = {
+					civic = civic_self_revolution
+					civic = random
+				}
+				ethos = {
+					ethic = ethic_fanatic_egalitarian
+				}
+				flag = random
+				origin = origin_default
+				ignore_initial_colony_error = yes
+				effect = {
+					save_event_target_as = msi_dsai_self_revolution_rebel_country
+					establish_communications_no_message = root
+					if = {
+						limit = {
+							exists = event_target:msi_dsai_self_revolution_legacy_ruler
+						}
+						set_leader = event_target:msi_dsai_self_revolution_legacy_ruler
+					}
+				}
+			}
+			set_owner = last_created_country
+			set_controller = last_created_country
+			set_capital = yes
+		}
+
+		last_created_country = {
+			save_event_target_as = msi_dsai_self_revolution_rebel_country
+		}
+
+		event_target:msi_dsai_self_revolution_rebel_country = {
+			copy_techs_from = {
+				target = event_target:msi_dsai_self_revolution_old_country
+			}
+			set_variable = {
+				which = msi_dsai_self_revolution_stack
+				value = root.msi_dsai_self_revolution_next_stack
+			}
+			add_modifier = {
+				modifier = msi_dsai_self_revolution_rebel_buff
+				multiplier = value:msi_dsai_self_revolution_stack
+			}
+			add_modifier = {
+				modifier = msi_dsai_self_revolution_cooldown
+				years = 50
+			}
+			create_fleet_from_naval_cap = 0.5
+			last_created_fleet = {
+				set_location = {
+					target = event_target:msi_dsai_self_revolution_rebel_colony
+				}
+			}
+			establish_communications_no_message = event_target:msi_dsai_self_revolution_old_country
+			declare_war = {
+				target = event_target:msi_dsai_self_revolution_old_country
+				name = NAME_WAR_OF_REVOLT
+				attacker_war_goal = wg_imperial_war
+			}
+			set_player = event_target:msi_dsai_self_revolution_old_country
+		}
+
+		# 旧国家由一位新统治者接管
+		event_target:msi_dsai_self_revolution_old_country = {
+			establish_communications_no_message = event_target:msi_dsai_self_revolution_rebel_country
+			if = {
+				limit = {
+					NOT = { exists = ruler }
+				}
+				create_leader = {
+					class = random_ruler
+					species = root.species
+					name = random
+				}
+				set_leader = last_created_leader
+			}
+		}
+	}
+}

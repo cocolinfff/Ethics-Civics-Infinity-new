@@ -691,3 +691,143 @@ country_event = {
 		}
 	}
 }
+
+
+# ============================================================================
+# 银河苦行（origin_galactic_asceticism）
+# 开局：人口压到 1200；补产业建筑与舰队；在邻近星系生成同源平等主义文明
+# 触发源：on_game_start_country
+# 作用域：this = country
+# ============================================================================
+namespace = msi_dsai_galactic_asceticism
+
+country_event = {
+	id = msi_dsai_galactic_asceticism.1
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		has_origin = origin_galactic_asceticism
+		NOT = { has_country_flag = msi_dsai_galactic_asceticism_started }
+	}
+
+	immediate = {
+		set_country_flag = msi_dsai_galactic_asceticism_started
+
+		# 开局人口固定为 1200
+		while = {
+			limit = { pop_amount > 1200 }
+			random_owned_pop_group = {
+				remove_pop_amount = 100
+			}
+		}
+		while = {
+			limit = { pop_amount < 1200 }
+			create_pop_group = {
+				species = owner_main_species
+			}
+		}
+
+		# 产业基础：在首都补造合金厂；默认已有消费品工厂时不重复添加
+		if = {
+			limit = { is_nomadic = no }
+			capital_scope = {
+				if = {
+					limit = {
+						NOT = { has_building = building_foundry_1 }
+					}
+					add_building = building_foundry_1
+				}
+				if = {
+					limit = {
+						owner = { country_uses_consumer_goods = yes }
+						NOT = { has_building = building_factory_1 }
+					}
+					add_building = building_factory_1
+				}
+			}
+		}
+
+		# 一支还算精锐的舰队：额外获得约半支海军容量的舰队
+		create_fleet_from_naval_cap = 0.5
+		last_created_fleet = {
+			set_location = {
+				target = root.capital_scope
+			}
+		}
+
+		# 在邻近星域生成同源物种的平等主义文明
+		capital_scope = {
+			solar_system = {
+				spawn_system = {
+					min_distance = 10
+					max_distance = 30
+					max_jumps = 0
+					hyperlane = yes
+					initializer = msi_dsai_galactic_asceticism_system_init
+				}
+				if = {
+					limit = {
+						last_created_system = { NOT = { has_hyperlane_to = prev } }
+					}
+					add_hyperlane = {
+						from = this
+						to = last_created_system
+					}
+				}
+				last_created_system = {
+					save_event_target_as = msi_dsai_galactic_asceticism_neighbor_system
+				}
+			}
+		}
+
+		event_target:msi_dsai_galactic_asceticism_neighbor_system = {
+			random_system_planet = {
+				limit = { is_planet_class = pc_gaia }
+				save_event_target_as = msi_dsai_galactic_asceticism_neighbor_planet
+			}
+		}
+
+		event_target:msi_dsai_galactic_asceticism_neighbor_planet = {
+			create_country = {
+				name = random
+				type = default
+				species = root.species
+				authority = auth_democratic
+				civics = random
+				ethos = {
+					ethic = ethic_fanatic_egalitarian
+				}
+				flag = random
+				origin = origin_default
+				ignore_initial_colony_error = yes
+				effect = {
+					save_event_target_as = msi_dsai_galactic_asceticism_neighbor_country
+					set_country_flag = msi_dsai_galactic_asceticism_neighbor
+					establish_communications_no_message = root
+				}
+			}
+			set_owner = last_created_country
+			set_capital = yes
+			while = {
+				count = 6
+				create_pop_group = {
+					species = root.species
+				}
+			}
+			# 所有建筑均被损毁：拆除全部建筑，只保留最基础的殖民地庇护所
+			remove_all_buildings = yes
+			add_building = building_colony_shelter
+			# 保留一个基础城市区划，供这批人口居住
+			add_district = district_city
+		}
+
+		event_target:msi_dsai_galactic_asceticism_neighbor_country = {
+			clear_resources = yes
+			# 这个文明的首都视为自己的母星
+			owner_species = {
+				set_species_homeworld = event_target:msi_dsai_galactic_asceticism_neighbor_planet
+			}
+		}
+	}
+}

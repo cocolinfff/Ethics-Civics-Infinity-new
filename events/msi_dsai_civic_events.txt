@@ -875,3 +875,171 @@ country_event = {
 		}
 	}
 }
+
+
+# 硬科幻（civic_hard_sci_fi）：开局获得起始科技「人造龙鳞装甲」
+# 触发源：on_game_start_country
+# 作用域：this = country
+country_event = {
+	id = msi_dsai.25
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		has_valid_civic = civic_hard_sci_fi
+		NOT = { has_technology = tech_dragon_armor }
+	}
+
+	immediate = {
+		give_technology = { message = no tech = tech_dragon_armor }
+	}
+}
+
+# 养老国家 / 养老投资集团（civic_pension_state / civic_pension_state_corporate）：按 60 岁以上领袖数量挂载贸易产出修正
+# 触发源：on_game_start_country、on_post_government_changed、on_monthly_pulse_country
+# 作用域：this = country
+country_event = {
+	id = msi_dsai.26
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		OR = {
+			has_valid_civic = civic_pension_state
+			has_valid_civic = civic_pension_state_corporate
+			has_modifier = msi_dsai_pension_old_leaders
+		}
+	}
+
+	immediate = {
+		if = {
+			limit = { has_modifier = msi_dsai_pension_old_leaders }
+			remove_modifier = msi_dsai_pension_old_leaders
+		}
+		if = {
+			limit = {
+				OR = {
+					has_valid_civic = civic_pension_state
+					has_valid_civic = civic_pension_state_corporate
+				}
+				any_owned_leader = { leader_age >= 60 }
+			}
+			add_modifier = {
+				modifier = msi_dsai_pension_old_leaders
+				multiplier = value:msi_dsai_pension_old_leader_count
+			}
+		}
+	}
+}
+
+
+# 四时奈钵（civic_four_seasons_nabo / civic_four_seasons_nabo_corporate）：迁都时重置二十年期限
+# 触发源：on_capital_changed；作用域：this = 新首都殖民地，from = 旧首都殖民地
+carrier_event = {
+	id = msi_dsai.27
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		days_passed >= 1
+		owner = {
+			OR = {
+				has_valid_civic = civic_four_seasons_nabo
+				has_valid_civic = civic_four_seasons_nabo_corporate
+			}
+			is_nomadic = no
+		}
+	}
+
+	immediate = {
+		owner = {
+			set_country_flag = msi_dsai_four_seasons_moved
+		}
+		if = {
+			limit = { exists = from }
+			from = {
+				if = {
+					limit = { has_modifier = msi_dsai_pm_four_seasons_boom }
+					remove_modifier = msi_dsai_pm_four_seasons_boom
+				}
+			}
+		}
+		if = {
+			limit = { has_modifier = msi_dsai_pm_four_seasons_boom }
+			remove_modifier = msi_dsai_pm_four_seasons_boom
+		}
+		add_modifier = {
+			modifier = msi_dsai_pm_four_seasons_boom
+			years = 20
+		}
+	}
+}
+
+# 四时奈钵（星舰文明）：首都方舟进入新星系时重置五年期限
+# 触发源：on_entering_system；作用域：this = 进入星系的舰船，from = 星系
+ship_event = {
+	id = msi_dsai.28
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		days_passed >= 1
+		owner = {
+			OR = {
+				has_valid_civic = civic_four_seasons_nabo
+				has_valid_civic = civic_four_seasons_nabo_corporate
+			}
+			is_nomadic = yes
+			capital_scope = {
+				ship? = {
+					is_same_value = root
+				}
+			}
+		}
+	}
+
+	immediate = {
+		owner = {
+			set_country_flag = msi_dsai_four_seasons_moved
+			capital_scope = {
+				if = {
+					limit = { has_modifier = msi_dsai_pm_four_seasons_boom }
+					remove_modifier = msi_dsai_pm_four_seasons_boom
+				}
+				add_modifier = {
+					modifier = msi_dsai_pm_four_seasons_boom
+					years = 5
+				}
+			}
+		}
+	}
+}
+
+# ============================================================================
+# 自我革命（civic_self_revolution）：法令发起的革命事件
+# 作用域：this = 发起革命的国家
+# ============================================================================
+namespace = msi_dsai_self_revolution
+
+country_event = {
+	id = msi_dsai_self_revolution.1
+	title = msi_dsai_self_revolution.1.name
+	desc = msi_dsai_self_revolution.1.desc
+	picture = GFX_evt_open_revolt
+	is_triggered_only = yes
+
+	trigger = {
+		is_ai = no
+		has_valid_civic = civic_self_revolution
+		any_owned_colony = {
+			is_capital = no
+		}
+	}
+
+	option = {
+		name = msi_dsai_self_revolution.1.a
+		hidden_effect = {
+			msi_dsai_self_revolution_start_effect = yes
+		}
+	}
+}
