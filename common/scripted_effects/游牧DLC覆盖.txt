@@ -58,3 +58,223 @@ nomad_vassal_join_overlord_wars_effect = {
         }
     }
 }
+
+
+# 星际大炮破坏度减免：防护专精总督按等级降低破坏度。
+# 复制原版 nomads_effects.txt 的 dyson_gun_devastate_colony，仅追加以下总督判定：
+# 星际大炮破坏度 -30/60/90%（本地总督或星域总督，按防护专精 I/II/III 级）。
+dyson_gun_devastate_colony = {
+	if = {
+		limit = {
+			from.owner = { has_country_flag = dyson_gun_devastating_shot }
+		}
+		if = {
+			limit = { has_planetary_shield_building = yes }
+			set_variable = {
+				which = msi_dsai_dyson_gun_devastation
+				value = $SHIELDED$
+			}
+		}
+		else = {
+			set_variable = {
+				which = msi_dsai_dyson_gun_devastation
+				value = $AMOUNT$
+			}
+		}
+		if = {
+			limit = {
+				exists = leader
+				leader = {
+					OR = {
+						has_trait = leader_trait_msi_abjuration_scientist_3
+						has_trait = leader_trait_msi_abjuration_official_3
+						has_trait = leader_trait_msi_abjuration_commander_3
+					}
+				}
+			}
+			multiply_variable = {
+				which = msi_dsai_dyson_gun_devastation
+				value = 0.1
+			}
+		}
+		else_if = {
+			limit = {
+				exists = leader
+				leader = {
+					OR = {
+						has_trait = leader_trait_msi_abjuration_scientist_2
+						has_trait = leader_trait_msi_abjuration_official_2
+						has_trait = leader_trait_msi_abjuration_commander_2
+					}
+				}
+			}
+			multiply_variable = {
+				which = msi_dsai_dyson_gun_devastation
+				value = 0.4
+			}
+		}
+		else_if = {
+			limit = {
+				exists = leader
+				leader = {
+					OR = {
+						has_trait = leader_trait_msi_abjuration_scientist
+						has_trait = leader_trait_msi_abjuration_official
+						has_trait = leader_trait_msi_abjuration_commander
+					}
+				}
+			}
+			multiply_variable = {
+				which = msi_dsai_dyson_gun_devastation
+				value = 0.7
+			}
+		}
+		else_if = {
+			limit = {
+				NOT = { exists = leader }
+				sector = {
+					leader = {
+						OR = {
+							has_trait = leader_trait_msi_abjuration_scientist_3
+							has_trait = leader_trait_msi_abjuration_official_3
+							has_trait = leader_trait_msi_abjuration_commander_3
+						}
+					}
+				}
+			}
+			multiply_variable = {
+				which = msi_dsai_dyson_gun_devastation
+				value = 0.55
+			}
+		}
+		else_if = {
+			limit = {
+				NOT = { exists = leader }
+				sector = {
+					leader = {
+						OR = {
+							has_trait = leader_trait_msi_abjuration_scientist_2
+							has_trait = leader_trait_msi_abjuration_official_2
+							has_trait = leader_trait_msi_abjuration_commander_2
+						}
+					}
+				}
+			}
+			multiply_variable = {
+				which = msi_dsai_dyson_gun_devastation
+				value = 0.7
+			}
+		}
+		else_if = {
+			limit = {
+				NOT = { exists = leader }
+				sector = {
+					leader = {
+						OR = {
+							has_trait = leader_trait_msi_abjuration_scientist
+							has_trait = leader_trait_msi_abjuration_official
+							has_trait = leader_trait_msi_abjuration_commander
+						}
+					}
+				}
+			}
+			multiply_variable = {
+				which = msi_dsai_dyson_gun_devastation
+				value = 0.85
+			}
+		}
+		add_planet_devastation = msi_dsai_dyson_gun_devastation
+		clear_variable = msi_dsai_dyson_gun_devastation
+	}
+}
+
+
+# 星际大炮抗性：行政官 / 指挥官内阁中的防护专精按等级为恒星基地、防御平台、离子加农炮
+# 提供 +15/30/45% 抗性（受到星际大炮伤害乘以 0.85 / 0.7 / 0.55）。
+# 复制原版 nomads_effects.txt 的 dyson_gun_damage_ship，仅追加上述减伤判定。
+dyson_gun_damage_ship = {
+	if = {
+		limit = {
+			is_defense_platform_ship = yes
+			owner = { has_policy_flag = defense_platform_synchronized_shielding }
+		}
+		set_variable = {
+			which = msi_dsai_dyson_gun_ship_damage
+			value = from.owner.dyson_gun_damage_shielded
+		}
+	}
+	else = {
+		set_variable = {
+			which = msi_dsai_dyson_gun_ship_damage
+			value = from.owner.dyson_gun_damage
+		}
+	}
+	if = {
+		limit = {
+			OR = {
+				is_ship_class = shipclass_starbase
+				is_defense_platform_ship = yes
+			}
+			owner = {
+				any_owned_leader = {
+					is_councilor = yes
+					OR = {
+						has_trait = leader_trait_msi_abjuration_official_3
+						has_trait = leader_trait_msi_abjuration_commander_3
+					}
+				}
+			}
+		}
+		multiply_variable = {
+			which = msi_dsai_dyson_gun_ship_damage
+			value = 0.55
+		}
+	}
+	else_if = {
+		limit = {
+			OR = {
+				is_ship_class = shipclass_starbase
+				is_defense_platform_ship = yes
+			}
+			owner = {
+				any_owned_leader = {
+					is_councilor = yes
+					OR = {
+						has_trait = leader_trait_msi_abjuration_official_2
+						has_trait = leader_trait_msi_abjuration_commander_2
+					}
+				}
+			}
+		}
+		multiply_variable = {
+			which = msi_dsai_dyson_gun_ship_damage
+			value = 0.7
+		}
+	}
+	else_if = {
+		limit = {
+			OR = {
+				is_ship_class = shipclass_starbase
+				is_defense_platform_ship = yes
+			}
+			owner = {
+				any_owned_leader = {
+					is_councilor = yes
+					OR = {
+						has_trait = leader_trait_msi_abjuration_official
+						has_trait = leader_trait_msi_abjuration_commander
+					}
+				}
+			}
+		}
+		multiply_variable = {
+			which = msi_dsai_dyson_gun_ship_damage
+			value = 0.85
+		}
+	}
+	damage_ship = {
+		amount = msi_dsai_dyson_gun_ship_damage
+		attacker = from.owner
+	}
+	clear_variable = msi_dsai_dyson_gun_ship_damage
+}

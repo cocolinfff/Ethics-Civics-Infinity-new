@@ -622,7 +622,7 @@ country_event = {
 # ============================================================================
 namespace = msi_dsai_magic
 
-# 惑控学派指挥官：进入战斗时对当前星系内敌方舰队施加精神压制。
+# 惑控学派指挥官：进入战斗时对当前星系内所有敌对舰队施加精神压制。
 # on_entering_battle 作用域：this = 舰队1所有者；from = 舰队2所有者；
 # fromfrom = 舰队1；fromfromfrom = 舰队2。
 country_event = {
@@ -635,7 +635,7 @@ country_event = {
         exists = fromfromfrom
         OR = {
             fromfrom = {
-                leader = {
+                leader? = {
                     OR = {
                         has_trait = leader_trait_msi_enchantment_commander
                         has_trait = leader_trait_msi_enchantment_commander_2
@@ -644,7 +644,7 @@ country_event = {
                 }
             }
             fromfromfrom = {
-                leader = {
+                leader? = {
                     OR = {
                         has_trait = leader_trait_msi_enchantment_commander
                         has_trait = leader_trait_msi_enchantment_commander_2
@@ -656,80 +656,109 @@ country_event = {
     }
 
     immediate = {
+        # 舰队1 的指挥官带有惑控学派特质：压制对 root 敌对的所有舰队
         if = {
             limit = {
-                fromfrom = {
-                    leader = {
-                        OR = {
-                            has_trait = leader_trait_msi_enchantment_commander
-                            has_trait = leader_trait_msi_enchantment_commander_2
-                            has_trait = leader_trait_msi_enchantment_commander_3
+                fromfrom = { leader? = { has_trait = leader_trait_msi_enchantment_commander_3 } }
+            }
+            fromfrom = {
+                solar_system = {
+                    every_fleet_in_system = {
+                        limit = {
+                            controller = { is_hostile = root }
                         }
+                        add_modifier = { modifier = msi_dsai_mind_suppression_1 days = 90 }
+                        add_modifier = { modifier = msi_dsai_mind_suppression_2 days = 90 }
+                        add_modifier = { modifier = msi_dsai_mind_suppression_3 days = 90 }
                     }
                 }
-            }
-            if = {
-                limit = {
-                    fromfrom = { leader = { has_trait = leader_trait_msi_enchantment_commander_3 } }
-                }
-                fromfromfrom = {
-                    add_modifier = { modifier = msi_dsai_mind_suppression_1 days = 90 }
-                    add_modifier = { modifier = msi_dsai_mind_suppression_2 days = 90 }
-                    add_modifier = { modifier = msi_dsai_mind_suppression_3 days = 90 }
-                }
-            }
-            else_if = {
-                limit = {
-                    fromfrom = { leader = { has_trait = leader_trait_msi_enchantment_commander_2 } }
-                }
-                fromfromfrom = {
-                    add_modifier = { modifier = msi_dsai_mind_suppression_1 days = 90 }
-                    add_modifier = { modifier = msi_dsai_mind_suppression_2 days = 90 }
-                }
-            }
-            else = {
-                fromfromfrom = { add_modifier = { modifier = msi_dsai_mind_suppression_1 days = 90 } }
             }
         }
-        if = {
+        else_if = {
             limit = {
-                fromfromfrom = {
-                    leader = {
-                        OR = {
-                            has_trait = leader_trait_msi_enchantment_commander
-                            has_trait = leader_trait_msi_enchantment_commander_2
-                            has_trait = leader_trait_msi_enchantment_commander_3
+                fromfrom = { leader? = { has_trait = leader_trait_msi_enchantment_commander_2 } }
+            }
+            fromfrom = {
+                solar_system = {
+                    every_fleet_in_system = {
+                        limit = {
+                            controller = { is_hostile = root }
                         }
+                        add_modifier = { modifier = msi_dsai_mind_suppression_1 days = 90 }
+                        add_modifier = { modifier = msi_dsai_mind_suppression_2 days = 90 }
                     }
                 }
             }
-            if = {
-                limit = {
-                    fromfromfrom = { leader = { has_trait = leader_trait_msi_enchantment_commander_3 } }
-                }
-                fromfrom = {
-                    add_modifier = { modifier = msi_dsai_mind_suppression_1 days = 90 }
-                    add_modifier = { modifier = msi_dsai_mind_suppression_2 days = 90 }
-                    add_modifier = { modifier = msi_dsai_mind_suppression_3 days = 90 }
+        }
+        else_if = {
+            limit = {
+                fromfrom = { leader? = { has_trait = leader_trait_msi_enchantment_commander } }
+            }
+            fromfrom = {
+                solar_system = {
+                    every_fleet_in_system = {
+                        limit = {
+                            controller = { is_hostile = root }
+                        }
+                        add_modifier = { modifier = msi_dsai_mind_suppression_1 days = 90 }
+                    }
                 }
             }
-            else_if = {
-                limit = {
-                    fromfromfrom = { leader = { has_trait = leader_trait_msi_enchantment_commander_2 } }
-                }
-                fromfrom = {
-                    add_modifier = { modifier = msi_dsai_mind_suppression_1 days = 90 }
-                    add_modifier = { modifier = msi_dsai_mind_suppression_2 days = 90 }
+        }
+
+        # 舰队2 的指挥官带有惑控学派特质：压制对 from 敌对的所有舰队
+        if = {
+            limit = {
+                fromfromfrom = { leader? = { has_trait = leader_trait_msi_enchantment_commander_3 } }
+            }
+            fromfromfrom = {
+                solar_system = {
+                    every_fleet_in_system = {
+                        limit = {
+                            controller = { is_hostile = root.from }
+                        }
+                        add_modifier = { modifier = msi_dsai_mind_suppression_1 days = 90 }
+                        add_modifier = { modifier = msi_dsai_mind_suppression_2 days = 90 }
+                        add_modifier = { modifier = msi_dsai_mind_suppression_3 days = 90 }
+                    }
                 }
             }
-            else = {
-                fromfrom = { add_modifier = { modifier = msi_dsai_mind_suppression_1 days = 90 } }
+        }
+        else_if = {
+            limit = {
+                fromfromfrom = { leader? = { has_trait = leader_trait_msi_enchantment_commander_2 } }
+            }
+            fromfromfrom = {
+                solar_system = {
+                    every_fleet_in_system = {
+                        limit = {
+                            controller = { is_hostile = root.from }
+                        }
+                        add_modifier = { modifier = msi_dsai_mind_suppression_1 days = 90 }
+                        add_modifier = { modifier = msi_dsai_mind_suppression_2 days = 90 }
+                    }
+                }
+            }
+        }
+        else_if = {
+            limit = {
+                fromfromfrom = { leader? = { has_trait = leader_trait_msi_enchantment_commander } }
+            }
+            fromfromfrom = {
+                solar_system = {
+                    every_fleet_in_system = {
+                        limit = {
+                            controller = { is_hostile = root.from }
+                        }
+                        add_modifier = { modifier = msi_dsai_mind_suppression_1 days = 90 }
+                    }
+                }
             }
         }
     }
 }
 
-# 命定特质「传奇法师（海军上将）」：进入战斗时对敌方舰队施加持续120天修正。
+# 命定特质「传奇法师（海军上将）」：进入战斗时对当前星系内敌对舰队施加持续 120 天的修正。
 country_event = {
     id = msi_dsai_magic.2
     hide_window = yes
@@ -739,19 +768,512 @@ country_event = {
         exists = fromfrom
         exists = fromfromfrom
         OR = {
-            fromfrom = { leader = { has_trait = leader_trait_msi_destiny_legend_mage_admiral } }
-            fromfromfrom = { leader = { has_trait = leader_trait_msi_destiny_legend_mage_admiral } }
+            fromfrom = { leader? = { has_trait = leader_trait_msi_destiny_legend_mage_admiral } }
+            fromfromfrom = { leader? = { has_trait = leader_trait_msi_destiny_legend_mage_admiral } }
         }
     }
 
     immediate = {
         if = {
-            limit = { fromfrom = { leader = { has_trait = leader_trait_msi_destiny_legend_mage_admiral } } }
-            fromfromfrom = { add_modifier = { modifier = msi_dsai_legendary_mage_dread days = 120 } }
+            limit = {
+                fromfrom = { leader? = { has_trait = leader_trait_msi_destiny_legend_mage_admiral } }
+            }
+            fromfrom = {
+                solar_system = {
+                    every_fleet_in_system = {
+                        limit = {
+                            controller = { is_hostile = root }
+                        }
+                        add_modifier = { modifier = msi_dsai_legendary_mage_dread days = 120 }
+                    }
+                }
+            }
         }
         if = {
-            limit = { fromfromfrom = { leader = { has_trait = leader_trait_msi_destiny_legend_mage_admiral } } }
-            fromfrom = { add_modifier = { modifier = msi_dsai_legendary_mage_dread days = 120 } }
+            limit = {
+                fromfromfrom = { leader? = { has_trait = leader_trait_msi_destiny_legend_mage_admiral } }
+            }
+            fromfromfrom = {
+                solar_system = {
+                    every_fleet_in_system = {
+                        limit = {
+                            controller = { is_hostile = root.from }
+                        }
+                        add_modifier = { modifier = msi_dsai_legendary_mage_dread days = 120 }
+                    }
+                }
+            }
+        }
+    }
+}
+
+# 命定特质「长生旧视」「传奇法师（将军）」：死亡时 100% 逃过一劫。
+# on_leader_death_notify：this = 国家，from = 即将死亡的领袖。
+# 照原版 bio.765（备用器官）的“重获一次机会”流程：复制同特质领袖并阻止死亡事件。
+country_event = {
+    id = msi_dsai_magic.3
+    hide_window = yes
+    is_triggered_only = yes
+
+    trigger = {
+        from = {
+            is_pool_leader = no
+            OR = {
+                has_trait = leader_trait_msi_destiny_long_sight
+                has_trait = leader_trait_msi_destiny_legend_mage_general
+            }
+        }
+    }
+
+    immediate = {
+        from = {
+            set_leader_flag = leader_got_a_second_chance
+        }
+        clone_leader = {
+            target = from
+            effect = {
+                set_years_served = from
+                restore_leader_location = yes
+            }
+        }
+        from = {
+            set_leader_flag = leader_death_events_blocked
+        }
+    }
+}
+
+# 守密人：完成考古遗址后，永久叠加一次自身每月凝聚力产出。
+# on_arch_site_finished：this = 科学船舰队，from = 考古遗址。
+fleet_event = {
+    id = msi_dsai_magic.4
+    hide_window = yes
+    is_triggered_only = yes
+
+    trigger = {
+        leader? = { has_trait = leader_trait_msi_destiny_secret_keeper }
+    }
+
+    immediate = {
+        leader = {
+            msi_dsai_secret_keeper_add_site_effect = yes
+        }
+    }
+}
+
+# 守密人：完成星界裂隙探索后，永久叠加一次自身每月凝聚力产出。
+# on_astral_rift_exploration_complete：this = 国家，from = 星界裂隙，fromfrom = 探索舰队。
+country_event = {
+    id = msi_dsai_magic.5
+    hide_window = yes
+    is_triggered_only = yes
+
+    trigger = {
+        exists = fromfrom
+        fromfrom = { leader? = { has_trait = leader_trait_msi_destiny_secret_keeper } }
+    }
+
+    immediate = {
+        fromfrom = {
+            leader = {
+                msi_dsai_secret_keeper_add_site_effect = yes
+            }
+        }
+    }
+}
+
+# 惑控专精（科学船）：完成考古遗址时，获得 I/II/III 级对应月数的凝聚力产量。
+# on_arch_site_finished：this = 科学船舰队，from = 考古遗址。
+fleet_event = {
+    id = msi_dsai_magic.6
+    hide_window = yes
+    is_triggered_only = yes
+
+    trigger = {
+        OR = {
+            leader? = { has_trait = leader_trait_msi_enchantment_scientist_3 }
+            leader? = { has_trait = leader_trait_msi_enchantment_scientist_2 }
+            leader? = { has_trait = leader_trait_msi_enchantment_scientist }
+        }
+    }
+
+    immediate = {
+        if = {
+            limit = {
+                leader? = { has_trait = leader_trait_msi_enchantment_scientist_3 }
+            }
+            owner = {
+                add_monthly_resource_mult = {
+                    resource = unity
+                    value = 3
+                    min = 1
+                    max = 100000
+                }
+            }
+        }
+        else_if = {
+            limit = {
+                leader? = { has_trait = leader_trait_msi_enchantment_scientist_2 }
+            }
+            owner = {
+                add_monthly_resource_mult = {
+                    resource = unity
+                    value = 2
+                    min = 1
+                    max = 100000
+                }
+            }
+        }
+        else = {
+            owner = {
+                add_monthly_resource_mult = {
+                    resource = unity
+                    value = 1
+                    min = 1
+                    max = 100000
+                }
+            }
+        }
+    }
+}
+
+# 惑控专精（科学船）：完成整个星系调查时，获得 I/II/III 级对应月数的凝聚力产量。
+# on_system_survey_ship：this = 科学船，from = 星系。
+ship_event = {
+    id = msi_dsai_magic.7
+    hide_window = yes
+    is_triggered_only = yes
+
+    trigger = {
+        OR = {
+            leader? = { has_trait = leader_trait_msi_enchantment_scientist_3 }
+            leader? = { has_trait = leader_trait_msi_enchantment_scientist_2 }
+            leader? = { has_trait = leader_trait_msi_enchantment_scientist }
+        }
+    }
+
+    immediate = {
+        if = {
+            limit = {
+                leader? = { has_trait = leader_trait_msi_enchantment_scientist_3 }
+            }
+            owner = {
+                add_monthly_resource_mult = {
+                    resource = unity
+                    value = 3
+                    min = 1
+                    max = 100000
+                }
+            }
+        }
+        else_if = {
+            limit = {
+                leader? = { has_trait = leader_trait_msi_enchantment_scientist_2 }
+            }
+            owner = {
+                add_monthly_resource_mult = {
+                    resource = unity
+                    value = 2
+                    min = 1
+                    max = 100000
+                }
+            }
+        }
+        else = {
+            owner = {
+                add_monthly_resource_mult = {
+                    resource = unity
+                    value = 1
+                    min = 1
+                    max = 100000
+                }
+            }
+        }
+    }
+}
+
+# 死灵专精（科学船）：完成考古遗址时，有 33/66/100% 概率在遗址星球生成稀有文物矿藏。
+# on_arch_site_finished：this = 科学船舰队，from = 考古遗址。
+fleet_event = {
+    id = msi_dsai_magic.8
+    hide_window = yes
+    is_triggered_only = yes
+
+    trigger = {
+        OR = {
+            leader? = { has_trait = leader_trait_msi_necromancy_scientist_3 }
+            leader? = { has_trait = leader_trait_msi_necromancy_scientist_2 }
+            leader? = { has_trait = leader_trait_msi_necromancy_scientist }
+        }
+    }
+
+    immediate = {
+        if = {
+            limit = {
+                leader? = { has_trait = leader_trait_msi_necromancy_scientist_3 }
+            }
+            msi_dsai_necromancy_artifact_deposit_effect = yes
+        }
+        else_if = {
+            limit = {
+                leader? = { has_trait = leader_trait_msi_necromancy_scientist_2 }
+            }
+            random = {
+                chance = 66
+                msi_dsai_necromancy_artifact_deposit_effect = yes
+            }
+        }
+        else = {
+            random = {
+                chance = 33
+                msi_dsai_necromancy_artifact_deposit_effect = yes
+            }
+        }
+    }
+}
+
+# 死灵专精（指挥官舰队）：击杀太空兽群后，有 33/66/100% 概率使其复生并归己方控制。
+# on_ship_destroyed_perp：this = 击杀方国家，from = 被击杀方，
+# fromfrom = 击杀方舰船，fromfromfrom = 被击杀舰船。
+country_event = {
+    id = msi_dsai_magic.9
+    hide_window = yes
+    is_triggered_only = yes
+
+    trigger = {
+        is_country_type = default
+        exists = fromfrom
+        from = { NOT = { is_country_type = default } }
+        fromfromfrom = { can_be_reanimated = yes }
+        fromfrom = {
+            fleet = {
+                leader? = {
+                    OR = {
+                        has_trait = leader_trait_msi_necromancy_commander_3
+                        has_trait = leader_trait_msi_necromancy_commander_2
+                        has_trait = leader_trait_msi_necromancy_commander
+                    }
+                }
+            }
+        }
+    }
+
+    immediate = {
+        if = {
+            limit = {
+                fromfrom = {
+                    fleet = { leader? = { has_trait = leader_trait_msi_necromancy_commander_3 } }
+                }
+            }
+            msi_dsai_necromancy_reanimate_fauna_effect = yes
+        }
+        else_if = {
+            limit = {
+                fromfrom = {
+                    fleet = { leader? = { has_trait = leader_trait_msi_necromancy_commander_2 } }
+                }
+            }
+            random = {
+                chance = 66
+                msi_dsai_necromancy_reanimate_fauna_effect = yes
+            }
+        }
+        else = {
+            random = {
+                chance = 33
+                msi_dsai_necromancy_reanimate_fauna_effect = yes
+            }
+        }
+    }
+}
+
+# 死灵专精（指挥官陆军）：击杀敌方陆军后，有 10/20/30% 概率生成一支己方不死军。
+# on_army_killed_in_combat：this = 被击杀陆军所属国，from = 被击杀陆军，
+# fromfrom = 击杀方国家，fromfromfrom = 所在殖民地。
+country_event = {
+    id = msi_dsai_magic.10
+    hide_window = yes
+    is_triggered_only = yes
+
+    trigger = {
+        exists = fromfrom
+        from = {
+            exists = species
+            species = { is_robotic = no }
+        }
+        fromfromfrom = {
+            OR = {
+                any_ground_combat_attacker = {
+                    owner = { is_same_value = root.fromfrom }
+                    leader? = {
+                        OR = {
+                            has_trait = leader_trait_msi_necromancy_commander
+                            has_trait = leader_trait_msi_necromancy_commander_2
+                            has_trait = leader_trait_msi_necromancy_commander_3
+                        }
+                    }
+                }
+                any_ground_combat_defender = {
+                    owner = { is_same_value = root.fromfrom }
+                    leader? = {
+                        OR = {
+                            has_trait = leader_trait_msi_necromancy_commander
+                            has_trait = leader_trait_msi_necromancy_commander_2
+                            has_trait = leader_trait_msi_necromancy_commander_3
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    immediate = {
+        if = {
+            limit = {
+                fromfromfrom = {
+                    OR = {
+                        any_ground_combat_attacker = {
+                            owner = { is_same_value = root.fromfrom }
+                            leader? = { has_trait = leader_trait_msi_necromancy_commander_3 }
+                        }
+                        any_ground_combat_defender = {
+                            owner = { is_same_value = root.fromfrom }
+                            leader? = { has_trait = leader_trait_msi_necromancy_commander_3 }
+                        }
+                    }
+                }
+            }
+            random = {
+                chance = 30
+                fromfromfrom = {
+                    create_army = {
+                        owner = root.fromfrom
+                        type = undead_army
+                        species = root.from.species
+                    }
+                }
+            }
+        }
+        else_if = {
+            limit = {
+                fromfromfrom = {
+                    OR = {
+                        any_ground_combat_attacker = {
+                            owner = { is_same_value = root.fromfrom }
+                            leader? = { has_trait = leader_trait_msi_necromancy_commander_2 }
+                        }
+                        any_ground_combat_defender = {
+                            owner = { is_same_value = root.fromfrom }
+                            leader? = { has_trait = leader_trait_msi_necromancy_commander_2 }
+                        }
+                    }
+                }
+            }
+            random = {
+                chance = 20
+                fromfromfrom = {
+                    create_army = {
+                        owner = root.fromfrom
+                        type = undead_army
+                        species = root.from.species
+                    }
+                }
+            }
+        }
+        else = {
+            random = {
+                chance = 10
+                fromfromfrom = {
+                    create_army = {
+                        owner = root.fromfrom
+                        type = undead_army
+                        species = root.from.species
+                    }
+                }
+            }
+        }
+    }
+}
+
+# 命定特质「传奇法师（将军）」：地面战斗开始时启动每 10 天一次的秒杀判定。
+# on_ground_combat_started：this = 殖民地，from = 进攻方国家。
+carrier_event = {
+    id = msi_dsai_magic.11
+    hide_window = yes
+    is_triggered_only = yes
+
+    trigger = {
+        NOT = { has_planet_flag = msi_dsai_magic_general_combat_tick }
+        OR = {
+            any_ground_combat_attacker = {
+                leader? = { has_trait = leader_trait_msi_destiny_legend_mage_general }
+            }
+            any_ground_combat_defender = {
+                leader? = { has_trait = leader_trait_msi_destiny_legend_mage_general }
+            }
+        }
+    }
+
+    immediate = {
+        set_planet_flag = msi_dsai_magic_general_combat_tick
+        carrier_event = {
+            id = msi_dsai_magic.12
+            days = 10
+        }
+    }
+}
+
+# 传奇法师（将军）：战斗中每 10 天有 50% 概率秒杀一支敌对陆军；战斗结束即停止。
+carrier_event = {
+    id = msi_dsai_magic.12
+    hide_window = yes
+    is_triggered_only = yes
+
+    immediate = {
+        if = {
+            limit = {
+                has_ground_combat = yes
+                OR = {
+                    any_ground_combat_attacker = {
+                        leader? = { has_trait = leader_trait_msi_destiny_legend_mage_general }
+                    }
+                    any_ground_combat_defender = {
+                        leader? = { has_trait = leader_trait_msi_destiny_legend_mage_general }
+                    }
+                }
+            }
+            if = {
+                limit = {
+                    any_ground_combat_attacker = {
+                        leader? = { has_trait = leader_trait_msi_destiny_legend_mage_general }
+                    }
+                }
+                random = {
+                    chance = 50
+                    random_ground_combat_defender = {
+                        remove_army = yes
+                    }
+                }
+            }
+            if = {
+                limit = {
+                    any_ground_combat_defender = {
+                        leader? = { has_trait = leader_trait_msi_destiny_legend_mage_general }
+                    }
+                }
+                random = {
+                    chance = 50
+                    random_ground_combat_attacker = {
+                        remove_army = yes
+                    }
+                }
+            }
+            carrier_event = {
+                id = msi_dsai_magic.12
+                days = 10
+            }
+        }
+        else = {
+            remove_planet_flag = msi_dsai_magic_general_combat_tick
         }
     }
 }

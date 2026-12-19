@@ -715,16 +715,21 @@ country_event = {
 		set_country_flag = msi_dsai_galactic_asceticism_started
 
 		# 开局人口固定为 1200
-		while = {
-			limit = { pop_amount > 1200 }
-			random_owned_pop_group = {
-				remove_pop_amount = 100
+		# 参照原版 01_start_of_game_effects 的开局人口写法：while 必须在星球作用域内，
+		# create_pop_group / random_owned_pop_group 都作用于当前星球；原先放在国家作用域
+		# 会报 “Wrong scope for effect 'create_pop_group'”，且循环条件永远不满足时可能空转。
+		capital_scope = {
+			while = {
+				limit = { pop_amount > 1200 }
+				random_owned_pop_group = {
+					remove_pop_amount = 100
+				}
 			}
-		}
-		while = {
-			limit = { pop_amount < 1200 }
-			create_pop_group = {
-				species = owner_main_species
+			while = {
+				limit = { pop_amount < 1200 }
+				create_pop_group = {
+					species = owner_main_species
+				}
 			}
 		}
 

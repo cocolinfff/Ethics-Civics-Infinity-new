@@ -976,23 +976,30 @@ carrier_event = {
 }
 
 # 四时奈钵（星舰文明）：首都方舟进入新星系时重置五年期限
-# 触发源：on_entering_system；作用域：this = 进入星系的舰船，from = 星系
-ship_event = {
+# 触发源：on_entering_system_fleet；作用域：this = 进入星系的舰队，from = 星系
+fleet_event = {
 	id = msi_dsai.28
 	hide_window = yes
 	is_triggered_only = yes
 
 	trigger = {
 		days_passed >= 1
+		# 先用最便宜的国家作用域条件（是否星舰文明、是否持有四时奈钵理念）挡住绝大多数舰队，
+		# 再做 is_arkship_fleet 与首都方舟舰队比对，避免每次舰队入系都遍历舰船。
 		owner = {
+			is_nomadic = yes
 			OR = {
 				has_valid_civic = civic_four_seasons_nabo
 				has_valid_civic = civic_four_seasons_nabo_corporate
 			}
-			is_nomadic = yes
+		}
+		is_arkship_fleet = yes
+		owner = {
 			capital_scope = {
 				ship? = {
-					is_same_value = root
+					fleet = {
+						is_same_value = root
+					}
 				}
 			}
 		}

@@ -3957,3 +3957,145 @@ msi_dsai_self_revolution_start_effect = {
 		}
 	}
 }
+
+
+# ============================================================================
+# 魔法世界 / 奥术神座：九大学派与命定特质的事件辅助效果（msi_dsai）
+# ============================================================================
+
+# 守密人（leader_trait_msi_destiny_secret_keeper）：
+# 每完成一处考古遗址或星界裂隙探索，永久叠加一层自身每月凝聚力产出。
+# 作用域：this = 领袖
+msi_dsai_secret_keeper_add_site_effect = {
+	if = {
+		limit = { NOT = { is_variable_set = msi_dsai_secret_keeper_sites } }
+		set_variable = {
+			which = msi_dsai_secret_keeper_sites
+			value = 0
+		}
+	}
+	change_variable = {
+		which = msi_dsai_secret_keeper_sites
+		value = 1
+	}
+}
+
+# 死灵专精（指挥官舰队）：击杀太空兽群后使其复生并归己方控制。
+# 照原版 necroids.300（虫草工蜂理念）的复生流程。
+# 作用域：root = 击杀方国家，from = 被击杀方国家，fromfrom = 击杀方舰船，
+#         fromfromfrom = 被击杀舰船
+msi_dsai_necromancy_reanimate_fauna_effect = {
+	fromfrom = {
+		if = {
+			limit = {
+				has_component = "SUBSPACE_DRIVE"
+			}
+			solar_system = {
+				if = {
+					limit = {
+						any_ship_in_system = {
+							exists = owner
+							owner = {
+								is_same_value = root
+							}
+							is_ship_class = shipclass_military
+							NOT = { has_component = "SUBSPACE_DRIVE" }
+						}
+					}
+					random_ship_in_system = {
+						limit = {
+							exists = owner
+							owner = {
+								is_same_value = root
+							}
+							is_ship_class = shipclass_military
+							NOT = { has_component = "SUBSPACE_DRIVE" }
+						}
+						fleet = {
+							save_event_target_as = reanimating_fleet
+						}
+					}
+				}
+				else = {
+					create_fleet = {
+						effect = {
+							set_owner = root
+							save_event_target_as = reanimating_fleet
+							set_location = prev
+						}
+					}
+				}
+			}
+		}
+		else = {
+			fleet = {
+				save_event_target_as = reanimating_fleet
+			}
+		}
+	}
+	fromfromfrom = {
+		reanimate_space_fauna = {
+			fleet = event_target:reanimating_fleet
+		}
+	}
+}
+
+# 死灵专精（科学船）：完成考古遗址时，在遗址星球生成稀有文物矿藏。
+# 照原版 ancrel.15050 的矿藏生成流程。
+# 作用域：this = 科学船舰队（on_arch_site_finished），from = 考古遗址
+msi_dsai_necromancy_artifact_deposit_effect = {
+	leader = {
+		save_event_target_as = archaeologist_leader
+	}
+	if = {
+		limit = {
+			from = {
+				planet = {
+					colonizable_planet = no
+					is_terraforming_candidate = no
+					OR = {
+						has_deposit_for = shipclass_research_station
+						has_deposit = no
+					}
+				}
+			}
+		}
+		from = {
+			planet = {
+				inline_script = {
+					script = deposits/minor_artifacts_randomiser
+					TYPE = research
+				}
+			}
+		}
+	}
+	else_if = {
+		limit = {
+			from = {
+				planet = {
+					colonizable_planet = no
+					is_terraforming_candidate = no
+					has_deposit_for = shipclass_mining_station
+				}
+			}
+		}
+		from = {
+			planet = {
+				inline_script = {
+					script = deposits/minor_artifacts_randomiser
+					TYPE = mining
+				}
+			}
+		}
+	}
+	else = {
+		from = {
+			planet = {
+				inline_script = {
+					script = deposits/minor_artifacts_randomiser
+					TYPE = planet
+				}
+			}
+		}
+	}
+}
