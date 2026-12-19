@@ -1086,112 +1086,159 @@ country_event = {
     }
 }
 
-# 死灵专精（指挥官陆军）：击杀敌方陆军后，有 10/20/30% 概率生成一支己方不死军。
+# 死灵专精（行政官/指挥官内阁或指挥官陆军）：击杀敌方陆军后，
+# 有 10/20/30% 概率生成一支己方不死军。
 # on_army_killed_in_combat：this = 被击杀陆军所属国，from = 被击杀陆军，
 # fromfrom = 击杀方国家，fromfromfrom = 所在殖民地。
 country_event = {
-    id = msi_dsai_magic.10
-    hide_window = yes
-    is_triggered_only = yes
+	id = msi_dsai_magic.10
+	hide_window = yes
+	is_triggered_only = yes
 
-    trigger = {
-        exists = fromfrom
-        from = {
-            exists = species
-            species = { is_robotic = no }
-        }
-        fromfromfrom = {
-            OR = {
-                any_ground_combat_attacker = {
-                    owner = { is_same_value = root.fromfrom }
-                    leader? = {
-                        OR = {
-                            has_trait = leader_trait_msi_necromancy_commander
-                            has_trait = leader_trait_msi_necromancy_commander_2
-                            has_trait = leader_trait_msi_necromancy_commander_3
-                        }
-                    }
-                }
-                any_ground_combat_defender = {
-                    owner = { is_same_value = root.fromfrom }
-                    leader? = {
-                        OR = {
-                            has_trait = leader_trait_msi_necromancy_commander
-                            has_trait = leader_trait_msi_necromancy_commander_2
-                            has_trait = leader_trait_msi_necromancy_commander_3
-                        }
-                    }
-                }
-            }
-        }
-    }
+	trigger = {
+		exists = fromfrom
+		from = {
+			exists = species
+			species = { is_robotic = no }
+		}
+		OR = {
+			fromfromfrom = {
+				OR = {
+					any_ground_combat_attacker = {
+						owner = { is_same_value = root.fromfrom }
+						leader? = {
+							OR = {
+								has_trait = leader_trait_msi_necromancy_commander
+								has_trait = leader_trait_msi_necromancy_commander_2
+								has_trait = leader_trait_msi_necromancy_commander_3
+							}
+						}
+					}
+					any_ground_combat_defender = {
+						owner = { is_same_value = root.fromfrom }
+						leader? = {
+							OR = {
+								has_trait = leader_trait_msi_necromancy_commander
+								has_trait = leader_trait_msi_necromancy_commander_2
+								has_trait = leader_trait_msi_necromancy_commander_3
+							}
+						}
+					}
+				}
+			}
+			fromfrom = {
+				any_owned_leader = {
+					OR = {
+						is_councilor = yes
+						is_ruler = yes
+					}
+					OR = {
+						has_trait = leader_trait_msi_necromancy_official
+						has_trait = leader_trait_msi_necromancy_official_2
+						has_trait = leader_trait_msi_necromancy_official_3
+						has_trait = leader_trait_msi_necromancy_commander
+						has_trait = leader_trait_msi_necromancy_commander_2
+						has_trait = leader_trait_msi_necromancy_commander_3
+					}
+				}
+			}
+		}
+	}
 
-    immediate = {
-        if = {
-            limit = {
-                fromfromfrom = {
-                    OR = {
-                        any_ground_combat_attacker = {
-                            owner = { is_same_value = root.fromfrom }
-                            leader? = { has_trait = leader_trait_msi_necromancy_commander_3 }
-                        }
-                        any_ground_combat_defender = {
-                            owner = { is_same_value = root.fromfrom }
-                            leader? = { has_trait = leader_trait_msi_necromancy_commander_3 }
-                        }
-                    }
-                }
-            }
-            random = {
-                chance = 30
-                fromfromfrom = {
-                    create_army = {
-                        owner = root.fromfrom
-                        type = undead_army
-                        species = root.from.species
-                    }
-                }
-            }
-        }
-        else_if = {
-            limit = {
-                fromfromfrom = {
-                    OR = {
-                        any_ground_combat_attacker = {
-                            owner = { is_same_value = root.fromfrom }
-                            leader? = { has_trait = leader_trait_msi_necromancy_commander_2 }
-                        }
-                        any_ground_combat_defender = {
-                            owner = { is_same_value = root.fromfrom }
-                            leader? = { has_trait = leader_trait_msi_necromancy_commander_2 }
-                        }
-                    }
-                }
-            }
-            random = {
-                chance = 20
-                fromfromfrom = {
-                    create_army = {
-                        owner = root.fromfrom
-                        type = undead_army
-                        species = root.from.species
-                    }
-                }
-            }
-        }
-        else = {
-            random = {
-                chance = 10
-                fromfromfrom = {
-                    create_army = {
-                        owner = root.fromfrom
-                        type = undead_army
-                        species = root.from.species
-                    }
-                }
-            }
-        }
-    }
+	immediate = {
+		if = {
+			limit = {
+				OR = {
+					fromfromfrom = {
+						OR = {
+							any_ground_combat_attacker = {
+								owner = { is_same_value = root.fromfrom }
+								leader? = { has_trait = leader_trait_msi_necromancy_commander_3 }
+							}
+							any_ground_combat_defender = {
+								owner = { is_same_value = root.fromfrom }
+								leader? = { has_trait = leader_trait_msi_necromancy_commander_3 }
+							}
+						}
+					}
+					fromfrom = {
+						any_owned_leader = {
+							OR = {
+								is_councilor = yes
+								is_ruler = yes
+							}
+							OR = {
+								has_trait = leader_trait_msi_necromancy_official_3
+								has_trait = leader_trait_msi_necromancy_commander_3
+							}
+						}
+					}
+				}
+			}
+			random = {
+				chance = 30
+				fromfromfrom = {
+					create_army = {
+						owner = root.fromfrom
+						type = undead_army
+						species = root.from.species
+					}
+				}
+			}
+		}
+		else_if = {
+			limit = {
+				OR = {
+					fromfromfrom = {
+						OR = {
+							any_ground_combat_attacker = {
+								owner = { is_same_value = root.fromfrom }
+								leader? = { has_trait = leader_trait_msi_necromancy_commander_2 }
+							}
+							any_ground_combat_defender = {
+								owner = { is_same_value = root.fromfrom }
+								leader? = { has_trait = leader_trait_msi_necromancy_commander_2 }
+							}
+						}
+					}
+					fromfrom = {
+						any_owned_leader = {
+							OR = {
+								is_councilor = yes
+								is_ruler = yes
+							}
+							OR = {
+								has_trait = leader_trait_msi_necromancy_official_2
+								has_trait = leader_trait_msi_necromancy_commander_2
+							}
+						}
+					}
+				}
+			}
+			random = {
+				chance = 20
+				fromfromfrom = {
+					create_army = {
+						owner = root.fromfrom
+						type = undead_army
+						species = root.from.species
+					}
+				}
+			}
+		}
+		else = {
+			random = {
+				chance = 10
+				fromfromfrom = {
+					create_army = {
+						owner = root.fromfrom
+						type = undead_army
+						species = root.from.species
+					}
+				}
+			}
+		}
+	}
 }
 
 # 命定特质「传奇法师（将军）」：地面战斗开始时启动每 10 天一次的秒杀判定。

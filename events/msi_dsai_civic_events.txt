@@ -628,16 +628,7 @@ country_event = {
 					}
 				}
 			}
-			else_if = {
-				limit = {
-					any_country = {
-						is_country_type = default
-						NOT = { is_same_value = root }
-						NOT = { has_valid_civic = civic_aphasia }
-						NOT = { has_country_flag = msi_dsai_aphasia_infected }
-						has_communications = root
-					}
-				}
+			else = {
 				random_country = {
 					limit = {
 						is_country_type = default
@@ -1047,6 +1038,72 @@ country_event = {
 		name = msi_dsai_self_revolution.1.a
 		hidden_effect = {
 			msi_dsai_self_revolution_start_effect = yes
+		}
+	}
+}
+
+# 恩膏（civic_anointing）：每月按祭司岗位数挂载隐藏修正，避免持续扫描全帝国岗位。
+# 触发源：on_game_start_country、on_post_government_changed、on_monthly_pulse_country
+# 作用域：this = country
+country_event = {
+	id = msi_dsai.29
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		OR = {
+			has_valid_civic = civic_anointing
+			has_modifier = msi_dsai_anointing_priest_bonus
+		}
+	}
+
+	immediate = {
+		if = {
+			limit = { has_modifier = msi_dsai_anointing_priest_bonus }
+			remove_modifier = msi_dsai_anointing_priest_bonus
+		}
+		if = {
+			limit = {
+				has_valid_civic = civic_anointing
+				has_monthly_income = {
+					resource = food
+					value > 0
+				}
+			}
+			add_modifier = {
+				modifier = msi_dsai_anointing_priest_bonus
+				multiplier = value:msi_dsai_anointing_priest_count
+			}
+		}
+	}
+}
+
+# 君臣夫妻论（civic_marital_governance）：每月按精英人口挂载专家岗位效率修正。
+# 触发源：on_game_start_country、on_post_government_changed、on_monthly_pulse_country
+# 作用域：this = country
+country_event = {
+	id = msi_dsai.30
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		OR = {
+			has_valid_civic = civic_marital_governance
+			has_modifier = msi_dsai_marital_ruler_bonus
+		}
+	}
+
+	immediate = {
+		if = {
+			limit = { has_modifier = msi_dsai_marital_ruler_bonus }
+			remove_modifier = msi_dsai_marital_ruler_bonus
+		}
+		if = {
+			limit = { has_valid_civic = civic_marital_governance }
+			add_modifier = {
+				modifier = msi_dsai_marital_ruler_bonus
+				multiplier = value:msi_dsai_ruler_pops_per_100
+			}
 		}
 	}
 }
