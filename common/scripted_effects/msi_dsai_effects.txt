@@ -4099,3 +4099,185 @@ msi_dsai_necromancy_artifact_deposit_effect = {
 		}
 	}
 }
+
+# ============================================================
+# 失语症 / 语言解离症传播
+#   失语症来源（持有 civic_aphasia）向接壤国家、附属国、宗主国、同联邦国家传播失语症；
+#   被失语症或语言解离症感染的其它国家继续向同等关系国家传播语言解离症（失语症效果的一半）。
+#   关闭边境（任一方向）阻断传播；两种病症均持续 5 年，修正自动到期。
+# ============================================================
+# 目标国家获得失语症（持续 5 年）；作用域：this = 被传播国家，root = 来源国家
+msi_dsai_aphasia_spread_full_effect = {
+	# 失语症比语言解离症严重：若目标已有语言解离症，先移除再挂失语症
+	if = {
+		limit = { has_modifier = msi_dsai_language_dissociation_debuff }
+		remove_modifier = msi_dsai_language_dissociation_debuff
+	}
+	if = {
+		limit = { NOT = { has_modifier = msi_dsai_aphasia_debuff } }
+		add_modifier = {
+			modifier = msi_dsai_aphasia_debuff
+			years = 5
+		}
+		if = {
+			limit = {
+				is_ai = no
+				exists = root.capital_scope
+			}
+			create_message = {
+				type = MESSAGE_APHASIA_SPREAD
+				localization = MESSAGE_APHASIA_SPREAD_DESC
+				days = 30
+				target = root.capital_scope
+				variable = {
+					type = name
+					localization = COUNTRY
+					scope = root
+				}
+			}
+		}
+	}
+}
+
+# 目标国家获得语言解离症（持续 5 年）；作用域：this = 被传播国家，root = 来源国家
+msi_dsai_aphasia_spread_language_effect = {
+	if = {
+		limit = {
+			NOT = { has_modifier = msi_dsai_aphasia_debuff }
+			NOT = { has_modifier = msi_dsai_language_dissociation_debuff }
+		}
+		add_modifier = {
+			modifier = msi_dsai_language_dissociation_debuff
+			years = 5
+		}
+		if = {
+			limit = {
+				is_ai = no
+				exists = root.capital_scope
+			}
+			create_message = {
+				type = MESSAGE_LANGUAGE_DISSOCIATION_SPREAD
+				localization = MESSAGE_LANGUAGE_DISSOCIATION_SPREAD_DESC
+				days = 30
+				target = root.capital_scope
+				variable = {
+					type = name
+					localization = COUNTRY
+					scope = root
+				}
+			}
+		}
+	}
+}
+
+# 失语症来源向全部接壤国家 / 附属国 / 宗主国 / 同联邦国家传播失语症
+# 作用域：this = 来源国家，root = 来源国家
+msi_dsai_aphasia_spread_full_all_effect = {
+	every_neighbor_country = {
+		limit = {
+			is_country_type = default
+			NOT = { is_same_value = root }
+			NOT = { has_valid_civic = civic_aphasia }
+			NOT = { has_modifier = msi_dsai_aphasia_debuff }
+			NOT = { has_closed_borders = root }
+			root = { NOT = { has_closed_borders = prev } }
+		}
+		msi_dsai_aphasia_spread_full_effect = yes
+	}
+	every_subject = {
+		limit = {
+			is_country_type = default
+			NOT = { is_same_value = root }
+			NOT = { has_valid_civic = civic_aphasia }
+			NOT = { has_modifier = msi_dsai_aphasia_debuff }
+			NOT = { has_closed_borders = root }
+			root = { NOT = { has_closed_borders = prev } }
+		}
+		msi_dsai_aphasia_spread_full_effect = yes
+	}
+	if = {
+		limit = { exists = overlord }
+		overlord = {
+			if = {
+				limit = {
+					is_country_type = default
+					NOT = { is_same_value = root }
+					NOT = { has_valid_civic = civic_aphasia }
+					NOT = { has_modifier = msi_dsai_aphasia_debuff }
+					NOT = { has_closed_borders = root }
+					root = { NOT = { has_closed_borders = prev } }
+				}
+				msi_dsai_aphasia_spread_full_effect = yes
+			}
+		}
+	}
+	every_federation_ally = {
+		limit = {
+			is_country_type = default
+			NOT = { is_same_value = root }
+			NOT = { has_valid_civic = civic_aphasia }
+			NOT = { has_modifier = msi_dsai_aphasia_debuff }
+			NOT = { has_closed_borders = root }
+			root = { NOT = { has_closed_borders = prev } }
+		}
+		msi_dsai_aphasia_spread_full_effect = yes
+	}
+}
+
+# 被传播国家向全部接壤国家 / 附属国 / 宗主国 / 同联邦国家传播语言解离症
+# 作用域：this = 来源国家，root = 来源国家
+msi_dsai_aphasia_spread_language_all_effect = {
+	every_neighbor_country = {
+		limit = {
+			is_country_type = default
+			NOT = { is_same_value = root }
+			NOT = { has_valid_civic = civic_aphasia }
+			NOT = { has_modifier = msi_dsai_aphasia_debuff }
+			NOT = { has_modifier = msi_dsai_language_dissociation_debuff }
+			NOT = { has_closed_borders = root }
+			root = { NOT = { has_closed_borders = prev } }
+		}
+		msi_dsai_aphasia_spread_language_effect = yes
+	}
+	every_subject = {
+		limit = {
+			is_country_type = default
+			NOT = { is_same_value = root }
+			NOT = { has_valid_civic = civic_aphasia }
+			NOT = { has_modifier = msi_dsai_aphasia_debuff }
+			NOT = { has_modifier = msi_dsai_language_dissociation_debuff }
+			NOT = { has_closed_borders = root }
+			root = { NOT = { has_closed_borders = prev } }
+		}
+		msi_dsai_aphasia_spread_language_effect = yes
+	}
+	if = {
+		limit = { exists = overlord }
+		overlord = {
+			if = {
+				limit = {
+					is_country_type = default
+					NOT = { is_same_value = root }
+					NOT = { has_valid_civic = civic_aphasia }
+					NOT = { has_modifier = msi_dsai_aphasia_debuff }
+					NOT = { has_modifier = msi_dsai_language_dissociation_debuff }
+					NOT = { has_closed_borders = root }
+					root = { NOT = { has_closed_borders = prev } }
+				}
+				msi_dsai_aphasia_spread_language_effect = yes
+			}
+		}
+	}
+	every_federation_ally = {
+		limit = {
+			is_country_type = default
+			NOT = { is_same_value = root }
+			NOT = { has_valid_civic = civic_aphasia }
+			NOT = { has_modifier = msi_dsai_aphasia_debuff }
+			NOT = { has_modifier = msi_dsai_language_dissociation_debuff }
+			NOT = { has_closed_borders = root }
+			root = { NOT = { has_closed_borders = prev } }
+		}
+		msi_dsai_aphasia_spread_language_effect = yes
+	}
+}

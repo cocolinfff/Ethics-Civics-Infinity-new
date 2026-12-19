@@ -556,8 +556,10 @@ country_event = {
 	}
 }
 
-# 失语症（civic_aphasia）：
-# 每年同步自身修正，并向接壤或已建交的国家随机传播 1 个。
+# 失语症（civic_aphasia）与语言解离症：
+# 失语症来源（持有 civic_aphasia）每年向接壤国家、附属国、宗主国、同联邦国家传播失语症；
+# 被失语症 / 语言解离症感染的其它国家每年向同等关系国家传播语言解离症（失语症效果的一半）。
+# 任一方向关闭边境均阻断传播；两种病症均持续 5 年，修正到期自动移除。
 # 触发源：on_yearly_pulse_country
 # 作用域：this = country
 country_event = {
@@ -568,20 +570,16 @@ country_event = {
 	trigger = {
 		OR = {
 			has_valid_civic = civic_aphasia
-			has_country_flag = msi_dsai_aphasia_infected
 			has_modifier = msi_dsai_aphasia_debuff
+			has_modifier = msi_dsai_language_dissociation_debuff
 		}
 	}
 
 	immediate = {
-		# 自己：持有理念或被传播时保证挂着修正；两者都没有则摘除
+		# 持有理念的国家：记录理念来源标记，保证失语症永久挂载，并移除语言解离症
 		if = {
-			limit = {
-				OR = {
-					has_valid_civic = civic_aphasia
-					has_country_flag = msi_dsai_aphasia_infected
-				}
-			}
+			limit = { has_valid_civic = civic_aphasia }
+			set_country_flag = msi_dsai_aphasia_from_civic
 			if = {
 				limit = { NOT = { has_modifier = msi_dsai_aphasia_debuff } }
 				add_modifier = {
@@ -589,61 +587,43 @@ country_event = {
 					days = -1
 				}
 			}
+			if = {
+				limit = { has_modifier = msi_dsai_language_dissociation_debuff }
+				remove_modifier = msi_dsai_language_dissociation_debuff
+			}
 		}
 		else = {
+			# 失去理念：移除由理念来源挂载的永久失语症；限时传染状态保持到 5 年结束
 			if = {
-				limit = { has_modifier = msi_dsai_aphasia_debuff }
-				remove_modifier = msi_dsai_aphasia_debuff
+				limit = { has_country_flag = msi_dsai_aphasia_from_civic }
+				remove_country_flag = msi_dsai_aphasia_from_civic
+				if = {
+					limit = { has_modifier = msi_dsai_aphasia_debuff }
+					remove_modifier = msi_dsai_aphasia_debuff
+				}
 			}
 		}
 
-		# 传播：优先接壤国家，没有则找已建交国家，每年随机 1 个
+		# 清理旧版本的永久传播标记
 		if = {
+			limit = { has_country_flag = msi_dsai_aphasia_infected }
+			remove_country_flag = msi_dsai_aphasia_infected
+		}
+
+		# 失语症来源向各关系国家传播失语症
+		if = {
+			limit = { has_valid_civic = civic_aphasia }
+			msi_dsai_aphasia_spread_full_all_effect = yes
+		}
+		# 已感染国家向其它未感染的关系国家传播语言解离症
+		else_if = {
 			limit = {
 				OR = {
-					has_valid_civic = civic_aphasia
-					has_country_flag = msi_dsai_aphasia_infected
+					has_modifier = msi_dsai_aphasia_debuff
+					has_modifier = msi_dsai_language_dissociation_debuff
 				}
 			}
-			if = {
-				limit = {
-					any_neighbor_country = {
-						is_country_type = default
-						NOT = { is_same_value = root }
-						NOT = { has_valid_civic = civic_aphasia }
-						NOT = { has_country_flag = msi_dsai_aphasia_infected }
-					}
-				}
-				random_neighbor_country = {
-					limit = {
-						is_country_type = default
-						NOT = { is_same_value = root }
-						NOT = { has_valid_civic = civic_aphasia }
-						NOT = { has_country_flag = msi_dsai_aphasia_infected }
-					}
-					set_country_flag = msi_dsai_aphasia_infected
-					add_modifier = {
-						modifier = msi_dsai_aphasia_debuff
-						days = -1
-					}
-				}
-			}
-			else = {
-				random_country = {
-					limit = {
-						is_country_type = default
-						NOT = { is_same_value = root }
-						NOT = { has_valid_civic = civic_aphasia }
-						NOT = { has_country_flag = msi_dsai_aphasia_infected }
-						has_communications = root
-					}
-					set_country_flag = msi_dsai_aphasia_infected
-					add_modifier = {
-						modifier = msi_dsai_aphasia_debuff
-						days = -1
-					}
-				}
-			}
+			msi_dsai_aphasia_spread_language_all_effect = yes
 		}
 	}
 }
@@ -660,29 +640,36 @@ country_event = {
 		OR = {
 			has_valid_civic = civic_aphasia
 			has_modifier = msi_dsai_aphasia_debuff
+			has_modifier = msi_dsai_language_dissociation_debuff
+			has_country_flag = msi_dsai_aphasia_from_civic
 		}
 	}
 
 	immediate = {
 		if = {
-			limit = {
-				OR = {
-					has_valid_civic = civic_aphasia
-					has_country_flag = msi_dsai_aphasia_infected
-				}
+			limit = { has_valid_civic = civic_aphasia }
+			set_country_flag = msi_dsai_aphasia_from_civic
+			if = {
+				limit = { has_modifier = msi_dsai_language_dissociation_debuff }
+				remove_modifier = msi_dsai_language_dissociation_debuff
 			}
 			if = {
-				limit = { NOT = { has_modifier = msi_dsai_aphasia_debuff } }
-				add_modifier = {
-					modifier = msi_dsai_aphasia_debuff
-					days = -1
-				}
+				limit = { has_modifier = msi_dsai_aphasia_debuff }
+				remove_modifier = msi_dsai_aphasia_debuff
+			}
+			add_modifier = {
+				modifier = msi_dsai_aphasia_debuff
+				days = -1
 			}
 		}
 		else = {
 			if = {
-				limit = { has_modifier = msi_dsai_aphasia_debuff }
-				remove_modifier = msi_dsai_aphasia_debuff
+				limit = { has_country_flag = msi_dsai_aphasia_from_civic }
+				remove_country_flag = msi_dsai_aphasia_from_civic
+				if = {
+					limit = { has_modifier = msi_dsai_aphasia_debuff }
+					remove_modifier = msi_dsai_aphasia_debuff
+				}
 			}
 		}
 	}
