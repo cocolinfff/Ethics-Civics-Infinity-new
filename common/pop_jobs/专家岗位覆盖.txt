@@ -2864,3 +2864,160 @@ roboticist = {
     }
 
 }
+
+#医疗工作者
+healthcare = {
+    category = specialist
+
+    swappable_data = {
+        default = {
+            condition_string = SPECIALIST_JOB_TRIGGER
+            building_icon = building_medical_2
+        }
+        # 基因组研究员
+        swap_type = {
+            trigger = {
+                healthcare_is_genomic_researcher_trigger = yes
+            }
+            name = genomic_researcher
+            desc = genomic_researcher
+            icon = genomic_researcher
+            building_icon = building_genomic_facility
+            condition_string = SPECIALIST_JOB_TRIGGER
+            weight = 10
+        }
+    }
+
+    tags = { pop_growth pop_assembly amenities }
+
+    possible_pre_triggers = {
+        has_owner = yes
+        is_being_purged = no
+        is_being_assimilated = no
+        is_sapient = yes
+    }
+
+    possible_precalc = can_fill_specialist_job
+
+    resources = {
+        category = planet_doctors
+        # 基础维护费
+        upkeep = {
+            consumer_goods = 1
+        }
+        # 岗位切换：基因组研究员
+        produces = {
+            trigger = {
+                colony? = {
+                    healthcare_is_genomic_researcher_trigger = yes
+                }
+            }
+            society_research = 1.75
+        }
+        produces = {
+            trigger = {
+                colony? = {
+                    healthcare_is_genomic_researcher_trigger = yes
+                }
+                owner? = { has_completed_genetic_situation = yes }
+            }
+            society_research = 1.75
+        }
+        upkeep = {
+            trigger = {
+                colony? = {
+                    healthcare_is_genomic_researcher_trigger = yes
+                }
+            }
+            consumer_goods = 2
+        }
+    }
+
+    inline_script = "output/healthcare_triggered_modifiers"
+
+    inline_script = "output/genomic_triggered_modifiers"
+
+
+    # 医疗企业（civic_private_healthcare_corporate）：私人医疗——每 100 医务工作者 +200 舒适度
+    triggered_planet_modifier = {
+        potential = {
+            owner? = {
+                has_valid_civic = civic_private_healthcare_corporate
+                has_policy_flag = private_healthcare
+            }
+        }
+        planet_amenities_add = 200
+        mult = value:scripted_modifier_mult|MODIFIER|pop_job_amenities_mult|
+    }
+
+    # 医疗企业：私人医疗——使精英岗位效率 +5%
+    triggered_planet_modifier = {
+        potential = {
+            owner? = {
+                has_valid_civic = civic_private_healthcare_corporate
+                has_policy_flag = private_healthcare
+            }
+        }
+        pop_cat_ruler_bonus_workforce_mult = 0.05
+    }
+
+    weight = {
+        weight = @high_prio_specialist_job_weight
+        mult = value:scripted_modifier_job_weight_mult|MODIFIER|pop_job_amenities_mult|
+        modifier = {
+            factor = 0.2
+            has_citizenship_rights = no
+            NOT = { has_trait = trait_mechanical }
+        }
+        modifier = {
+            factor = 0.1
+            can_take_servant_job = yes
+        }
+        modifier = {
+            factor = 2
+            owner = { has_valid_civic = civic_private_healthcare_corporate }
+        }
+        modifier = {
+            factor = 1.5
+            colony = {
+                has_branch_office = yes
+                branch_office_owner = {
+                    has_valid_civic = civic_private_healthcare_corporate
+                }
+            }
+        }
+        modifier = {
+            factor = 0.5
+            is_enslaved = yes
+            has_slavery_type = { type = slavery_indentured }
+        }
+        modifier = {
+            factor = 10
+            colony = {
+                healthcare_is_genomic_researcher_trigger = yes
+            }
+        }
+        modifier = {
+            factor = 5
+            colony = {
+                free_amenities < 0
+                has_available_jobs = healthcare
+            }
+        }
+    }
+
+    leader_background_class_weight = {
+        scientist = @leader_background_class_match
+    }
+
+    leader_background_ethic_weight = {
+        ethic_pacifist = @leader_background_ethic_match
+        ethic_materialist = {
+            base = 0
+            modifier = {
+                add = @leader_background_ethic_match
+                healthcare_is_genomic_researcher_trigger = yes
+            }
+        }
+    }
+}
