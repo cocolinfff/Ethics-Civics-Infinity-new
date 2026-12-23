@@ -1,0 +1,47 @@
+# Ship scope. A second pulse from either variant refreshes the same 42-day effect.
+msi_dsai_disjunction_apply = {
+	if = {
+		limit = { has_modifier = msi_dsai_disjunction_field }
+		remove_modifier = msi_dsai_disjunction_field
+	}
+	add_modifier = {
+		modifier = msi_dsai_disjunction_field
+		days = 42
+	}
+}
+
+# on_hit scopes: THIS is the primary target, FROM is the firing ship.
+# In every_ship_in_system PREV is the system and PREVPREV is the impact ship.
+msi_dsai_disjunction_pulse = {
+	if = {
+		limit = { exists = this }
+		msi_dsai_disjunction_apply = yes
+		if = {
+			limit = { exists = from.owner exists = solar_system }
+			solar_system = {
+				every_ship_in_system = {
+					limit = {
+						NOT = { is_same_value = prevprev }
+						exists = owner
+						NOT = { is_same_value = from }
+						distance = {
+							source = prevprev
+							same_solar_system = yes
+							max_distance <= $RADIUS$
+						}
+						owner = {
+							NOT = { is_same_value = from.owner }
+							OR = {
+								is_same_value = prevprevprev.owner
+								is_hostile = from.owner
+								is_at_war_with = from.owner
+								from.owner = { is_hostile = prev }
+							}
+						}
+					}
+					msi_dsai_disjunction_apply = yes
+				}
+			}
+		}
+	}
+}
