@@ -359,6 +359,12 @@ decision_msi_dsai_wandering_planet_settle = {
 					merge_pops = yes
 					destroy_colony = yes
 				}
+				# 停泊后的遗落星球不再保留军用行星防卫区划 deposit：
+				# 它不是普通行星地产，也不应继续给国家提供 shipsize_wandering_planet_* 加成。
+				while = {
+					limit = { has_deposit = msi_dsai_deposit_wandering_military }
+					remove_deposit = msi_dsai_deposit_wandering_military
+				}
 				set_planet_flag = msi_dsai_wandering_settled
 			}
 			# 摧毁方舟舰队
@@ -463,5 +469,108 @@ decision_msi_dsai_ms_transfer_planet = {
 
 	ai_weight = {
 		weight = 0
+	}
+}
+
+# ============================================================================
+# 流浪星球：行星防卫区划 / 地下城市（均为 deposit，通过星球决议扩张）
+# count_deposits 统计同一 deposit 的份数；达到 10 后 potential 不再满足，决议自动消失。
+# ============================================================================
+
+# 扩建行星防卫区划（0 → 10）
+decision_msi_dsai_wandering_military_expand = {
+	owned_planets_only = yes
+	sound = event_administrative_work
+	icon = decision_arcology_project
+	enactment_time = 360
+
+	resources = {
+		category = decisions
+		cost = {
+			alloys = 300
+			energy = 200
+		}
+	}
+
+	potential = {
+		is_planet_class = pc_wandering_planet
+		carrier_is_type = ship
+		exists = owner
+		owner = { has_origin = origin_wandering_planet }
+		count_deposits = {
+			type = msi_dsai_deposit_wandering_military
+			count < 10
+		}
+	}
+
+	allow = {
+		owner = { NOT = { has_country_flag = msi_dsai_wandering_settling } }
+	}
+
+	effect = {
+		hidden_effect = {
+			if = {
+				limit = {
+					count_deposits = {
+						type = msi_dsai_deposit_wandering_military
+						count < 10
+					}
+				}
+				add_deposit = msi_dsai_deposit_wandering_military
+			}
+		}
+	}
+
+	ai_weight = {
+		weight = 20
+	}
+}
+
+# 扩建地下城市（沿用原有的 d_underground_city deposit，总数上限 10）
+decision_msi_dsai_wandering_underground_expand = {
+	owned_planets_only = yes
+	sound = event_administrative_work
+	icon = decision_arcology_project
+	enactment_time = 360
+
+	resources = {
+		category = decisions
+		cost = {
+			minerals = 300
+			energy = 200
+		}
+	}
+
+	potential = {
+		is_planet_class = pc_wandering_planet
+		carrier_is_type = ship
+		exists = owner
+		owner = { has_origin = origin_wandering_planet }
+		count_deposits = {
+			type = d_underground_city
+			count < 10
+		}
+	}
+
+	allow = {
+		owner = { NOT = { has_country_flag = msi_dsai_wandering_settling } }
+	}
+
+	effect = {
+		hidden_effect = {
+			if = {
+				limit = {
+					count_deposits = {
+						type = d_underground_city
+						count < 10
+					}
+				}
+				add_deposit = d_underground_city
+			}
+		}
+	}
+
+	ai_weight = {
+		weight = 20
 	}
 }
