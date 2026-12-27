@@ -1,0 +1,802 @@
+# 仅通过 on_army_recruited 使用。作用域为刚招募的陆军。
+# 1..217 仅战斗法师，218..443 共用，444..660 仅魔导机兵。
+# 号段是存档中的稳定身份，和本地化键的名册编号分开。旧条目勿重新排序。
+msi_dsai_arcane_army_name = {
+    save_event_target_as = msi_dsai_arcane_recruit
+    if = {
+        limit = { army_type = mage_army }
+        msi_dsai_arcane_name_draw = { FIRST = 1 MAX = 443.999 LAST = 443 TRIES = 449 }
+    }
+    else_if = {
+        limit = { army_type = magitech_army }
+        msi_dsai_arcane_name_draw = { FIRST = 218 MAX = 660.999 LAST = 660 TRIES = 449 }
+    }
+}
+
+# 常态只查一个随机候选。碰撞时先重抽六次，再环绕检索一整圈。
+# 只在在役陆军上保留一个编号。所属国改变、战损和解散均无须清理事件。
+msi_dsai_arcane_name_draw = {
+    set_variable_to_random_value = { which = msi_dsai_arcane_pick min = $FIRST$ max = $MAX$ }
+    floor_variable = msi_dsai_arcane_pick
+    set_variable = { which = msi_dsai_arcane_skips value = 0 }
+    while = {
+        limit = {
+            check_variable = { which = msi_dsai_arcane_skips value < $TRIES$ }
+            owner = {
+                any_owned_army = {
+                    is_variable_set = msi_dsai_arcane_name_id
+                    check_variable = { which = msi_dsai_arcane_name_id value = event_target:msi_dsai_arcane_recruit.msi_dsai_arcane_pick }
+                }
+            }
+        }
+        change_variable = { which = msi_dsai_arcane_skips value = 1 }
+        if = {
+            limit = { check_variable = { which = msi_dsai_arcane_skips value <= 6 } }
+            set_variable_to_random_value = { which = msi_dsai_arcane_pick min = $FIRST$ max = $MAX$ }
+            floor_variable = msi_dsai_arcane_pick
+        }
+        else = {
+            change_variable = { which = msi_dsai_arcane_pick value = 1 }
+            if = {
+                limit = { check_variable = { which = msi_dsai_arcane_pick value > $LAST$ } }
+                set_variable = { which = msi_dsai_arcane_pick value = $FIRST$ }
+            }
+        }
+    }
+    # 全部在役时保留游戏生成的番号，避免覆盖旧单位或反复抽取。
+    if = {
+        limit = { check_variable = { which = msi_dsai_arcane_skips value < $TRIES$ } }
+        set_variable = { which = msi_dsai_arcane_name_id value = msi_dsai_arcane_pick }
+        msi_dsai_arcane_name_apply = yes
+    }
+    clear_variable = msi_dsai_arcane_skips
+    clear_variable = msi_dsai_arcane_pick
+}
+
+# 分段分派，每次只进入一组。编号对应的是上方号段，名称键对应审阅版。
+msi_dsai_arcane_name_apply = {
+    if = {
+        limit = { check_variable = { which = msi_dsai_arcane_name_id value <= 24 } }
+        if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 1 } } set_name = NAME_msi_dsai_arcane_army_001 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 2 } } set_name = NAME_msi_dsai_arcane_army_003 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 3 } } set_name = NAME_msi_dsai_arcane_army_004 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 4 } } set_name = NAME_msi_dsai_arcane_army_006 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 5 } } set_name = NAME_msi_dsai_arcane_army_009 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 6 } } set_name = NAME_msi_dsai_arcane_army_010 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 7 } } set_name = NAME_msi_dsai_arcane_army_013 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 8 } } set_name = NAME_msi_dsai_arcane_army_015 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 9 } } set_name = NAME_msi_dsai_arcane_army_017 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 10 } } set_name = NAME_msi_dsai_arcane_army_019 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 11 } } set_name = NAME_msi_dsai_arcane_army_020 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 12 } } set_name = NAME_msi_dsai_arcane_army_024 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 13 } } set_name = NAME_msi_dsai_arcane_army_025 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 14 } } set_name = NAME_msi_dsai_arcane_army_026 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 15 } } set_name = NAME_msi_dsai_arcane_army_029 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 16 } } set_name = NAME_msi_dsai_arcane_army_031 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 17 } } set_name = NAME_msi_dsai_arcane_army_032 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 18 } } set_name = NAME_msi_dsai_arcane_army_033 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 19 } } set_name = NAME_msi_dsai_arcane_army_034 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 20 } } set_name = NAME_msi_dsai_arcane_army_041 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 21 } } set_name = NAME_msi_dsai_arcane_army_053 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 22 } } set_name = NAME_msi_dsai_arcane_army_058 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 23 } } set_name = NAME_msi_dsai_arcane_army_059 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 24 } } set_name = NAME_msi_dsai_arcane_army_060 }
+    }
+    else_if = {
+        limit = { check_variable = { which = msi_dsai_arcane_name_id value <= 48 } }
+        if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 25 } } set_name = NAME_msi_dsai_arcane_army_066 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 26 } } set_name = NAME_msi_dsai_arcane_army_068 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 27 } } set_name = NAME_msi_dsai_arcane_army_073 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 28 } } set_name = NAME_msi_dsai_arcane_army_075 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 29 } } set_name = NAME_msi_dsai_arcane_army_077 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 30 } } set_name = NAME_msi_dsai_arcane_army_079 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 31 } } set_name = NAME_msi_dsai_arcane_army_080 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 32 } } set_name = NAME_msi_dsai_arcane_army_081 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 33 } } set_name = NAME_msi_dsai_arcane_army_082 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 34 } } set_name = NAME_msi_dsai_arcane_army_083 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 35 } } set_name = NAME_msi_dsai_arcane_army_086 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 36 } } set_name = NAME_msi_dsai_arcane_army_087 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 37 } } set_name = NAME_msi_dsai_arcane_army_088 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 38 } } set_name = NAME_msi_dsai_arcane_army_089 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 39 } } set_name = NAME_msi_dsai_arcane_army_090 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 40 } } set_name = NAME_msi_dsai_arcane_army_092 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 41 } } set_name = NAME_msi_dsai_arcane_army_094 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 42 } } set_name = NAME_msi_dsai_arcane_army_095 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 43 } } set_name = NAME_msi_dsai_arcane_army_097 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 44 } } set_name = NAME_msi_dsai_arcane_army_100 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 45 } } set_name = NAME_msi_dsai_arcane_army_101 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 46 } } set_name = NAME_msi_dsai_arcane_army_102 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 47 } } set_name = NAME_msi_dsai_arcane_army_103 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 48 } } set_name = NAME_msi_dsai_arcane_army_104 }
+    }
+    else_if = {
+        limit = { check_variable = { which = msi_dsai_arcane_name_id value <= 72 } }
+        if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 49 } } set_name = NAME_msi_dsai_arcane_army_106 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 50 } } set_name = NAME_msi_dsai_arcane_army_107 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 51 } } set_name = NAME_msi_dsai_arcane_army_108 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 52 } } set_name = NAME_msi_dsai_arcane_army_109 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 53 } } set_name = NAME_msi_dsai_arcane_army_110 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 54 } } set_name = NAME_msi_dsai_arcane_army_111 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 55 } } set_name = NAME_msi_dsai_arcane_army_112 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 56 } } set_name = NAME_msi_dsai_arcane_army_114 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 57 } } set_name = NAME_msi_dsai_arcane_army_116 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 58 } } set_name = NAME_msi_dsai_arcane_army_123 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 59 } } set_name = NAME_msi_dsai_arcane_army_125 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 60 } } set_name = NAME_msi_dsai_arcane_army_127 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 61 } } set_name = NAME_msi_dsai_arcane_army_129 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 62 } } set_name = NAME_msi_dsai_arcane_army_131 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 63 } } set_name = NAME_msi_dsai_arcane_army_134 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 64 } } set_name = NAME_msi_dsai_arcane_army_135 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 65 } } set_name = NAME_msi_dsai_arcane_army_139 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 66 } } set_name = NAME_msi_dsai_arcane_army_143 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 67 } } set_name = NAME_msi_dsai_arcane_army_144 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 68 } } set_name = NAME_msi_dsai_arcane_army_179 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 69 } } set_name = NAME_msi_dsai_arcane_army_202 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 70 } } set_name = NAME_msi_dsai_arcane_army_203 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 71 } } set_name = NAME_msi_dsai_arcane_army_207 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 72 } } set_name = NAME_msi_dsai_arcane_army_221 }
+    }
+    else_if = {
+        limit = { check_variable = { which = msi_dsai_arcane_name_id value <= 96 } }
+        if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 73 } } set_name = NAME_msi_dsai_arcane_army_222 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 74 } } set_name = NAME_msi_dsai_arcane_army_223 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 75 } } set_name = NAME_msi_dsai_arcane_army_224 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 76 } } set_name = NAME_msi_dsai_arcane_army_225 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 77 } } set_name = NAME_msi_dsai_arcane_army_226 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 78 } } set_name = NAME_msi_dsai_arcane_army_227 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 79 } } set_name = NAME_msi_dsai_arcane_army_229 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 80 } } set_name = NAME_msi_dsai_arcane_army_231 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 81 } } set_name = NAME_msi_dsai_arcane_army_232 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 82 } } set_name = NAME_msi_dsai_arcane_army_233 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 83 } } set_name = NAME_msi_dsai_arcane_army_238 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 84 } } set_name = NAME_msi_dsai_arcane_army_254 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 85 } } set_name = NAME_msi_dsai_arcane_army_256 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 86 } } set_name = NAME_msi_dsai_arcane_army_257 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 87 } } set_name = NAME_msi_dsai_arcane_army_258 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 88 } } set_name = NAME_msi_dsai_arcane_army_259 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 89 } } set_name = NAME_msi_dsai_arcane_army_260 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 90 } } set_name = NAME_msi_dsai_arcane_army_262 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 91 } } set_name = NAME_msi_dsai_arcane_army_263 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 92 } } set_name = NAME_msi_dsai_arcane_army_264 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 93 } } set_name = NAME_msi_dsai_arcane_army_265 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 94 } } set_name = NAME_msi_dsai_arcane_army_266 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 95 } } set_name = NAME_msi_dsai_arcane_army_269 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 96 } } set_name = NAME_msi_dsai_arcane_army_270 }
+    }
+    else_if = {
+        limit = { check_variable = { which = msi_dsai_arcane_name_id value <= 120 } }
+        if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 97 } } set_name = NAME_msi_dsai_arcane_army_271 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 98 } } set_name = NAME_msi_dsai_arcane_army_272 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 99 } } set_name = NAME_msi_dsai_arcane_army_274 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 100 } } set_name = NAME_msi_dsai_arcane_army_275 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 101 } } set_name = NAME_msi_dsai_arcane_army_278 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 102 } } set_name = NAME_msi_dsai_arcane_army_280 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 103 } } set_name = NAME_msi_dsai_arcane_army_281 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 104 } } set_name = NAME_msi_dsai_arcane_army_282 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 105 } } set_name = NAME_msi_dsai_arcane_army_283 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 106 } } set_name = NAME_msi_dsai_arcane_army_286 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 107 } } set_name = NAME_msi_dsai_arcane_army_289 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 108 } } set_name = NAME_msi_dsai_arcane_army_290 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 109 } } set_name = NAME_msi_dsai_arcane_army_291 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 110 } } set_name = NAME_msi_dsai_arcane_army_292 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 111 } } set_name = NAME_msi_dsai_arcane_army_293 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 112 } } set_name = NAME_msi_dsai_arcane_army_294 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 113 } } set_name = NAME_msi_dsai_arcane_army_295 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 114 } } set_name = NAME_msi_dsai_arcane_army_296 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 115 } } set_name = NAME_msi_dsai_arcane_army_297 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 116 } } set_name = NAME_msi_dsai_arcane_army_298 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 117 } } set_name = NAME_msi_dsai_arcane_army_299 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 118 } } set_name = NAME_msi_dsai_arcane_army_300 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 119 } } set_name = NAME_msi_dsai_arcane_army_301 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 120 } } set_name = NAME_msi_dsai_arcane_army_302 }
+    }
+    else_if = {
+        limit = { check_variable = { which = msi_dsai_arcane_name_id value <= 144 } }
+        if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 121 } } set_name = NAME_msi_dsai_arcane_army_303 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 122 } } set_name = NAME_msi_dsai_arcane_army_311 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 123 } } set_name = NAME_msi_dsai_arcane_army_313 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 124 } } set_name = NAME_msi_dsai_arcane_army_316 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 125 } } set_name = NAME_msi_dsai_arcane_army_317 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 126 } } set_name = NAME_msi_dsai_arcane_army_318 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 127 } } set_name = NAME_msi_dsai_arcane_army_321 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 128 } } set_name = NAME_msi_dsai_arcane_army_322 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 129 } } set_name = NAME_msi_dsai_arcane_army_324 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 130 } } set_name = NAME_msi_dsai_arcane_army_326 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 131 } } set_name = NAME_msi_dsai_arcane_army_327 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 132 } } set_name = NAME_msi_dsai_arcane_army_329 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 133 } } set_name = NAME_msi_dsai_arcane_army_330 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 134 } } set_name = NAME_msi_dsai_arcane_army_331 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 135 } } set_name = NAME_msi_dsai_arcane_army_332 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 136 } } set_name = NAME_msi_dsai_arcane_army_333 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 137 } } set_name = NAME_msi_dsai_arcane_army_336 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 138 } } set_name = NAME_msi_dsai_arcane_army_337 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 139 } } set_name = NAME_msi_dsai_arcane_army_338 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 140 } } set_name = NAME_msi_dsai_arcane_army_339 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 141 } } set_name = NAME_msi_dsai_arcane_army_341 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 142 } } set_name = NAME_msi_dsai_arcane_army_342 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 143 } } set_name = NAME_msi_dsai_arcane_army_343 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 144 } } set_name = NAME_msi_dsai_arcane_army_344 }
+    }
+    else_if = {
+        limit = { check_variable = { which = msi_dsai_arcane_name_id value <= 168 } }
+        if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 145 } } set_name = NAME_msi_dsai_arcane_army_345 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 146 } } set_name = NAME_msi_dsai_arcane_army_346 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 147 } } set_name = NAME_msi_dsai_arcane_army_347 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 148 } } set_name = NAME_msi_dsai_arcane_army_348 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 149 } } set_name = NAME_msi_dsai_arcane_army_349 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 150 } } set_name = NAME_msi_dsai_arcane_army_350 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 151 } } set_name = NAME_msi_dsai_arcane_army_351 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 152 } } set_name = NAME_msi_dsai_arcane_army_352 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 153 } } set_name = NAME_msi_dsai_arcane_army_353 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 154 } } set_name = NAME_msi_dsai_arcane_army_354 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 155 } } set_name = NAME_msi_dsai_arcane_army_356 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 156 } } set_name = NAME_msi_dsai_arcane_army_357 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 157 } } set_name = NAME_msi_dsai_arcane_army_359 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 158 } } set_name = NAME_msi_dsai_arcane_army_360 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 159 } } set_name = NAME_msi_dsai_arcane_army_361 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 160 } } set_name = NAME_msi_dsai_arcane_army_362 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 161 } } set_name = NAME_msi_dsai_arcane_army_364 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 162 } } set_name = NAME_msi_dsai_arcane_army_368 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 163 } } set_name = NAME_msi_dsai_arcane_army_369 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 164 } } set_name = NAME_msi_dsai_arcane_army_370 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 165 } } set_name = NAME_msi_dsai_arcane_army_372 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 166 } } set_name = NAME_msi_dsai_arcane_army_374 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 167 } } set_name = NAME_msi_dsai_arcane_army_375 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 168 } } set_name = NAME_msi_dsai_arcane_army_376 }
+    }
+    else_if = {
+        limit = { check_variable = { which = msi_dsai_arcane_name_id value <= 192 } }
+        if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 169 } } set_name = NAME_msi_dsai_arcane_army_377 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 170 } } set_name = NAME_msi_dsai_arcane_army_378 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 171 } } set_name = NAME_msi_dsai_arcane_army_380 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 172 } } set_name = NAME_msi_dsai_arcane_army_381 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 173 } } set_name = NAME_msi_dsai_arcane_army_382 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 174 } } set_name = NAME_msi_dsai_arcane_army_384 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 175 } } set_name = NAME_msi_dsai_arcane_army_385 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 176 } } set_name = NAME_msi_dsai_arcane_army_386 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 177 } } set_name = NAME_msi_dsai_arcane_army_387 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 178 } } set_name = NAME_msi_dsai_arcane_army_388 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 179 } } set_name = NAME_msi_dsai_arcane_army_389 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 180 } } set_name = NAME_msi_dsai_arcane_army_391 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 181 } } set_name = NAME_msi_dsai_arcane_army_392 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 182 } } set_name = NAME_msi_dsai_arcane_army_395 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 183 } } set_name = NAME_msi_dsai_arcane_army_397 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 184 } } set_name = NAME_msi_dsai_arcane_army_398 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 185 } } set_name = NAME_msi_dsai_arcane_army_399 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 186 } } set_name = NAME_msi_dsai_arcane_army_400 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 187 } } set_name = NAME_msi_dsai_arcane_army_401 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 188 } } set_name = NAME_msi_dsai_arcane_army_402 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 189 } } set_name = NAME_msi_dsai_arcane_army_403 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 190 } } set_name = NAME_msi_dsai_arcane_army_408 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 191 } } set_name = NAME_msi_dsai_arcane_army_409 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 192 } } set_name = NAME_msi_dsai_arcane_army_412 }
+    }
+    else_if = {
+        limit = { check_variable = { which = msi_dsai_arcane_name_id value <= 216 } }
+        if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 193 } } set_name = NAME_msi_dsai_arcane_army_413 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 194 } } set_name = NAME_msi_dsai_arcane_army_414 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 195 } } set_name = NAME_msi_dsai_arcane_army_415 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 196 } } set_name = NAME_msi_dsai_arcane_army_416 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 197 } } set_name = NAME_msi_dsai_arcane_army_417 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 198 } } set_name = NAME_msi_dsai_arcane_army_418 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 199 } } set_name = NAME_msi_dsai_arcane_army_419 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 200 } } set_name = NAME_msi_dsai_arcane_army_421 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 201 } } set_name = NAME_msi_dsai_arcane_army_422 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 202 } } set_name = NAME_msi_dsai_arcane_army_425 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 203 } } set_name = NAME_msi_dsai_arcane_army_426 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 204 } } set_name = NAME_msi_dsai_arcane_army_428 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 205 } } set_name = NAME_msi_dsai_arcane_army_429 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 206 } } set_name = NAME_msi_dsai_arcane_army_430 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 207 } } set_name = NAME_msi_dsai_arcane_army_431 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 208 } } set_name = NAME_msi_dsai_arcane_army_432 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 209 } } set_name = NAME_msi_dsai_arcane_army_433 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 210 } } set_name = NAME_msi_dsai_arcane_army_434 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 211 } } set_name = NAME_msi_dsai_arcane_army_435 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 212 } } set_name = NAME_msi_dsai_arcane_army_436 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 213 } } set_name = NAME_msi_dsai_arcane_army_437 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 214 } } set_name = NAME_msi_dsai_arcane_army_439 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 215 } } set_name = NAME_msi_dsai_arcane_army_440 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 216 } } set_name = NAME_msi_dsai_arcane_army_441 }
+    }
+    else_if = {
+        limit = { check_variable = { which = msi_dsai_arcane_name_id value <= 240 } }
+        if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 217 } } set_name = NAME_msi_dsai_arcane_army_443 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 218 } } set_name = NAME_msi_dsai_arcane_army_002 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 219 } } set_name = NAME_msi_dsai_arcane_army_005 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 220 } } set_name = NAME_msi_dsai_arcane_army_007 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 221 } } set_name = NAME_msi_dsai_arcane_army_008 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 222 } } set_name = NAME_msi_dsai_arcane_army_011 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 223 } } set_name = NAME_msi_dsai_arcane_army_012 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 224 } } set_name = NAME_msi_dsai_arcane_army_014 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 225 } } set_name = NAME_msi_dsai_arcane_army_016 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 226 } } set_name = NAME_msi_dsai_arcane_army_018 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 227 } } set_name = NAME_msi_dsai_arcane_army_021 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 228 } } set_name = NAME_msi_dsai_arcane_army_022 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 229 } } set_name = NAME_msi_dsai_arcane_army_023 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 230 } } set_name = NAME_msi_dsai_arcane_army_027 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 231 } } set_name = NAME_msi_dsai_arcane_army_028 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 232 } } set_name = NAME_msi_dsai_arcane_army_030 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 233 } } set_name = NAME_msi_dsai_arcane_army_035 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 234 } } set_name = NAME_msi_dsai_arcane_army_036 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 235 } } set_name = NAME_msi_dsai_arcane_army_037 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 236 } } set_name = NAME_msi_dsai_arcane_army_038 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 237 } } set_name = NAME_msi_dsai_arcane_army_039 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 238 } } set_name = NAME_msi_dsai_arcane_army_040 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 239 } } set_name = NAME_msi_dsai_arcane_army_042 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 240 } } set_name = NAME_msi_dsai_arcane_army_043 }
+    }
+    else_if = {
+        limit = { check_variable = { which = msi_dsai_arcane_name_id value <= 264 } }
+        if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 241 } } set_name = NAME_msi_dsai_arcane_army_044 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 242 } } set_name = NAME_msi_dsai_arcane_army_045 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 243 } } set_name = NAME_msi_dsai_arcane_army_046 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 244 } } set_name = NAME_msi_dsai_arcane_army_047 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 245 } } set_name = NAME_msi_dsai_arcane_army_048 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 246 } } set_name = NAME_msi_dsai_arcane_army_049 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 247 } } set_name = NAME_msi_dsai_arcane_army_050 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 248 } } set_name = NAME_msi_dsai_arcane_army_051 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 249 } } set_name = NAME_msi_dsai_arcane_army_052 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 250 } } set_name = NAME_msi_dsai_arcane_army_054 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 251 } } set_name = NAME_msi_dsai_arcane_army_055 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 252 } } set_name = NAME_msi_dsai_arcane_army_056 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 253 } } set_name = NAME_msi_dsai_arcane_army_057 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 254 } } set_name = NAME_msi_dsai_arcane_army_061 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 255 } } set_name = NAME_msi_dsai_arcane_army_062 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 256 } } set_name = NAME_msi_dsai_arcane_army_063 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 257 } } set_name = NAME_msi_dsai_arcane_army_064 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 258 } } set_name = NAME_msi_dsai_arcane_army_065 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 259 } } set_name = NAME_msi_dsai_arcane_army_067 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 260 } } set_name = NAME_msi_dsai_arcane_army_069 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 261 } } set_name = NAME_msi_dsai_arcane_army_070 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 262 } } set_name = NAME_msi_dsai_arcane_army_071 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 263 } } set_name = NAME_msi_dsai_arcane_army_072 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 264 } } set_name = NAME_msi_dsai_arcane_army_074 }
+    }
+    else_if = {
+        limit = { check_variable = { which = msi_dsai_arcane_name_id value <= 288 } }
+        if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 265 } } set_name = NAME_msi_dsai_arcane_army_076 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 266 } } set_name = NAME_msi_dsai_arcane_army_078 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 267 } } set_name = NAME_msi_dsai_arcane_army_084 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 268 } } set_name = NAME_msi_dsai_arcane_army_085 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 269 } } set_name = NAME_msi_dsai_arcane_army_091 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 270 } } set_name = NAME_msi_dsai_arcane_army_093 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 271 } } set_name = NAME_msi_dsai_arcane_army_096 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 272 } } set_name = NAME_msi_dsai_arcane_army_098 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 273 } } set_name = NAME_msi_dsai_arcane_army_099 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 274 } } set_name = NAME_msi_dsai_arcane_army_105 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 275 } } set_name = NAME_msi_dsai_arcane_army_113 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 276 } } set_name = NAME_msi_dsai_arcane_army_115 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 277 } } set_name = NAME_msi_dsai_arcane_army_117 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 278 } } set_name = NAME_msi_dsai_arcane_army_118 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 279 } } set_name = NAME_msi_dsai_arcane_army_119 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 280 } } set_name = NAME_msi_dsai_arcane_army_120 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 281 } } set_name = NAME_msi_dsai_arcane_army_121 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 282 } } set_name = NAME_msi_dsai_arcane_army_122 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 283 } } set_name = NAME_msi_dsai_arcane_army_124 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 284 } } set_name = NAME_msi_dsai_arcane_army_126 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 285 } } set_name = NAME_msi_dsai_arcane_army_128 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 286 } } set_name = NAME_msi_dsai_arcane_army_130 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 287 } } set_name = NAME_msi_dsai_arcane_army_132 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 288 } } set_name = NAME_msi_dsai_arcane_army_133 }
+    }
+    else_if = {
+        limit = { check_variable = { which = msi_dsai_arcane_name_id value <= 312 } }
+        if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 289 } } set_name = NAME_msi_dsai_arcane_army_136 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 290 } } set_name = NAME_msi_dsai_arcane_army_137 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 291 } } set_name = NAME_msi_dsai_arcane_army_138 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 292 } } set_name = NAME_msi_dsai_arcane_army_140 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 293 } } set_name = NAME_msi_dsai_arcane_army_141 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 294 } } set_name = NAME_msi_dsai_arcane_army_142 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 295 } } set_name = NAME_msi_dsai_arcane_army_145 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 296 } } set_name = NAME_msi_dsai_arcane_army_146 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 297 } } set_name = NAME_msi_dsai_arcane_army_147 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 298 } } set_name = NAME_msi_dsai_arcane_army_148 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 299 } } set_name = NAME_msi_dsai_arcane_army_149 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 300 } } set_name = NAME_msi_dsai_arcane_army_150 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 301 } } set_name = NAME_msi_dsai_arcane_army_151 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 302 } } set_name = NAME_msi_dsai_arcane_army_152 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 303 } } set_name = NAME_msi_dsai_arcane_army_153 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 304 } } set_name = NAME_msi_dsai_arcane_army_154 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 305 } } set_name = NAME_msi_dsai_arcane_army_155 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 306 } } set_name = NAME_msi_dsai_arcane_army_156 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 307 } } set_name = NAME_msi_dsai_arcane_army_157 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 308 } } set_name = NAME_msi_dsai_arcane_army_158 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 309 } } set_name = NAME_msi_dsai_arcane_army_159 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 310 } } set_name = NAME_msi_dsai_arcane_army_160 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 311 } } set_name = NAME_msi_dsai_arcane_army_161 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 312 } } set_name = NAME_msi_dsai_arcane_army_162 }
+    }
+    else_if = {
+        limit = { check_variable = { which = msi_dsai_arcane_name_id value <= 336 } }
+        if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 313 } } set_name = NAME_msi_dsai_arcane_army_163 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 314 } } set_name = NAME_msi_dsai_arcane_army_164 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 315 } } set_name = NAME_msi_dsai_arcane_army_165 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 316 } } set_name = NAME_msi_dsai_arcane_army_166 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 317 } } set_name = NAME_msi_dsai_arcane_army_167 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 318 } } set_name = NAME_msi_dsai_arcane_army_168 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 319 } } set_name = NAME_msi_dsai_arcane_army_169 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 320 } } set_name = NAME_msi_dsai_arcane_army_170 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 321 } } set_name = NAME_msi_dsai_arcane_army_171 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 322 } } set_name = NAME_msi_dsai_arcane_army_172 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 323 } } set_name = NAME_msi_dsai_arcane_army_173 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 324 } } set_name = NAME_msi_dsai_arcane_army_174 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 325 } } set_name = NAME_msi_dsai_arcane_army_175 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 326 } } set_name = NAME_msi_dsai_arcane_army_176 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 327 } } set_name = NAME_msi_dsai_arcane_army_177 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 328 } } set_name = NAME_msi_dsai_arcane_army_178 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 329 } } set_name = NAME_msi_dsai_arcane_army_180 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 330 } } set_name = NAME_msi_dsai_arcane_army_181 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 331 } } set_name = NAME_msi_dsai_arcane_army_182 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 332 } } set_name = NAME_msi_dsai_arcane_army_183 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 333 } } set_name = NAME_msi_dsai_arcane_army_184 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 334 } } set_name = NAME_msi_dsai_arcane_army_185 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 335 } } set_name = NAME_msi_dsai_arcane_army_186 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 336 } } set_name = NAME_msi_dsai_arcane_army_187 }
+    }
+    else_if = {
+        limit = { check_variable = { which = msi_dsai_arcane_name_id value <= 360 } }
+        if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 337 } } set_name = NAME_msi_dsai_arcane_army_188 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 338 } } set_name = NAME_msi_dsai_arcane_army_189 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 339 } } set_name = NAME_msi_dsai_arcane_army_190 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 340 } } set_name = NAME_msi_dsai_arcane_army_191 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 341 } } set_name = NAME_msi_dsai_arcane_army_192 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 342 } } set_name = NAME_msi_dsai_arcane_army_193 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 343 } } set_name = NAME_msi_dsai_arcane_army_194 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 344 } } set_name = NAME_msi_dsai_arcane_army_195 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 345 } } set_name = NAME_msi_dsai_arcane_army_196 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 346 } } set_name = NAME_msi_dsai_arcane_army_197 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 347 } } set_name = NAME_msi_dsai_arcane_army_198 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 348 } } set_name = NAME_msi_dsai_arcane_army_199 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 349 } } set_name = NAME_msi_dsai_arcane_army_200 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 350 } } set_name = NAME_msi_dsai_arcane_army_201 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 351 } } set_name = NAME_msi_dsai_arcane_army_204 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 352 } } set_name = NAME_msi_dsai_arcane_army_205 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 353 } } set_name = NAME_msi_dsai_arcane_army_206 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 354 } } set_name = NAME_msi_dsai_arcane_army_208 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 355 } } set_name = NAME_msi_dsai_arcane_army_209 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 356 } } set_name = NAME_msi_dsai_arcane_army_210 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 357 } } set_name = NAME_msi_dsai_arcane_army_211 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 358 } } set_name = NAME_msi_dsai_arcane_army_212 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 359 } } set_name = NAME_msi_dsai_arcane_army_213 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 360 } } set_name = NAME_msi_dsai_arcane_army_214 }
+    }
+    else_if = {
+        limit = { check_variable = { which = msi_dsai_arcane_name_id value <= 384 } }
+        if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 361 } } set_name = NAME_msi_dsai_arcane_army_215 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 362 } } set_name = NAME_msi_dsai_arcane_army_216 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 363 } } set_name = NAME_msi_dsai_arcane_army_217 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 364 } } set_name = NAME_msi_dsai_arcane_army_218 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 365 } } set_name = NAME_msi_dsai_arcane_army_219 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 366 } } set_name = NAME_msi_dsai_arcane_army_220 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 367 } } set_name = NAME_msi_dsai_arcane_army_228 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 368 } } set_name = NAME_msi_dsai_arcane_army_230 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 369 } } set_name = NAME_msi_dsai_arcane_army_234 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 370 } } set_name = NAME_msi_dsai_arcane_army_235 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 371 } } set_name = NAME_msi_dsai_arcane_army_236 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 372 } } set_name = NAME_msi_dsai_arcane_army_237 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 373 } } set_name = NAME_msi_dsai_arcane_army_239 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 374 } } set_name = NAME_msi_dsai_arcane_army_240 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 375 } } set_name = NAME_msi_dsai_arcane_army_241 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 376 } } set_name = NAME_msi_dsai_arcane_army_242 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 377 } } set_name = NAME_msi_dsai_arcane_army_243 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 378 } } set_name = NAME_msi_dsai_arcane_army_244 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 379 } } set_name = NAME_msi_dsai_arcane_army_245 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 380 } } set_name = NAME_msi_dsai_arcane_army_246 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 381 } } set_name = NAME_msi_dsai_arcane_army_247 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 382 } } set_name = NAME_msi_dsai_arcane_army_248 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 383 } } set_name = NAME_msi_dsai_arcane_army_249 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 384 } } set_name = NAME_msi_dsai_arcane_army_250 }
+    }
+    else_if = {
+        limit = { check_variable = { which = msi_dsai_arcane_name_id value <= 408 } }
+        if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 385 } } set_name = NAME_msi_dsai_arcane_army_251 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 386 } } set_name = NAME_msi_dsai_arcane_army_252 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 387 } } set_name = NAME_msi_dsai_arcane_army_253 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 388 } } set_name = NAME_msi_dsai_arcane_army_255 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 389 } } set_name = NAME_msi_dsai_arcane_army_261 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 390 } } set_name = NAME_msi_dsai_arcane_army_267 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 391 } } set_name = NAME_msi_dsai_arcane_army_268 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 392 } } set_name = NAME_msi_dsai_arcane_army_273 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 393 } } set_name = NAME_msi_dsai_arcane_army_276 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 394 } } set_name = NAME_msi_dsai_arcane_army_277 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 395 } } set_name = NAME_msi_dsai_arcane_army_279 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 396 } } set_name = NAME_msi_dsai_arcane_army_284 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 397 } } set_name = NAME_msi_dsai_arcane_army_285 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 398 } } set_name = NAME_msi_dsai_arcane_army_287 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 399 } } set_name = NAME_msi_dsai_arcane_army_288 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 400 } } set_name = NAME_msi_dsai_arcane_army_304 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 401 } } set_name = NAME_msi_dsai_arcane_army_305 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 402 } } set_name = NAME_msi_dsai_arcane_army_306 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 403 } } set_name = NAME_msi_dsai_arcane_army_307 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 404 } } set_name = NAME_msi_dsai_arcane_army_308 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 405 } } set_name = NAME_msi_dsai_arcane_army_309 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 406 } } set_name = NAME_msi_dsai_arcane_army_310 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 407 } } set_name = NAME_msi_dsai_arcane_army_312 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 408 } } set_name = NAME_msi_dsai_arcane_army_314 }
+    }
+    else_if = {
+        limit = { check_variable = { which = msi_dsai_arcane_name_id value <= 432 } }
+        if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 409 } } set_name = NAME_msi_dsai_arcane_army_315 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 410 } } set_name = NAME_msi_dsai_arcane_army_319 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 411 } } set_name = NAME_msi_dsai_arcane_army_320 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 412 } } set_name = NAME_msi_dsai_arcane_army_323 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 413 } } set_name = NAME_msi_dsai_arcane_army_325 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 414 } } set_name = NAME_msi_dsai_arcane_army_328 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 415 } } set_name = NAME_msi_dsai_arcane_army_334 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 416 } } set_name = NAME_msi_dsai_arcane_army_335 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 417 } } set_name = NAME_msi_dsai_arcane_army_340 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 418 } } set_name = NAME_msi_dsai_arcane_army_355 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 419 } } set_name = NAME_msi_dsai_arcane_army_358 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 420 } } set_name = NAME_msi_dsai_arcane_army_363 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 421 } } set_name = NAME_msi_dsai_arcane_army_365 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 422 } } set_name = NAME_msi_dsai_arcane_army_366 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 423 } } set_name = NAME_msi_dsai_arcane_army_367 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 424 } } set_name = NAME_msi_dsai_arcane_army_371 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 425 } } set_name = NAME_msi_dsai_arcane_army_373 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 426 } } set_name = NAME_msi_dsai_arcane_army_379 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 427 } } set_name = NAME_msi_dsai_arcane_army_383 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 428 } } set_name = NAME_msi_dsai_arcane_army_390 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 429 } } set_name = NAME_msi_dsai_arcane_army_393 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 430 } } set_name = NAME_msi_dsai_arcane_army_394 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 431 } } set_name = NAME_msi_dsai_arcane_army_396 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 432 } } set_name = NAME_msi_dsai_arcane_army_404 }
+    }
+    else_if = {
+        limit = { check_variable = { which = msi_dsai_arcane_name_id value <= 456 } }
+        if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 433 } } set_name = NAME_msi_dsai_arcane_army_405 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 434 } } set_name = NAME_msi_dsai_arcane_army_406 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 435 } } set_name = NAME_msi_dsai_arcane_army_407 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 436 } } set_name = NAME_msi_dsai_arcane_army_410 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 437 } } set_name = NAME_msi_dsai_arcane_army_411 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 438 } } set_name = NAME_msi_dsai_arcane_army_420 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 439 } } set_name = NAME_msi_dsai_arcane_army_423 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 440 } } set_name = NAME_msi_dsai_arcane_army_424 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 441 } } set_name = NAME_msi_dsai_arcane_army_427 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 442 } } set_name = NAME_msi_dsai_arcane_army_438 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 443 } } set_name = NAME_msi_dsai_arcane_army_442 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 444 } } set_name = NAME_msi_dsai_arcane_army_444 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 445 } } set_name = NAME_msi_dsai_arcane_army_445 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 446 } } set_name = NAME_msi_dsai_arcane_army_446 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 447 } } set_name = NAME_msi_dsai_arcane_army_447 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 448 } } set_name = NAME_msi_dsai_arcane_army_448 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 449 } } set_name = NAME_msi_dsai_arcane_army_449 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 450 } } set_name = NAME_msi_dsai_arcane_army_450 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 451 } } set_name = NAME_msi_dsai_arcane_army_451 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 452 } } set_name = NAME_msi_dsai_arcane_army_452 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 453 } } set_name = NAME_msi_dsai_arcane_army_453 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 454 } } set_name = NAME_msi_dsai_arcane_army_454 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 455 } } set_name = NAME_msi_dsai_arcane_army_455 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 456 } } set_name = NAME_msi_dsai_arcane_army_456 }
+    }
+    else_if = {
+        limit = { check_variable = { which = msi_dsai_arcane_name_id value <= 480 } }
+        if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 457 } } set_name = NAME_msi_dsai_arcane_army_457 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 458 } } set_name = NAME_msi_dsai_arcane_army_458 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 459 } } set_name = NAME_msi_dsai_arcane_army_459 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 460 } } set_name = NAME_msi_dsai_arcane_army_460 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 461 } } set_name = NAME_msi_dsai_arcane_army_461 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 462 } } set_name = NAME_msi_dsai_arcane_army_462 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 463 } } set_name = NAME_msi_dsai_arcane_army_463 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 464 } } set_name = NAME_msi_dsai_arcane_army_464 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 465 } } set_name = NAME_msi_dsai_arcane_army_465 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 466 } } set_name = NAME_msi_dsai_arcane_army_466 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 467 } } set_name = NAME_msi_dsai_arcane_army_467 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 468 } } set_name = NAME_msi_dsai_arcane_army_468 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 469 } } set_name = NAME_msi_dsai_arcane_army_469 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 470 } } set_name = NAME_msi_dsai_arcane_army_470 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 471 } } set_name = NAME_msi_dsai_arcane_army_471 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 472 } } set_name = NAME_msi_dsai_arcane_army_472 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 473 } } set_name = NAME_msi_dsai_arcane_army_473 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 474 } } set_name = NAME_msi_dsai_arcane_army_474 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 475 } } set_name = NAME_msi_dsai_arcane_army_475 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 476 } } set_name = NAME_msi_dsai_arcane_army_476 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 477 } } set_name = NAME_msi_dsai_arcane_army_477 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 478 } } set_name = NAME_msi_dsai_arcane_army_478 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 479 } } set_name = NAME_msi_dsai_arcane_army_479 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 480 } } set_name = NAME_msi_dsai_arcane_army_480 }
+    }
+    else_if = {
+        limit = { check_variable = { which = msi_dsai_arcane_name_id value <= 504 } }
+        if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 481 } } set_name = NAME_msi_dsai_arcane_army_481 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 482 } } set_name = NAME_msi_dsai_arcane_army_482 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 483 } } set_name = NAME_msi_dsai_arcane_army_483 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 484 } } set_name = NAME_msi_dsai_arcane_army_484 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 485 } } set_name = NAME_msi_dsai_arcane_army_485 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 486 } } set_name = NAME_msi_dsai_arcane_army_486 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 487 } } set_name = NAME_msi_dsai_arcane_army_487 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 488 } } set_name = NAME_msi_dsai_arcane_army_488 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 489 } } set_name = NAME_msi_dsai_arcane_army_489 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 490 } } set_name = NAME_msi_dsai_arcane_army_490 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 491 } } set_name = NAME_msi_dsai_arcane_army_491 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 492 } } set_name = NAME_msi_dsai_arcane_army_492 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 493 } } set_name = NAME_msi_dsai_arcane_army_493 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 494 } } set_name = NAME_msi_dsai_arcane_army_494 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 495 } } set_name = NAME_msi_dsai_arcane_army_495 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 496 } } set_name = NAME_msi_dsai_arcane_army_496 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 497 } } set_name = NAME_msi_dsai_arcane_army_497 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 498 } } set_name = NAME_msi_dsai_arcane_army_498 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 499 } } set_name = NAME_msi_dsai_arcane_army_499 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 500 } } set_name = NAME_msi_dsai_arcane_army_500 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 501 } } set_name = NAME_msi_dsai_arcane_army_501 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 502 } } set_name = NAME_msi_dsai_arcane_army_502 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 503 } } set_name = NAME_msi_dsai_arcane_army_503 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 504 } } set_name = NAME_msi_dsai_arcane_army_504 }
+    }
+    else_if = {
+        limit = { check_variable = { which = msi_dsai_arcane_name_id value <= 528 } }
+        if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 505 } } set_name = NAME_msi_dsai_arcane_army_505 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 506 } } set_name = NAME_msi_dsai_arcane_army_506 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 507 } } set_name = NAME_msi_dsai_arcane_army_507 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 508 } } set_name = NAME_msi_dsai_arcane_army_508 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 509 } } set_name = NAME_msi_dsai_arcane_army_509 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 510 } } set_name = NAME_msi_dsai_arcane_army_510 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 511 } } set_name = NAME_msi_dsai_arcane_army_511 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 512 } } set_name = NAME_msi_dsai_arcane_army_512 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 513 } } set_name = NAME_msi_dsai_arcane_army_513 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 514 } } set_name = NAME_msi_dsai_arcane_army_514 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 515 } } set_name = NAME_msi_dsai_arcane_army_515 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 516 } } set_name = NAME_msi_dsai_arcane_army_516 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 517 } } set_name = NAME_msi_dsai_arcane_army_517 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 518 } } set_name = NAME_msi_dsai_arcane_army_518 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 519 } } set_name = NAME_msi_dsai_arcane_army_519 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 520 } } set_name = NAME_msi_dsai_arcane_army_520 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 521 } } set_name = NAME_msi_dsai_arcane_army_521 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 522 } } set_name = NAME_msi_dsai_arcane_army_522 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 523 } } set_name = NAME_msi_dsai_arcane_army_523 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 524 } } set_name = NAME_msi_dsai_arcane_army_524 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 525 } } set_name = NAME_msi_dsai_arcane_army_525 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 526 } } set_name = NAME_msi_dsai_arcane_army_526 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 527 } } set_name = NAME_msi_dsai_arcane_army_527 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 528 } } set_name = NAME_msi_dsai_arcane_army_528 }
+    }
+    else_if = {
+        limit = { check_variable = { which = msi_dsai_arcane_name_id value <= 552 } }
+        if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 529 } } set_name = NAME_msi_dsai_arcane_army_529 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 530 } } set_name = NAME_msi_dsai_arcane_army_530 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 531 } } set_name = NAME_msi_dsai_arcane_army_531 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 532 } } set_name = NAME_msi_dsai_arcane_army_532 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 533 } } set_name = NAME_msi_dsai_arcane_army_533 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 534 } } set_name = NAME_msi_dsai_arcane_army_534 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 535 } } set_name = NAME_msi_dsai_arcane_army_535 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 536 } } set_name = NAME_msi_dsai_arcane_army_536 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 537 } } set_name = NAME_msi_dsai_arcane_army_537 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 538 } } set_name = NAME_msi_dsai_arcane_army_538 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 539 } } set_name = NAME_msi_dsai_arcane_army_539 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 540 } } set_name = NAME_msi_dsai_arcane_army_540 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 541 } } set_name = NAME_msi_dsai_arcane_army_541 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 542 } } set_name = NAME_msi_dsai_arcane_army_542 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 543 } } set_name = NAME_msi_dsai_arcane_army_543 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 544 } } set_name = NAME_msi_dsai_arcane_army_544 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 545 } } set_name = NAME_msi_dsai_arcane_army_545 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 546 } } set_name = NAME_msi_dsai_arcane_army_546 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 547 } } set_name = NAME_msi_dsai_arcane_army_547 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 548 } } set_name = NAME_msi_dsai_arcane_army_548 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 549 } } set_name = NAME_msi_dsai_arcane_army_549 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 550 } } set_name = NAME_msi_dsai_arcane_army_550 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 551 } } set_name = NAME_msi_dsai_arcane_army_551 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 552 } } set_name = NAME_msi_dsai_arcane_army_552 }
+    }
+    else_if = {
+        limit = { check_variable = { which = msi_dsai_arcane_name_id value <= 576 } }
+        if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 553 } } set_name = NAME_msi_dsai_arcane_army_553 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 554 } } set_name = NAME_msi_dsai_arcane_army_554 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 555 } } set_name = NAME_msi_dsai_arcane_army_555 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 556 } } set_name = NAME_msi_dsai_arcane_army_556 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 557 } } set_name = NAME_msi_dsai_arcane_army_557 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 558 } } set_name = NAME_msi_dsai_arcane_army_558 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 559 } } set_name = NAME_msi_dsai_arcane_army_559 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 560 } } set_name = NAME_msi_dsai_arcane_army_560 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 561 } } set_name = NAME_msi_dsai_arcane_army_561 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 562 } } set_name = NAME_msi_dsai_arcane_army_562 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 563 } } set_name = NAME_msi_dsai_arcane_army_563 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 564 } } set_name = NAME_msi_dsai_arcane_army_564 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 565 } } set_name = NAME_msi_dsai_arcane_army_565 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 566 } } set_name = NAME_msi_dsai_arcane_army_566 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 567 } } set_name = NAME_msi_dsai_arcane_army_567 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 568 } } set_name = NAME_msi_dsai_arcane_army_568 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 569 } } set_name = NAME_msi_dsai_arcane_army_569 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 570 } } set_name = NAME_msi_dsai_arcane_army_570 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 571 } } set_name = NAME_msi_dsai_arcane_army_571 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 572 } } set_name = NAME_msi_dsai_arcane_army_572 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 573 } } set_name = NAME_msi_dsai_arcane_army_573 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 574 } } set_name = NAME_msi_dsai_arcane_army_574 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 575 } } set_name = NAME_msi_dsai_arcane_army_575 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 576 } } set_name = NAME_msi_dsai_arcane_army_576 }
+    }
+    else_if = {
+        limit = { check_variable = { which = msi_dsai_arcane_name_id value <= 600 } }
+        if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 577 } } set_name = NAME_msi_dsai_arcane_army_577 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 578 } } set_name = NAME_msi_dsai_arcane_army_578 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 579 } } set_name = NAME_msi_dsai_arcane_army_579 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 580 } } set_name = NAME_msi_dsai_arcane_army_580 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 581 } } set_name = NAME_msi_dsai_arcane_army_581 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 582 } } set_name = NAME_msi_dsai_arcane_army_582 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 583 } } set_name = NAME_msi_dsai_arcane_army_583 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 584 } } set_name = NAME_msi_dsai_arcane_army_584 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 585 } } set_name = NAME_msi_dsai_arcane_army_585 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 586 } } set_name = NAME_msi_dsai_arcane_army_586 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 587 } } set_name = NAME_msi_dsai_arcane_army_587 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 588 } } set_name = NAME_msi_dsai_arcane_army_588 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 589 } } set_name = NAME_msi_dsai_arcane_army_589 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 590 } } set_name = NAME_msi_dsai_arcane_army_590 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 591 } } set_name = NAME_msi_dsai_arcane_army_591 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 592 } } set_name = NAME_msi_dsai_arcane_army_592 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 593 } } set_name = NAME_msi_dsai_arcane_army_593 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 594 } } set_name = NAME_msi_dsai_arcane_army_594 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 595 } } set_name = NAME_msi_dsai_arcane_army_595 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 596 } } set_name = NAME_msi_dsai_arcane_army_596 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 597 } } set_name = NAME_msi_dsai_arcane_army_597 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 598 } } set_name = NAME_msi_dsai_arcane_army_598 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 599 } } set_name = NAME_msi_dsai_arcane_army_599 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 600 } } set_name = NAME_msi_dsai_arcane_army_600 }
+    }
+    else_if = {
+        limit = { check_variable = { which = msi_dsai_arcane_name_id value <= 624 } }
+        if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 601 } } set_name = NAME_msi_dsai_arcane_army_601 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 602 } } set_name = NAME_msi_dsai_arcane_army_602 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 603 } } set_name = NAME_msi_dsai_arcane_army_603 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 604 } } set_name = NAME_msi_dsai_arcane_army_604 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 605 } } set_name = NAME_msi_dsai_arcane_army_605 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 606 } } set_name = NAME_msi_dsai_arcane_army_606 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 607 } } set_name = NAME_msi_dsai_arcane_army_607 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 608 } } set_name = NAME_msi_dsai_arcane_army_608 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 609 } } set_name = NAME_msi_dsai_arcane_army_609 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 610 } } set_name = NAME_msi_dsai_arcane_army_610 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 611 } } set_name = NAME_msi_dsai_arcane_army_611 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 612 } } set_name = NAME_msi_dsai_arcane_army_612 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 613 } } set_name = NAME_msi_dsai_arcane_army_613 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 614 } } set_name = NAME_msi_dsai_arcane_army_614 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 615 } } set_name = NAME_msi_dsai_arcane_army_615 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 616 } } set_name = NAME_msi_dsai_arcane_army_616 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 617 } } set_name = NAME_msi_dsai_arcane_army_617 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 618 } } set_name = NAME_msi_dsai_arcane_army_618 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 619 } } set_name = NAME_msi_dsai_arcane_army_619 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 620 } } set_name = NAME_msi_dsai_arcane_army_620 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 621 } } set_name = NAME_msi_dsai_arcane_army_621 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 622 } } set_name = NAME_msi_dsai_arcane_army_622 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 623 } } set_name = NAME_msi_dsai_arcane_army_623 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 624 } } set_name = NAME_msi_dsai_arcane_army_624 }
+    }
+    else_if = {
+        limit = { check_variable = { which = msi_dsai_arcane_name_id value <= 648 } }
+        if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 625 } } set_name = NAME_msi_dsai_arcane_army_625 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 626 } } set_name = NAME_msi_dsai_arcane_army_626 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 627 } } set_name = NAME_msi_dsai_arcane_army_627 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 628 } } set_name = NAME_msi_dsai_arcane_army_628 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 629 } } set_name = NAME_msi_dsai_arcane_army_629 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 630 } } set_name = NAME_msi_dsai_arcane_army_630 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 631 } } set_name = NAME_msi_dsai_arcane_army_631 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 632 } } set_name = NAME_msi_dsai_arcane_army_632 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 633 } } set_name = NAME_msi_dsai_arcane_army_633 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 634 } } set_name = NAME_msi_dsai_arcane_army_634 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 635 } } set_name = NAME_msi_dsai_arcane_army_635 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 636 } } set_name = NAME_msi_dsai_arcane_army_636 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 637 } } set_name = NAME_msi_dsai_arcane_army_637 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 638 } } set_name = NAME_msi_dsai_arcane_army_638 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 639 } } set_name = NAME_msi_dsai_arcane_army_639 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 640 } } set_name = NAME_msi_dsai_arcane_army_640 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 641 } } set_name = NAME_msi_dsai_arcane_army_641 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 642 } } set_name = NAME_msi_dsai_arcane_army_642 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 643 } } set_name = NAME_msi_dsai_arcane_army_643 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 644 } } set_name = NAME_msi_dsai_arcane_army_644 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 645 } } set_name = NAME_msi_dsai_arcane_army_645 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 646 } } set_name = NAME_msi_dsai_arcane_army_646 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 647 } } set_name = NAME_msi_dsai_arcane_army_647 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 648 } } set_name = NAME_msi_dsai_arcane_army_648 }
+    }
+    else_if = {
+        limit = { check_variable = { which = msi_dsai_arcane_name_id value <= 660 } }
+        if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 649 } } set_name = NAME_msi_dsai_arcane_army_649 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 650 } } set_name = NAME_msi_dsai_arcane_army_650 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 651 } } set_name = NAME_msi_dsai_arcane_army_651 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 652 } } set_name = NAME_msi_dsai_arcane_army_652 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 653 } } set_name = NAME_msi_dsai_arcane_army_653 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 654 } } set_name = NAME_msi_dsai_arcane_army_654 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 655 } } set_name = NAME_msi_dsai_arcane_army_655 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 656 } } set_name = NAME_msi_dsai_arcane_army_656 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 657 } } set_name = NAME_msi_dsai_arcane_army_657 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 658 } } set_name = NAME_msi_dsai_arcane_army_658 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 659 } } set_name = NAME_msi_dsai_arcane_army_659 }
+        else_if = { limit = { check_variable = { which = msi_dsai_arcane_name_id value = 660 } } set_name = NAME_msi_dsai_arcane_army_660 }
+    }
+}

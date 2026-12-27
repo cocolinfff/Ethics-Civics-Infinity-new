@@ -758,56 +758,253 @@ country_event = {
     }
 }
 
-# 命定特质「传奇法师（海军上将）」：进入战斗时对当前星系内敌对舰队施加持续 120 天的修正。
+# 命定特质「传奇法师（海军上将）」。开战时分别处理双方。
 country_event = {
     id = msi_dsai_magic.2
     hide_window = yes
     is_triggered_only = yes
 
     trigger = {
-        exists = fromfrom
-        exists = fromfromfrom
         OR = {
-            fromfrom = { leader? = { has_trait = leader_trait_msi_destiny_legend_mage_admiral } }
-            fromfromfrom = { leader? = { has_trait = leader_trait_msi_destiny_legend_mage_admiral } }
+            fromfrom? = { msi_dsai_mage_ready = yes }
+            fromfromfrom? = { msi_dsai_mage_ready = yes }
+        }
+    }
+    immediate = {
+        fromfrom? = { msi_dsai_mage_enter = yes }
+        fromfromfrom? = { msi_dsai_mage_enter = yes }
+    }
+}
+
+# 脱战后旧回调不会再施法。若指挥官已重新入战，也不能提前解除新一轮冷却。
+leader_event = {
+    id = msi_dsai_magic.13
+    hide_window = yes
+    is_triggered_only = yes
+
+    trigger = {
+        has_leader_flag = msi_dsai_mage_cooldown
+        NOT = {
+            AND = {
+                has_leader_flag = msi_dsai_mage_recast_guard
+                timed_flag_days_left = { flag = msi_dsai_mage_recast_guard value > 0 }
+            }
         }
     }
 
     immediate = {
+        remove_leader_flag = msi_dsai_mage_cooldown
+        remove_leader_flag = msi_dsai_mage_recast_guard
         if = {
             limit = {
-                fromfrom = { leader? = { has_trait = leader_trait_msi_destiny_legend_mage_admiral } }
+                has_trait = leader_trait_msi_destiny_legend_mage_admiral
+                exists = fleet
+                fleet = { is_in_combat = yes exists = leader leader = { is_same_value = root } }
             }
-            fromfrom = {
-                solar_system = {
-                    every_fleet_in_system = {
-                        limit = {
-                            controller = { is_hostile = root }
-                        }
-                        add_modifier = { modifier = msi_dsai_legendary_mage_dread days = 120 }
-                    }
-                }
-            }
+            fleet = { msi_dsai_mage_try_salvo = yes }
         }
+    }
+}
+
+# 接战双方的增援。开战与加入战斗在同一天触发时只会结算一次。
+fleet_event = {
+    id = msi_dsai_magic.14
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { msi_dsai_mage_ready = yes }
+    immediate = { msi_dsai_mage_enter = yes }
+}
+
+# 只清理本轮临时挂载。不会删除目标、击杀领袖或处理任何伤害。
+ship_event = {
+    id = msi_dsai_magic.15
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        is_ship_size = msi_dsai_mage_projection
+        has_ship_flag = msi_dsai_mage_projection
+    }
+    immediate = {
+        delete_ship = { target = this kill_leader = no }
+    }
+}
+
+# 仅当入战回调早于交战列表建立时补查一次。此处不能重新安排补查。
+fleet_event = {
+    id = msi_dsai_magic.16
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { has_fleet_flag = msi_dsai_mage_retry_pending }
+    immediate = {
+        remove_fleet_flag = msi_dsai_mage_retry_pending
         if = {
+            limit = { is_in_combat = yes }
+            msi_dsai_mage_try_salvo = yes
+        }
+    }
+}
+
+# 多支敌舰队中只退出一支也会触发 on_fleet_exit_battle。仍有其他交战对象时保留原冷却。
+fleet_event = {
+    id = msi_dsai_magic.17
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        OR = {
+            has_fleet_flag = msi_dsai_mage_retry_pending
+            leader? = { has_leader_flag = msi_dsai_mage_cooldown }
+        }
+        # 退场回调发生在移除交战关系之前，最后一个对手此时仍计入数量。
+        OR = {
+            is_in_combat = no
+            count_combatant_fleet = { count < 2 }
+        }
+    }
+    immediate = {
+        remove_fleet_flag = msi_dsai_mage_retry_pending
+        leader? = {
+            remove_leader_flag = msi_dsai_mage_cooldown
+            remove_leader_flag = msi_dsai_mage_recast_guard
+        }
+    }
+}
+
+# 虹光法墙：开战、增援、最终脱战及受击。无定时轮询。
+country_event = {
+    id = msi_dsai_magic.18
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        fromfrom? = { fleet_event = { id = msi_dsai_magic.19 } }
+        fromfromfrom? = { fleet_event = { id = msi_dsai_magic.19 } }
+    }
+}
+
+fleet_event = {
+    id = msi_dsai_magic.19
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { NOT = { has_fleet_flag = msi_dsai_prismatic_wall_checked } }
+    immediate = {
+        set_fleet_flag = msi_dsai_prismatic_wall_checked
+        every_owned_ship = {
             limit = {
-                fromfromfrom = { leader? = { has_trait = leader_trait_msi_destiny_legend_mage_admiral } }
-            }
-            fromfromfrom = {
-                solar_system = {
-                    every_fleet_in_system = {
-                        limit = {
-                            controller = { is_hostile = root.from }
+                OR = {
+                    has_component = MSI_DSAI_COMPONENT_PRISMATIC_WALL_SMALL
+                    has_component = MSI_DSAI_COMPONENT_PRISMATIC_WALL_MEDIUM
+                    has_component = MSI_DSAI_COMPONENT_PRISMATIC_WALL_LARGE
+                    # 恒星基地模块及方舟建筑授予的盾不一定会列在船体部件中。
+                    starbase? = {
+                        OR = {
+                            has_starbase_building = arkship_msi_dsai_prismatic_wall
+                            has_starbase_module = starbase_msi_dsai_prismatic_wall
                         }
-                        add_modifier = { modifier = msi_dsai_legendary_mage_dread days = 120 }
+                    }
+                    AND = {
+                        is_space_fauna = yes
+                        ship_growth_stage = {
+                            OR = {
+                                has_component = MSI_DSAI_COMPONENT_PRISMATIC_WALL_MUTATION_MEDIUM
+                                has_component = MSI_DSAI_COMPONENT_PRISMATIC_WALL_MUTATION_LARGE
+                                has_component = MSI_DSAI_COMPONENT_PRISMATIC_WALL_MUTATION_EXTRA_LARGE
+                            }
+                        }
                     }
                 }
+            }
+            set_ship_flag = msi_dsai_prismatic_wall_active
+            if = {
+                limit = { has_shield_hp > 0 }
+                set_ship_flag = msi_dsai_prismatic_wall_charged
+            }
+            fleet = { set_fleet_flag = msi_dsai_prismatic_wall_present }
+        }
+    }
+}
+
+fleet_event = {
+    id = msi_dsai_magic.20
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        has_fleet_flag = msi_dsai_prismatic_wall_checked
+        OR = {
+            is_in_combat = no
+            count_combatant_fleet = { count < 2 }
+        }
+    }
+    immediate = {
+        remove_fleet_flag = msi_dsai_prismatic_wall_checked
+        if = {
+            limit = { has_fleet_flag = msi_dsai_prismatic_wall_present }
+            remove_fleet_flag = msi_dsai_prismatic_wall_present
+            every_owned_ship = {
+                limit = { has_ship_flag = msi_dsai_prismatic_wall_active }
+                remove_ship_flag = msi_dsai_prismatic_wall_active
+                remove_ship_flag = msi_dsai_prismatic_wall_fading
+                remove_ship_flag = msi_dsai_prismatic_wall_second
+                remove_ship_flag = msi_dsai_prismatic_wall_full
+                remove_ship_flag = msi_dsai_prismatic_wall_charged
             }
         }
     }
 }
 
-# 命定特质「长生旧视」「传奇法师（将军）」：死亡时 100% 逃过一劫。
+# 原版受伤回调只提供受击舰与攻击舰，共用盾池。满盾被绕过时不显示。破盾只播一次，下一次受击后仍有盾时重新启用。
+ship_event = {
+    id = msi_dsai_magic.21
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        has_ship_flag = msi_dsai_prismatic_wall_active
+        OR = {
+            AND = {
+                NAND = {
+                    has_ship_flag = msi_dsai_prismatic_wall_full
+                    has_ship_flag = msi_dsai_prismatic_wall_second
+                    has_ship_flag = msi_dsai_prismatic_wall_fading
+                }
+                NOT = { has_ship_flag = msi_dsai_prismatic_wall_arc@from }
+                has_shield_hp > 0
+                has_shield_percentage < 1
+            }
+            AND = {
+                has_ship_flag = msi_dsai_prismatic_wall_charged
+                NOT = { has_shield_hp > 0 }
+            }
+        }
+        exists = from
+    }
+    immediate = {
+        if = {
+            limit = { has_shield_hp > 0 }
+            if = {
+                limit = { NOT = { has_ship_flag = msi_dsai_prismatic_wall_charged } }
+                set_ship_flag = msi_dsai_prismatic_wall_charged
+            }
+            # 同时受击时按来源分开计时。按最早空出的时段复用，避免大规模齐射逐发叠加。
+            set_timed_ship_flag = { flag = msi_dsai_prismatic_wall_arc@from days = 8 }
+            if = {
+                limit = { NOT = { has_ship_flag = msi_dsai_prismatic_wall_fading } }
+                set_timed_ship_flag = { flag = msi_dsai_prismatic_wall_fading days = 8 }
+            }
+            else_if = {
+                limit = { NOT = { has_ship_flag = msi_dsai_prismatic_wall_second } }
+                set_timed_ship_flag = { flag = msi_dsai_prismatic_wall_second days = 8 }
+            }
+            else = {
+                set_timed_ship_flag = { flag = msi_dsai_prismatic_wall_full days = 8 }
+            }
+            msi_dsai_prismatic_wall_flash = { TYPE = msi_dsai_prismatic_wall_object LIFE = 23 }
+        }
+        else = {
+            remove_ship_flag = msi_dsai_prismatic_wall_charged
+            msi_dsai_prismatic_wall_flash = { TYPE = msi_dsai_prismatic_wall_break_object LIFE = 5 }
+        }
+    }
+}
+
+# 命定特质「长生旧视」和「魔剑大师」必定幸存，陆军版传奇法师有 99% 概率幸存。
 # on_leader_death_notify：this = 国家，from = 即将死亡的领袖。
 # 照原版 bio.765（备用器官）的“重获一次机会”流程：复制同特质领袖并阻止死亡事件。
 country_event = {
@@ -821,23 +1018,28 @@ country_event = {
             OR = {
                 has_trait = leader_trait_msi_destiny_long_sight
                 has_trait = leader_trait_msi_destiny_legend_mage_general
+                has_trait = leader_trait_msi_destiny_legend_mage_army
             }
         }
     }
 
     immediate = {
-        from = {
-            set_leader_flag = leader_got_a_second_chance
-        }
-        clone_leader = {
-            target = from
-            effect = {
-                set_years_served = from
-                restore_leader_location = yes
+        if = {
+            limit = {
+                from = {
+                    OR = {
+                        has_trait = leader_trait_msi_destiny_long_sight
+                        has_trait = leader_trait_msi_destiny_legend_mage_general
+                    }
+                }
             }
+            msi_dsai_mage_second_chance = yes
         }
-        from = {
-            set_leader_flag = leader_death_events_blocked
+        else = {
+            random = {
+                chance = 99
+                msi_dsai_mage_second_chance = yes
+            }
         }
     }
 }
@@ -1241,7 +1443,7 @@ country_event = {
 	}
 }
 
-# 命定特质「传奇法师（将军）」：地面战斗开始时启动每 10 天一次的秒杀判定。
+# 命定特质「魔剑大师」：地面战斗开始时启动每 10 天一次的秒杀判定。
 # on_ground_combat_started：this = 殖民地，from = 进攻方国家。
 carrier_event = {
     id = msi_dsai_magic.11
@@ -1269,7 +1471,7 @@ carrier_event = {
     }
 }
 
-# 传奇法师（将军）：战斗中每 10 天有 50% 概率秒杀一支敌对陆军；战斗结束即停止。
+# 魔剑大师：战斗中每 10 天有 50% 概率秒杀一支敌对陆军；战斗结束即停止。
 carrier_event = {
     id = msi_dsai_magic.12
     hide_window = yes
@@ -1322,5 +1524,94 @@ carrier_event = {
         else = {
             remove_planet_flag = msi_dsai_magic_general_combat_tick
         }
+    }
+}
+
+# 地面战斗开始时只为有传奇法师参战的战场安排一次延迟结算。
+# 新战开场刷新保护期，上一战残留的延迟事件不得提前触发本轮法术。
+carrier_event = {
+    id = msi_dsai_magic.23
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        OR = {
+            any_ground_combat_attacker = { leader? = { has_trait = leader_trait_msi_destiny_legend_mage_army } }
+            any_ground_combat_defender = { leader? = { has_trait = leader_trait_msi_destiny_legend_mage_army } }
+        }
+    }
+    immediate = {
+        # 只在战斗开始清除上一战的救治记录，并记下最初的前线。
+        msi_dsai_ground_mage_begin = { SIDE = attacker }
+        msi_dsai_ground_mage_begin = { SIDE = defender }
+        set_timed_carrier_flag = { flag = msi_dsai_ground_mage_wait days = 9 }
+        carrier_event = { id = msi_dsai_magic.24 days = 10 }
+    }
+}
+
+# 每个阵营各抽一次。两方都选好目标后才结算歼灭，避免先结算方改变对方的判定。
+carrier_event = {
+    id = msi_dsai_magic.24
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        has_ground_combat = yes
+        NOT = { has_carrier_flag = msi_dsai_ground_mage_wait }
+        OR = {
+            any_ground_combat_attacker = { leader? = { has_trait = leader_trait_msi_destiny_legend_mage_army } }
+            any_ground_combat_defender = { leader? = { has_trait = leader_trait_msi_destiny_legend_mage_army } }
+        }
+    }
+    immediate = {
+        set_timed_carrier_flag = { flag = msi_dsai_ground_mage_wait days = 9 }
+        msi_dsai_ground_mage_cast = { SIDE = attacker ENEMY = defender }
+        reroll_random = yes
+        msi_dsai_ground_mage_cast = { SIDE = defender ENEMY = attacker }
+        msi_dsai_ground_mage_resolve = { SIDE = attacker }
+        msi_dsai_ground_mage_resolve = { SIDE = defender }
+        carrier_event = { id = msi_dsai_magic.24 days = 10 }
+    }
+}
+
+# 每次施放只安排一次到期结算。到期时按剩余层重算，不受战斗结束影响。
+leader_event = {
+    id = msi_dsai_magic.22
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = { msi_dsai_ground_mage_update_ward = yes }
+}
+
+# 原将领的死亡清理会解除陆军指挥关系。仅在脱险后尝试复职一次，不替换接任者。
+leader_event = {
+    id = msi_dsai_magic.25
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        has_trait = leader_trait_msi_destiny_legend_mage_army
+        exists = event_target:msi_dsai_mage_command
+        event_target:msi_dsai_mage_command = {
+            owner = { is_same_value = root.owner }
+            NOT = { exists = leader }
+        }
+    }
+    immediate = {
+        event_target:msi_dsai_mage_command = { assign_leader = root }
+    }
+}
+
+# 只有新招募的战斗法师与魔导机兵使用专属名册，已命名部队不得重抽。
+carrier_event = {
+    id = msi_dsai_magic.26
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        exists = from
+        from = {
+            OR = { army_type = mage_army army_type = magitech_army }
+            exists = owner
+            NOT = { is_variable_set = msi_dsai_arcane_name_id }
+        }
+    }
+    immediate = {
+        from = { msi_dsai_arcane_army_name = yes }
     }
 }

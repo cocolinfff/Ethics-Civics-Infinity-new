@@ -11,7 +11,7 @@ wandering_planet = {
     display_attack_neutral_fleet_button = no
     automation_icon = GFX_fleet_order_auto_explore_arkship
     arkship_picture = "wandering_planet"
-    graphical_culture = { "civilian_arkship" }	# 必须写：方舟模块区块的模型实体都带方舟文化前缀（如 civilian_arkship_construction_yard_01_entity），不写会按国家文化找（mammalian_01_xxx），找不到就变成占位平板
+    graphical_culture = { "msi_dsai_wander" } # 独立区段外观，不加载原版工程港、停泊区外壳。
     # auto_upgrade = yes                 # 原版方舟不写此项（is_designable = no 时组件仍会原地升级）；写了会改用“国家自动设计”，模块区块写不进船体
     can_disable = yes					# Arkships can be disabled.
     stay_disabled = yes					# Arkships stay disabled until explicitly re-enabled from script.
@@ -61,10 +61,10 @@ wandering_planet = {
 
     # Ship setup
     formation_priority = 4
-    hull_scale = 16
-    max_speed = 50
-    acceleration = 0.3
-    rotation_speed = 0.5
+    hull_scale = 1
+    max_speed = 15
+    acceleration = 0.03
+    rotation_speed = 0.01
     construction_offset_mult = 4
     collision_radius = 4
     max_hitpoints = 1000000             # 基础 100 万；满级军事区划每级 +90 万，10 级恢复 1000 万
@@ -108,7 +108,7 @@ wandering_planet = {
     required_component_set = "ftl_components"
     required_component_set = "thruster_components"
     required_component_set = "sensor_components"
-    required_component_set = "combat_computers"
+    required_component_set = "msi_wp_computers"
 
     base_buildtime = @arkship_build_time_1080
     resources = {
@@ -352,5 +352,311 @@ red_dawn_ship = {
         min = value:desired_science_ships
         system_mult = value:desired_science_ships_system_mult
         max = value:max_science_ships
+    }
+}
+
+# 传奇法师的瞬发武器载体。无模型、舰容、指挥值或维护费，不能设计或建造。
+msi_dsai_mage_projection = {
+	graphical_culture = no
+	entity = "empty_section_entity"
+	class = shipclass_military
+	is_civilian = no
+	is_space_station = no
+	is_designable = no
+	is_listed = no
+	enable_default_design = no
+	enable_3dview_in_ship_browser = no
+	components_add_to_cost = no
+	auto_upgrade = no
+	can_have_federation_design = no
+	can_disable = no
+	size_multiplier = 0
+	fleet_slot_size = 0
+	max_speed = 500
+	acceleration = 1
+	rotation_speed = 1
+	collision_radius = 0
+	max_hitpoints = 1
+	combat_disengage_chance = -1
+	icon = ship_size_military_1
+	section_slots = { "mid" = { locator = "root" } }
+	num_target_locators = 0
+	ship_modifier = {
+		ship_target_weight_mult = -1
+		ship_engagement_range_mult = -1
+		ship_damage_reduction_mult = 1
+		ship_accuracy_add = 100
+		ship_tracking_add = 100
+	}
+}
+
+msi_wp_city = {
+    # Arkship specific stuff
+    is_starting_arkship = no
+    hero_ship = {						# Use the Hero Ship UI, not the Juggernaut's.
+        hero_ship_fleet_background = "GFX_wandering_planet_fleetview"
+        custom_class_text_color = L
+    }
+    class = shipclass_starbase			# Needs to be a Starbase to have starbase modules and buildings.
+    carries_colony = pc_msi_wp_city				# Enables Arkship custom UI.
+    display_attack_neutral_fleet_button = no
+    automation_icon = GFX_fleet_order_auto_explore_arkship
+    arkship_picture = "msi_wp_city"
+    graphical_culture = { "msi_dsai_wander" } # 独立区段外观，不加载原版工程港、停泊区外壳。
+    # auto_upgrade = yes                 # 原版方舟不写此项（is_designable = no 时组件仍会原地升级）；写了会改用“国家自动设计”，模块区块写不进船体
+    can_disable = yes					# Arkships can be disabled.
+    stay_disabled = yes					# Arkships stay disabled until explicitly re-enabled from script.
+    never_lost = yes
+    collects_stockpile_from = {			# Arkships can collect resources from Waystations or Logistic Ships.
+        shipclass_starbase
+        shipclass_constructor
+    }
+    collects_stockpile_to_country = yes
+    accepts_all_modifiers = yes
+
+    use_shipnames_from = colonizer
+
+    potential_construction = {
+        always = no
+    }
+    possible_construction = {
+        always = no
+    }
+
+    # Audio
+    on_click_sound = "arkship_civilian_selection"
+
+    # 2D Art
+    icon = ship_size_civilian_arkship_tier_3
+    icon_frame = 16
+    ship_class_icon_frame = 64
+    map_icon_override = {
+        normal = GFX_fleet_presence_kaiju_icons
+        mixed = GFX_fleet_presence_kaiju_icons_mixed
+        cloaked = GFX_fleet_presence_kaiju_icons_cloaked
+        encamped = GFX_ship_icons_type_arkship_encamped
+    }
+
+    # 3D Art
+    entity = msi_dsai_wp_orbit_entity
+    section_slots = {
+        "mid"				=	{ locator = "part1" }
+        "1"					=	{ locator = "module_01" }
+        "2"					=	{ locator = "module_02" }
+        "3"					=	{ locator = "module_03" }
+        "4"					=	{ locator = "module_04" }
+        "5"					=	{ locator = "module_05" }
+        "6"					=	{ locator = "module_06" }
+        "spinal_mount_1"	=	{ locator = "spinal_mount" }
+    }
+
+    # Ship setup
+    formation_priority = 4
+    hull_scale = 1
+    max_speed = 25
+    acceleration = 0.03
+    rotation_speed = 0.01
+    construction_offset_mult = 4
+    collision_radius = 4
+    max_hitpoints = 1000000             # 基础 100 万；满级军事区划每级 +90 万，10 级恢复 1000 万
+    modifier = {
+        starbase_shipyard_capacity_add = 12
+        ship_armor_add = 100000          # 满级军事区划每级 +9 万，10 级恢复 100 万
+        ship_shield_add = 20000           # 满级军事区划每级 +8000，10 级恢复 10 万
+        ship_evasion_mult = -1
+        ship_shield_regen_add_static = 100  # 满级军事区划每级 +90，10 级恢复 1000
+        starbase_module_capacity_add = 7
+        starbase_building_capacity_add = 14
+        planet_max_districts_add = 15
+        ship_sensor_range_add = 1
+    }
+    ship_modifier = {
+        ship_armor_damage_mult = 1
+        ship_shield_damage_mult = 1
+        ship_starbase_stockpile_collection_rate_add = 500
+        arkship_harvest_resources_produces_mult = 1
+    }
+    size_multiplier = @arkship_size_120
+    fleet_slot_size = @arkship_slot_size_32
+
+    is_designable = no      # 与原版 12 种方舟一致：不可设计 → 逐船独立设计，模块区块才能留在船上
+    num_target_locators = 0
+    is_space_station = no
+    can_have_federation_design = no
+    is_civilian = no
+    components_add_to_cost = no
+
+    available_to_everyone = yes
+
+    enable_default_design = yes	#if yes, countries will have an auto-generated design at start
+
+    prerequisites = { "tech_arkship_tier_3" }
+
+    combat_disengage_chance = @arkship_disengage_chance_2
+
+    construction_type = starbase_shipyard
+    required_component_set = "power_core"
+    required_component_set = "ftl_components"
+    required_component_set = "thruster_components"
+    required_component_set = "sensor_components"
+    required_component_set = "msi_wp_computers"
+
+    base_buildtime = @arkship_build_time_1080
+    resources = {
+        category = starbase_arkships
+        cost = {
+            alloys = 500000
+            influence = 1000
+        }
+        upkeep = {
+            alloys = 20
+            energy = 20
+        }
+        logistics = {
+            trade = @arkship_upkeep_logistics_0
+        }
+    }
+
+    min_upgrade_cost = {
+        alloys = 1
+    }
+
+    ai_ship_data = {
+    }
+}
+
+msi_wp_fort = {
+    # Arkship specific stuff
+    is_starting_arkship = no
+    hero_ship = {						# Use the Hero Ship UI, not the Juggernaut's.
+        hero_ship_fleet_background = "GFX_wandering_planet_fleetview"
+        custom_class_text_color = L
+    }
+    class = shipclass_starbase			# Needs to be a Starbase to have starbase modules and buildings.
+    carries_colony = pc_msi_wp_fort				# Enables Arkship custom UI.
+    display_attack_neutral_fleet_button = no
+    automation_icon = GFX_fleet_order_auto_explore_arkship
+    arkship_picture = "msi_wp_fort"
+    graphical_culture = { "msi_dsai_wander" } # 独立区段外观，不加载原版工程港、停泊区外壳。
+    # auto_upgrade = yes                 # 原版方舟不写此项（is_designable = no 时组件仍会原地升级）；写了会改用“国家自动设计”，模块区块写不进船体
+    can_disable = yes					# Arkships can be disabled.
+    stay_disabled = yes					# Arkships stay disabled until explicitly re-enabled from script.
+    never_lost = yes
+    collects_stockpile_from = {			# Arkships can collect resources from Waystations or Logistic Ships.
+        shipclass_starbase
+        shipclass_constructor
+    }
+    collects_stockpile_to_country = yes
+    accepts_all_modifiers = yes
+
+    use_shipnames_from = colonizer
+
+    potential_construction = {
+        always = no
+    }
+    possible_construction = {
+        always = no
+    }
+
+    # Audio
+    on_click_sound = "arkship_civilian_selection"
+
+    # 2D Art
+    icon = ship_size_civilian_arkship_tier_3
+    icon_frame = 16
+    ship_class_icon_frame = 64
+    map_icon_override = {
+        normal = GFX_fleet_presence_kaiju_icons
+        mixed = GFX_fleet_presence_kaiju_icons_mixed
+        cloaked = GFX_fleet_presence_kaiju_icons_cloaked
+        encamped = GFX_ship_icons_type_arkship_encamped
+    }
+
+    # 3D Art
+    entity = msi_dsai_wp_fort_orbit_entity
+    section_slots = {
+        "mid"				=	{ locator = "part1" }
+        "1"					=	{ locator = "module_01" }
+        "2"					=	{ locator = "module_02" }
+        "3"					=	{ locator = "module_03" }
+        "4"					=	{ locator = "module_04" }
+        "5"					=	{ locator = "module_05" }
+        "6"					=	{ locator = "module_06" }
+        "spinal_mount_1"	=	{ locator = "spinal_mount" }
+    }
+
+    # Ship setup
+    formation_priority = 4
+    hull_scale = 1
+    max_speed = 35
+    acceleration = 0.04
+    rotation_speed = 0.01
+    construction_offset_mult = 4
+    collision_radius = 4
+    max_hitpoints = 1250000
+    modifier = {
+        starbase_shipyard_capacity_add = 12
+        ship_armor_add = 500000
+        ship_shield_add = 500000
+        ship_evasion_mult = -1
+        ship_shield_regen_add_static = 100  # 满级军事区划每级 +90，10 级恢复 1000
+        starbase_module_capacity_add = 7
+        starbase_building_capacity_add = 14
+        planet_max_districts_add = 15
+        ship_sensor_range_add = 1
+    }
+    ship_modifier = {
+        ship_damage_reduction_mult = 0.25
+        ship_armor_damage_mult = 1
+        ship_shield_damage_mult = 1
+        ship_starbase_stockpile_collection_rate_add = 500
+        arkship_harvest_resources_produces_mult = 1
+    }
+    size_multiplier = @arkship_size_120
+    fleet_slot_size = @arkship_slot_size_32
+
+    is_designable = no      # 与原版 12 种方舟一致：不可设计 → 逐船独立设计，模块区块才能留在船上
+    num_target_locators = 0
+    is_space_station = no
+    can_have_federation_design = no
+    is_civilian = no
+    components_add_to_cost = no
+
+    available_to_everyone = yes
+
+    enable_default_design = yes	#if yes, countries will have an auto-generated design at start
+
+    prerequisites = { "tech_arkship_tier_3" }
+
+    combat_disengage_chance = @arkship_disengage_chance_2
+
+    construction_type = starbase_shipyard
+    required_component_set = "power_core"
+    required_component_set = "ftl_components"
+    required_component_set = "thruster_components"
+    required_component_set = "sensor_components"
+    required_component_set = "msi_wp_computers"
+
+    base_buildtime = @arkship_build_time_1080
+    resources = {
+        category = starbase_arkships
+        cost = {
+            alloys = 500000
+            influence = 1000
+        }
+        upkeep = {
+            alloys = 20
+            energy = 20
+        }
+        logistics = {
+            trade = @arkship_upkeep_logistics_0
+        }
+    }
+
+    min_upgrade_cost = {
+        alloys = 1
+    }
+
+    ai_ship_data = {
     }
 }

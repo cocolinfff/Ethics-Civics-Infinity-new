@@ -4281,3 +4281,829 @@ msi_dsai_aphasia_spread_language_all_effect = {
 		msi_dsai_aphasia_spread_language_effect = yes
 	}
 }
+
+# 饕餮虚空。两种挂载共用倒计时，后续命中刷新而不叠加。
+msi_dsai_ravenous_void_apply = {
+	if = {
+		limit = { has_modifier = msi_dsai_ravenous_void_horizon }
+		remove_modifier = msi_dsai_ravenous_void_horizon
+	}
+	add_modifier = { modifier = msi_dsai_ravenous_void_horizon days = 42 }
+	if = {
+		limit = { has_modifier = msi_dsai_ravenous_void_gravity }
+		remove_modifier = msi_dsai_ravenous_void_gravity
+	}
+	add_modifier = { modifier = msi_dsai_ravenous_void_gravity days = 21 }
+
+	# 同一舰队内多艘船同时命中时，每日只刷新一次舰队修正。
+	if = {
+		limit = { exists = fleet }
+		fleet = {
+			if = {
+				limit = { NOT = { has_fleet_flag = msi_dsai_ravenous_void_refreshed } }
+				set_timed_fleet_flag = { flag = msi_dsai_ravenous_void_refreshed days = 1 }
+				if = {
+					limit = { has_modifier = msi_dsai_ravenous_void_debris }
+					remove_modifier = msi_dsai_ravenous_void_debris
+				}
+				add_modifier = { modifier = msi_dsai_ravenous_void_debris days = 21 }
+			}
+		}
+	}
+}
+
+# on_hit scopes: THIS is the primary target, FROM is the firing ship.
+# In every_ship_in_system PREV is the system and PREVPREV is the impact ship.
+msi_dsai_ravenous_void_pulse = {
+	if = {
+		limit = { exists = this }
+		msi_dsai_ravenous_void_apply = yes
+		if = {
+			limit = { exists = from.owner exists = solar_system }
+			solar_system = {
+				every_ship_in_system = {
+					limit = {
+						NOT = { is_same_value = prevprev }
+						exists = owner
+						NOT = { is_same_value = from }
+						distance = {
+							source = prevprev
+							same_solar_system = yes
+							max_distance <= $RADIUS$
+						}
+						owner = {
+							NOT = { is_same_value = from.owner }
+							OR = {
+								is_same_value = prevprevprev.owner
+								is_hostile = from.owner
+								is_at_war_with = from.owner
+								from.owner = { is_hostile = prev }
+							}
+						}
+					}
+					msi_dsai_ravenous_void_apply = yes
+				}
+			}
+		}
+	}
+}
+
+# 传奇法师。正常情况立即施放。同一舰队的多个入战回调最多安排一次补查。
+msi_dsai_mage_enter = {
+	msi_dsai_mage_try_salvo = yes
+	if = {
+		limit = {
+			msi_dsai_mage_ready = yes
+			NOT = { has_fleet_flag = msi_dsai_mage_retry_pending }
+		}
+		set_fleet_flag = msi_dsai_mage_retry_pending
+		fleet_event = { id = msi_dsai_magic.16 days = 1 }
+	}
+}
+
+# 传奇法师（舰队指挥官）。仅在有实际交战对象时排下一次施法。
+msi_dsai_mage_try_salvo = {
+	if = {
+		limit = {
+			msi_dsai_mage_ready = yes
+			is_in_combat = yes
+			any_owned_ship = { msi_dsai_mage_live_ship = yes }
+			any_combatant_fleet = { any_owned_ship = { msi_dsai_mage_live_ship = yes } }
+		}
+		# 同轮的领袖事件与保护期并行计时。中途脱战时同时清除两者的标记。
+		remove_fleet_flag = msi_dsai_mage_retry_pending
+		leader = {
+			set_leader_flag = msi_dsai_mage_cooldown
+			set_timed_leader_flag = { flag = msi_dsai_mage_recast_guard days = 42 }
+			leader_event = { id = msi_dsai_magic.13 days = 42 }
+		}
+		# 三次独立等概率抽取，共27种有序结果。齐射不分先后，按排列数合并为10组。
+		# 同轮范围武器共用一个投影，使原版扫射能利用最近目标记录。
+		# 单体法术各用独立投影，避免多道灾厄之刃被绑定到同一个主目标。
+		random_list = {
+			1 = { msi_dsai_mage_cast = { DESIGN = "NAME_MSI_DSAI_MAGE_EXPLOSION_3" } }
+			1 = { msi_dsai_mage_cast = { DESIGN = "NAME_MSI_DSAI_MAGE_VOID_3" } }
+			1 = {
+				msi_dsai_mage_cast = { DESIGN = "NAME_MSI_DSAI_MAGE_BLADE_OF_DISASTER" }
+				msi_dsai_mage_cast = { DESIGN = "NAME_MSI_DSAI_MAGE_BLADE_OF_DISASTER" }
+				msi_dsai_mage_cast = { DESIGN = "NAME_MSI_DSAI_MAGE_BLADE_OF_DISASTER" }
+			}
+			3 = { msi_dsai_mage_cast = { DESIGN = "NAME_MSI_DSAI_MAGE_EXPLOSION_2_VOID" } }
+			3 = { msi_dsai_mage_cast = { DESIGN = "NAME_MSI_DSAI_MAGE_EXPLOSION_VOID_2" } }
+			3 = {
+				msi_dsai_mage_cast = { DESIGN = "NAME_MSI_DSAI_MAGE_EXPLOSION_2" }
+				msi_dsai_mage_cast = { DESIGN = "NAME_MSI_DSAI_MAGE_BLADE_OF_DISASTER" }
+			}
+			3 = {
+				msi_dsai_mage_cast = { DESIGN = "NAME_MSI_DSAI_MAGE_VOID_2" }
+				msi_dsai_mage_cast = { DESIGN = "NAME_MSI_DSAI_MAGE_BLADE_OF_DISASTER" }
+			}
+			3 = {
+				msi_dsai_mage_cast = { DESIGN = "NAME_MSI_DSAI_MAGE_EXPLOSION" }
+				msi_dsai_mage_cast = { DESIGN = "NAME_MSI_DSAI_MAGE_BLADE_OF_DISASTER" }
+				msi_dsai_mage_cast = { DESIGN = "NAME_MSI_DSAI_MAGE_BLADE_OF_DISASTER" }
+			}
+			3 = {
+				msi_dsai_mage_cast = { DESIGN = "NAME_MSI_DSAI_MAGE_RAVENOUS_VOID" }
+				msi_dsai_mage_cast = { DESIGN = "NAME_MSI_DSAI_MAGE_BLADE_OF_DISASTER" }
+				msi_dsai_mage_cast = { DESIGN = "NAME_MSI_DSAI_MAGE_BLADE_OF_DISASTER" }
+			}
+			6 = {
+				msi_dsai_mage_cast = { DESIGN = "NAME_MSI_DSAI_MAGE_EXPLOSION_VOID" }
+				msi_dsai_mage_cast = { DESIGN = "NAME_MSI_DSAI_MAGE_BLADE_OF_DISASTER" }
+			}
+		}
+	}
+}
+
+# 直接加入指挥官本队，沿用舰队与所属国的武器修正。武器自行选舰，不下达追击舰队的命令。
+# 参数传递完整设计名，避免在引号内拼接后无法匹配全局设计。
+msi_dsai_mage_cast = {
+	create_ship = {
+		name = $DESIGN$
+		design = $DESIGN$
+		prefix = no
+		suffix = no
+	}
+	last_created_ship? = {
+		if = {
+			limit = {
+				is_ship_size = msi_dsai_mage_projection
+				NOT = { has_ship_flag = msi_dsai_mage_projection }
+			}
+			set_ship_flag = msi_dsai_mage_projection
+			ship_event = { id = msi_dsai_magic.15 days = 2 }
+		}
+	}
+}
+
+
+# Ship scope, only after applying the disarm. Keep presentation separate from the instant combat roll.
+msi_dsai_disarm_release = {
+	if = {
+		limit = { distance = { source = from same_solar_system = yes max_distance <= 24 } }
+		create_ambient_object = {
+			type = msi_dsai_disarm_pluck0_object
+			location = this
+			use_3d_location = yes
+			entity_scale_to_size = no
+			scale = 1
+			play_animation_once = yes
+			duration = 9
+		}
+	}
+	else_if = {
+		limit = { distance = { source = from same_solar_system = yes max_distance <= 48 } }
+		create_ambient_object = {
+			type = msi_dsai_disarm_pluck1_object
+			location = this
+			use_3d_location = yes
+			entity_scale_to_size = no
+			scale = 1
+			play_animation_once = yes
+			duration = 9
+		}
+	}
+	else_if = {
+		limit = { distance = { source = from same_solar_system = yes max_distance <= 72 } }
+		create_ambient_object = {
+			type = msi_dsai_disarm_pluck2_object
+			location = this
+			use_3d_location = yes
+			entity_scale_to_size = no
+			scale = 1
+			play_animation_once = yes
+			duration = 9
+		}
+	}
+	else_if = {
+		limit = { distance = { source = from same_solar_system = yes max_distance <= 96 } }
+		create_ambient_object = {
+			type = msi_dsai_disarm_pluck3_object
+			location = this
+			use_3d_location = yes
+			entity_scale_to_size = no
+			scale = 1
+			play_animation_once = yes
+			duration = 9
+		}
+	}
+	else_if = {
+		limit = { distance = { source = from same_solar_system = yes max_distance <= 124 } }
+		create_ambient_object = {
+			type = msi_dsai_disarm_pluck4_object
+			location = this
+			use_3d_location = yes
+			entity_scale_to_size = no
+			scale = 1
+			play_animation_once = yes
+			duration = 9
+		}
+	}
+	else = {
+		create_ambient_object = {
+			type = msi_dsai_disarm_pluck5_object
+			location = this
+			use_3d_location = yes
+			entity_scale_to_size = no
+			scale = 1
+			play_animation_once = yes
+			duration = 9
+		}
+	}
+}
+
+# 共用盾池没有逐层命中坐标。按攻击方向投射，每艘攻击舰独立计时，破盾另算。
+msi_dsai_prismatic_wall_flash = {
+	# 受击和破盾使用同一组模型比例。太空兽群套用战列舰，未列出的舰型使用最大号方舟光幕。
+	if = {
+		limit = { OR = {
+			is_space_fauna = yes
+			is_ship_size = battleship
+			is_ship_size = offspring_battleship
+			is_ship_size = ember_battleship
+			is_ship_size = large_ship_fallen_empire
+			is_ship_size = harbinger_stage_3
+			is_ship_size = stinger_stage_3
+			is_ship_size = cosmo_crisis_stinger
+			is_ship_size = cosmo_crisis_harbinger
+			is_ship_size = large_fallen_harbinger
+			is_ship_size = large_fallen_stinger
+			is_ship_size = offspring_harbinger_stage_3
+			is_ship_size = offspring_stinger_stage_3
+		} }
+		create_ambient_object = {
+			type = $TYPE$_bb
+			location = this
+			use_3d_location = yes
+			entity_face_object = from
+			entity_scale_to_size = no
+			play_animation_once = no
+			duration = $LIFE$
+		}
+	}
+	else_if = {
+		limit = { OR = {
+			is_ship_size = cruiser
+			is_ship_size = offspring_cruiser
+			is_ship_size = crisis_cruiser
+			is_ship_size = ember_cruiser
+			is_ship_size = bemat_cruiser
+			is_ship_size = pirate_cruiser
+			is_ship_size = harbinger_stage_2
+			is_ship_size = stinger_stage_2
+			is_ship_size = mauler_stage_3
+			is_ship_size = weaver_stage_3
+			is_ship_size = cosmo_crisis_mauler
+			is_ship_size = cosmo_crisis_weaver
+			is_ship_size = large_fallen_mauler
+			is_ship_size = large_fallen_weaver
+			is_ship_size = military_station_small
+			is_ship_size = starbase_starport
+			is_ship_size = offspring_harbinger_stage_2
+			is_ship_size = offspring_stinger_stage_2
+			is_ship_size = offspring_mauler_stage_3
+			is_ship_size = offspring_weaver_stage_3
+		} }
+		create_ambient_object = {
+			type = $TYPE$
+			location = this
+			use_3d_location = yes
+			entity_face_object = from
+			entity_scale_to_size = no
+			play_animation_once = no
+			duration = $LIFE$
+		}
+	}
+	else_if = {
+		limit = { OR = {
+			is_ship_size = destroyer
+			is_ship_size = offspring_destroyer
+			is_ship_size = crisis_destroyer
+			is_ship_size = pirate_destroyer
+			is_ship_size = bemat_destroyer
+			is_ship_size = small_ship_fallen_empire
+			is_ship_size = harbinger_stage_1
+			is_ship_size = stinger_stage_1
+			is_ship_size = mauler_stage_2
+			is_ship_size = weaver_stage_2
+			is_ship_size = starbase_outpost
+			is_ship_size = offspring_harbinger_stage_1
+			is_ship_size = offspring_stinger_stage_1
+			is_ship_size = offspring_mauler_stage_2
+			is_ship_size = offspring_weaver_stage_2
+		} }
+		create_ambient_object = {
+			type = $TYPE$_dd
+			location = this
+			use_3d_location = yes
+			entity_face_object = from
+			entity_scale_to_size = no
+			play_animation_once = no
+			duration = $LIFE$
+		}
+	}
+	else_if = {
+		limit = { OR = {
+			is_ship_size = corvette
+			is_ship_size = frigate
+			is_ship_size = offspring_corvette
+			is_ship_size = crisis_corvette
+			is_ship_size = pirate_corvette
+			is_ship_size = bemat_corvette
+			is_ship_size = geocorp_corvette
+			is_ship_size = mauler_stage_1
+			is_ship_size = weaver_stage_1
+			is_ship_size = offspring_mauler_stage_1
+			is_ship_size = offspring_weaver_stage_1
+		} }
+		create_ambient_object = {
+			type = $TYPE$_ff
+			location = this
+			use_3d_location = yes
+			entity_face_object = from
+			entity_scale_to_size = no
+			play_animation_once = no
+			duration = $LIFE$
+		}
+	}
+	else_if = {
+		limit = { OR = {
+			is_ship_size = titan
+			is_ship_size = bio_titan
+			is_ship_size = massive_ship_fallen_empire
+			is_ship_size = synth_queen_titan
+		} }
+		create_ambient_object = {
+			type = $TYPE$_titan
+			location = this
+			use_3d_location = yes
+			entity_face_object = from
+			entity_scale_to_size = no
+			play_animation_once = no
+			duration = $LIFE$
+		}
+	}
+	else_if = {
+		limit = { is_ship_size = juggernaut }
+		create_ambient_object = {
+			type = $TYPE$_jug
+			location = this
+			use_3d_location = yes
+			entity_face_object = from
+			entity_scale_to_size = no
+			play_animation_once = no
+			duration = $LIFE$
+		}
+	}
+	else_if = {
+		limit = { is_ship_size = ion_cannon }
+		create_ambient_object = {
+			type = $TYPE$_ion
+			location = this
+			use_3d_location = yes
+			entity_face_object = from
+			entity_scale_to_size = no
+			play_animation_once = no
+			duration = $LIFE$
+		}
+	}
+	else_if = {
+		limit = { OR = {
+			is_ship_size = starbase_deep_space_citadel_1
+			is_ship_size = starbase_starhold
+			is_ship_size = military_station_medium
+		} }
+		create_ambient_object = {
+			type = $TYPE$_ds1
+			location = this
+			use_3d_location = yes
+			entity_face_object = from
+			entity_scale_to_size = no
+			play_animation_once = no
+			duration = $LIFE$
+		}
+	}
+	else_if = {
+		limit = { OR = {
+			is_ship_size = starbase_deep_space_citadel_2
+			is_ship_size = starbase_starfortress
+			is_ship_size = military_station_large
+		} }
+		create_ambient_object = {
+			type = $TYPE$_ds2
+			location = this
+			use_3d_location = yes
+			entity_face_object = from
+			entity_scale_to_size = no
+			play_animation_once = no
+			duration = $LIFE$
+		}
+	}
+	else_if = {
+		limit = { is_ship_size = starbase_deep_space_citadel_3 }
+		create_ambient_object = {
+			type = $TYPE$_ds3
+			location = this
+			use_3d_location = yes
+			entity_face_object = from
+			entity_scale_to_size = no
+			play_animation_once = no
+			duration = $LIFE$
+		}
+	}
+	else_if = {
+		limit = { is_ship_size = starbase_citadel }
+		create_ambient_object = {
+			type = $TYPE$_cit
+			location = this
+			use_3d_location = yes
+			entity_face_object = from
+			entity_scale_to_size = no
+			play_animation_once = no
+			duration = $LIFE$
+		}
+	}
+	else_if = {
+		limit = { OR = {
+			is_ship_size = military_arkship_tier_1
+			is_ship_size = civilian_arkship_tier_1
+			is_ship_size = civilian_arkship_tier_2
+		} }
+		create_ambient_object = {
+			type = $TYPE$_ark1
+			location = this
+			use_3d_location = yes
+			entity_face_object = from
+			entity_scale_to_size = no
+			play_animation_once = no
+			duration = $LIFE$
+		}
+	}
+	else_if = {
+		limit = { OR = {
+			is_ship_size = civilian_arkship_tier_3
+			is_ship_size = science_arkship_tier_1
+		} }
+		create_ambient_object = {
+			type = $TYPE$_ark2
+			location = this
+			use_3d_location = yes
+			entity_face_object = from
+			entity_scale_to_size = no
+			play_animation_once = no
+			duration = $LIFE$
+		}
+	}
+	else_if = {
+		limit = { OR = {
+			is_ship_size = military_arkship_tier_2
+			is_ship_size = military_arkship_tier_3
+			is_ship_size = military_arkship_champions_forge
+			is_ship_size = science_arkship_tier_2
+			is_ship_size = science_arkship_tier_3
+		} }
+		create_ambient_object = {
+			type = $TYPE$_ark3
+			location = this
+			use_3d_location = yes
+			entity_face_object = from
+			entity_scale_to_size = no
+			play_animation_once = no
+			duration = $LIFE$
+		}
+	}
+	else_if = {
+		limit = { is_ship_size = cosmo_crisis_destroyer }
+		create_ambient_object = {
+			type = $TYPE$_enigma
+			location = this
+			use_3d_location = yes
+			entity_face_object = from
+			entity_scale_to_size = no
+			play_animation_once = no
+			duration = $LIFE$
+		}
+	}
+	else_if = {
+		limit = { is_ship_size = cosmo_crisis_battlecruiser }
+		create_ambient_object = {
+			type = $TYPE$_riddle
+			location = this
+			use_3d_location = yes
+			entity_face_object = from
+			entity_scale_to_size = no
+			play_animation_once = no
+			duration = $LIFE$
+		}
+	}
+	else_if = {
+		limit = { is_ship_size = cosmo_crisis_titan }
+		create_ambient_object = {
+			type = $TYPE$_paradox
+			location = this
+			use_3d_location = yes
+			entity_face_object = from
+			entity_scale_to_size = no
+			play_animation_once = no
+			duration = $LIFE$
+		}
+	}
+	else_if = {
+		limit = { is_ship_size = star_eater }
+		create_ambient_object = {
+			type = $TYPE$_eater
+			location = this
+			use_3d_location = yes
+			entity_face_object = from
+			entity_scale_to_size = no
+			play_animation_once = no
+			duration = $LIFE$
+		}
+	}
+	else_if = {
+		limit = { is_ship_size = colossus }
+		create_ambient_object = {
+			type = $TYPE$_col
+			location = this
+			use_3d_location = yes
+			entity_face_object = from
+			entity_scale_to_size = no
+			play_animation_once = no
+			duration = $LIFE$
+		}
+	}
+	else = {
+		create_ambient_object = {
+			type = $TYPE$_ark3
+			location = this
+			use_3d_location = yes
+			entity_face_object = from
+			entity_scale_to_size = no
+			play_animation_once = no
+			duration = $LIFE$
+		}
+	}
+}
+
+# 陆军传奇法师。死亡处理同时供长生旧视和魔剑大师使用。
+msi_dsai_mage_second_chance = {
+    # 原版 restore_leader_location 只处理行星与舰队。在死亡回调中记下法师的指挥部队。
+    if = {
+        limit = { from = { has_trait = leader_trait_msi_destiny_legend_mage_army } }
+        random_owned_army = {
+            limit = { leader? = { is_same_value = from } }
+            save_event_target_as = msi_dsai_mage_command
+        }
+    }
+    from = {
+        set_leader_flag = leader_got_a_second_chance
+    }
+    clone_leader = {
+        target = from
+        effect = {
+            set_years_served = from
+            # 复生后不会继承原将领身上尚未结算的定时事件。
+            remove_leader_flag = msi_dsai_mage_rally_active
+            remove_leader_flag = msi_dsai_mage_rally_active_2
+            remove_leader_flag = msi_dsai_mage_rally_active_3
+            msi_dsai_ground_mage_update_ward = yes
+            if = {
+                limit = { exists = event_target:msi_dsai_mage_command }
+                leader_event = { id = msi_dsai_magic.25 days = 1 }
+            }
+            else = { restore_leader_location = yes }
+        }
+    }
+    from = {
+        set_leader_flag = leader_death_events_blocked
+    }
+}
+
+# 4.6 的 is_in_frontline 也包含尚未上场的预备队。先跳过已撤离者，
+# 再按地面战斗队列和原版 PLANET_COMBAT_WIDTH_BASE / FROM_SIZE 截取前线。
+# 在循环体内消耗名额，避免迭代器预筛选，也避免阵亡递补时再次命中。
+msi_dsai_ground_mage_mark = {
+    set_variable = { which = msi_dsai_ground_slots value = trigger:planet_size }
+    divide_variable = { which = msi_dsai_ground_slots value = 5 }
+    floor_variable = msi_dsai_ground_slots
+    change_variable = { which = msi_dsai_ground_slots value = 5 }
+    every_ground_combat_$SIDE$ = {
+        # 迭代器的 limit 会用队尾补上被排除的位置，破坏前线顺序。
+        if = {
+            limit = {
+                is_in_frontline = yes
+                root = { check_variable = { which = msi_dsai_ground_slots value >= 1 } }
+            }
+            $MARK$ = yes
+            root = { subtract_variable = { which = msi_dsai_ground_slots value = 1 } }
+        }
+    }
+    clear_variable = msi_dsai_ground_slots
+}
+
+msi_dsai_ground_mage_doom = {
+    set_timed_army_flag = { flag = msi_dsai_ground_doomed days = 1 }
+}
+
+# 上阵开始计时，补员和刚治愈的部队从零开始。只保留会自行失效的战斗记录。
+msi_dsai_ground_mage_track = {
+    set_timed_army_flag = { flag = msi_dsai_ground_candidate days = 1 }
+    if = {
+        limit = { NOT = { has_army_flag = msi_dsai_mage_duty } }
+        set_timed_army_flag = { flag = msi_dsai_mage_duty days = 360 }
+    }
+}
+
+msi_dsai_ground_mage_begin = {
+    if = {
+        limit = {
+            any_ground_combat_$SIDE$ = { leader? = { has_trait = leader_trait_msi_destiny_legend_mage_army } }
+        }
+        every_ground_combat_$SIDE$ = {
+            remove_army_flag = msi_dsai_mage_duty
+            remove_army_flag = msi_dsai_mage_recent
+            remove_army_flag = msi_dsai_ground_treated
+            remove_army_flag = msi_dsai_ground_candidate
+        }
+        msi_dsai_ground_mage_mark = { SIDE = $SIDE$ MARK = msi_dsai_ground_mage_track }
+    }
+}
+
+# 无法读取陆军实时血量。剩余天数越少，表示上阵后连续未接受救治的时间越长。
+# 只在抽中治疗时计算临时排序值，同等条件下随机。上次在前线获救不影响撤离后的资格。
+msi_dsai_ground_mage_heal = {
+    every_ground_combat_$SIDE$ = {
+        limit = { OR = { has_army_flag = msi_dsai_ground_candidate is_in_frontline = no } }
+        if = {
+            limit = { has_army_flag = msi_dsai_mage_duty }
+            export_trigger_value_to_variable = {
+                trigger = timed_flag_days_left
+                parameters = { flag = msi_dsai_mage_duty }
+                variable = msi_dsai_mage_priority
+            }
+        }
+        else = { set_variable = { which = msi_dsai_mage_priority value = 360 } }
+        if = {
+            limit = {
+                OR = {
+                    AND = { is_in_frontline = yes has_army_flag = msi_dsai_mage_recent }
+                    AND = { is_in_frontline = no has_army_flag = msi_dsai_ground_treated }
+                }
+            }
+            change_variable = { which = msi_dsai_mage_priority value = 400 }
+        }
+        set_variable_to_random_value = { which = msi_dsai_mage_tie min = 0 max = 0.99 }
+        change_variable = { which = msi_dsai_mage_priority value = msi_dsai_mage_tie }
+        clear_variable = msi_dsai_mage_tie
+    }
+    ordered_ground_combat_$SIDE$ = {
+        limit = { has_army_flag = msi_dsai_ground_candidate is_in_frontline = yes }
+        order_by = msi_dsai_mage_priority
+        inverse = yes
+        position = 0
+        damage_army = -99999
+        remove_army_flag = msi_dsai_mage_duty
+        set_timed_army_flag = { flag = msi_dsai_mage_duty days = 360 }
+        remove_army_flag = msi_dsai_mage_recent
+        set_timed_army_flag = { flag = msi_dsai_mage_recent days = 21 }
+    }
+    ordered_ground_combat_$SIDE$ = {
+        limit = { is_in_frontline = no }
+        order_by = msi_dsai_mage_priority
+        inverse = yes
+        position = 0
+        damage_army = -99999
+        remove_army_flag = msi_dsai_ground_treated
+        set_timed_army_flag = { flag = msi_dsai_ground_treated days = 180 }
+        remove_army_flag = msi_dsai_mage_duty
+        set_timed_army_flag = { flag = msi_dsai_mage_duty days = 360 }
+    }
+    every_ground_combat_$SIDE$ = {
+        limit = { is_variable_set = msi_dsai_mage_priority }
+        clear_variable = msi_dsai_mage_priority
+    }
+}
+
+# 以指挥陆军为当前作用域，召唤物归该军所属国。三类召唤物等概率。
+msi_dsai_ground_mage_summon = {
+    reroll_random = yes
+    root = {
+        random_list = {
+            1 = { create_army = { owner = prev.owner species = prev.owner type = undead_army } }
+            1 = { create_army = { owner = prev.owner type = titanic_assault_army } }
+            1 = { create_army = { owner = prev.owner type = warpling_army } }
+        }
+    }
+}
+
+# 一次只保留对应层数的特质，避免临时特质挤占三个界面位置。
+msi_dsai_ground_mage_set_ward = {
+    if = {
+        limit = { has_trait = leader_trait_msi_dsai_mage_rally }
+        remove_trait = leader_trait_msi_dsai_mage_rally
+    }
+    if = {
+        limit = { has_trait = leader_trait_msi_dsai_mage_rally_2 }
+        remove_trait = leader_trait_msi_dsai_mage_rally_2
+    }
+    if = {
+        limit = { has_trait = leader_trait_msi_dsai_mage_rally_3 }
+        remove_trait = leader_trait_msi_dsai_mage_rally_3
+    }
+    [[TRAIT]add_trait = { trait = $TRAIT$ show_message = no }]
+}
+
+msi_dsai_ground_mage_update_ward = {
+    if = {
+        limit = {
+            has_leader_flag = msi_dsai_mage_rally_active
+            has_leader_flag = msi_dsai_mage_rally_active_2
+            has_leader_flag = msi_dsai_mage_rally_active_3
+        }
+        if = {
+            limit = { NOT = { has_trait = leader_trait_msi_dsai_mage_rally_3 } }
+            msi_dsai_ground_mage_set_ward = { TRAIT = leader_trait_msi_dsai_mage_rally_3 }
+        }
+    }
+    else_if = {
+        limit = {
+            calc_true_if = {
+                amount >= 2
+                has_leader_flag = msi_dsai_mage_rally_active
+                has_leader_flag = msi_dsai_mage_rally_active_2
+                has_leader_flag = msi_dsai_mage_rally_active_3
+            }
+        }
+        if = {
+            limit = { NOT = { has_trait = leader_trait_msi_dsai_mage_rally_2 } }
+            msi_dsai_ground_mage_set_ward = { TRAIT = leader_trait_msi_dsai_mage_rally_2 }
+        }
+    }
+    else_if = {
+        limit = {
+            OR = {
+                has_leader_flag = msi_dsai_mage_rally_active
+                has_leader_flag = msi_dsai_mage_rally_active_2
+                has_leader_flag = msi_dsai_mage_rally_active_3
+            }
+        }
+        if = {
+            limit = { NOT = { has_trait = leader_trait_msi_dsai_mage_rally } }
+            msi_dsai_ground_mage_set_ward = { TRAIT = leader_trait_msi_dsai_mage_rally }
+        }
+    }
+    else = { msi_dsai_ground_mage_set_ward = yes }
+}
+
+# 每 10 天一次，30 天内至多同时存在三层。标记在结算前失效，减伤保留到到期事件。
+msi_dsai_ground_mage_rally = {
+    leader = {
+        if = {
+            limit = { NOT = { has_leader_flag = msi_dsai_mage_rally_active } }
+            set_timed_leader_flag = { flag = msi_dsai_mage_rally_active days = 29 }
+        }
+        else_if = {
+            limit = { NOT = { has_leader_flag = msi_dsai_mage_rally_active_2 } }
+            set_timed_leader_flag = { flag = msi_dsai_mage_rally_active_2 days = 29 }
+        }
+        else_if = {
+            limit = { NOT = { has_leader_flag = msi_dsai_mage_rally_active_3 } }
+            set_timed_leader_flag = { flag = msi_dsai_mage_rally_active_3 days = 29 }
+        }
+        msi_dsai_ground_mage_update_ward = yes
+        # 将领事件在施法当日扣除第一天，第 31 次结算即完整 30 天后。
+        leader_event = { id = msi_dsai_magic.22 days = 31 }
+    }
+}
+
+msi_dsai_ground_mage_cast = {
+    random_ground_combat_$SIDE$ = {
+        limit = { leader? = { has_trait = leader_trait_msi_destiny_legend_mage_army } }
+        # 复用十天施法结算，阵营没有法师时不做前线记录。
+        root = { msi_dsai_ground_mage_mark = { SIDE = $SIDE$ MARK = msi_dsai_ground_mage_track } }
+        random_list = {
+            33 = { root = { msi_dsai_ground_mage_heal = { SIDE = $SIDE$ } } }
+            33 = { msi_dsai_ground_mage_summon = yes }
+            33 = { msi_dsai_ground_mage_rally = yes }
+            1 = {
+                root = {
+                    msi_dsai_ground_mage_mark = { SIDE = $ENEMY$ MARK = msi_dsai_ground_mage_doom }
+                    set_carrier_flag = msi_dsai_ground_wipe_$ENEMY$
+                }
+            }
+        }
+    }
+}
+
+msi_dsai_ground_mage_resolve = {
+    if = {
+        limit = { has_carrier_flag = msi_dsai_ground_wipe_$SIDE$ }
+        remove_carrier_flag = msi_dsai_ground_wipe_$SIDE$
+        every_ground_combat_$SIDE$ = {
+            limit = { has_army_flag = msi_dsai_ground_doomed }
+            remove_army_flag = msi_dsai_ground_doomed
+            damage_army = 999999
+        }
+    }
+}

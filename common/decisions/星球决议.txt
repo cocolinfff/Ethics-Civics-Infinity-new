@@ -796,16 +796,22 @@ decision_build_satellite_city = {
     }
 
     potential = {
-        planet = {
-            NOT = { has_modifier = satellite_city }
-            OR = {
-                is_artificial = no
-                is_planet_class = pc_city
-                is_planet_class = pc_hive
-                is_planet_class = pc_machine
-                is_planet_class = pc_relic
-                is_planet_class = pc_nanotech
-                is_planet_class = pc_habitat
+        NOT = { has_modifier = satellite_city }
+        OR = {
+            uses_district_set = msi_wp
+            AND = {
+                exists = planet
+                planet = {
+                    OR = {
+                        is_artificial = no
+                        is_planet_class = pc_city
+                        is_planet_class = pc_hive
+                        is_planet_class = pc_machine
+                        is_planet_class = pc_relic
+                        is_planet_class = pc_nanotech
+                        is_planet_class = pc_habitat
+                    }
+                }
             }
         }
         exists = owner
@@ -835,7 +841,7 @@ decision_remove_satellite_city = {
         category = decisions
         cost = {
             energy = 300
-            mult = PLANET.value:city_districts_value
+            mult = value:msi_dsai_satellite_city_size
         }
         cost = {
             trigger = {
@@ -843,7 +849,7 @@ decision_remove_satellite_city = {
                 owner = { has_technology = tech_assembly_pattern }
             }
             energy = 100
-            mult = PLANET.value:city_districts_value
+            mult = value:msi_dsai_satellite_city_size
         }
         cost = {
             trigger = {
@@ -851,19 +857,18 @@ decision_remove_satellite_city = {
                 owner = { has_technology = tech_construction_templates }
             }
             energy = 100
-            mult = PLANET.value:city_districts_value
+            mult = value:msi_dsai_satellite_city_size
         }
     }
 
     potential = {
-        planet = {
-            has_modifier = satellite_city
-        }
+        has_modifier = satellite_city
     }
 
     allow = {
         NOR = {
             has_modifier = space_industry_cluster
+            has_modifier = msi_wp_space_industry_cluster
             has_modifier = space_industry_cluster_industrial
             has_modifier = space_industry_cluster_research
         }
@@ -893,9 +898,10 @@ decision_build_space_industry_cluster = {
     }
 
     potential = {
-        planet = {
-            has_modifier = satellite_city
-            NOT = { has_modifier = space_industry_cluster }
+        has_modifier = satellite_city
+        NOR = {
+            has_modifier = space_industry_cluster
+            has_modifier = msi_wp_space_industry_cluster
         }
         owner = {
             has_technology = tech_assembly_pattern
@@ -903,7 +909,13 @@ decision_build_space_industry_cluster = {
     }
 
     effect = {
-        add_modifier = { modifier = space_industry_cluster days = -1 }
+        if = {
+            limit = { uses_district_set = msi_wp }
+            add_modifier = { modifier = msi_wp_space_industry_cluster days = -1 }
+        }
+        else = {
+            add_modifier = { modifier = space_industry_cluster days = -1 }
+        }
     }
 
     ai_weight = {
@@ -924,10 +936,8 @@ decision_build_space_industry_cluster_industrial = {
     }
 
     potential = {
-        planet = {
-            has_modifier = satellite_city
-            NOT = { has_modifier = space_industry_cluster_industrial }
-        }
+        has_modifier = satellite_city
+        NOT = { has_modifier = space_industry_cluster_industrial }
         owner = {
             has_technology = tech_assembly_pattern
         }
@@ -955,10 +965,8 @@ decision_build_space_industry_cluster_research = {
     }
 
     potential = {
-        planet = {
-            has_modifier = satellite_city
-            NOT = { has_modifier = space_industry_cluster_research }
-        }
+        has_modifier = satellite_city
+        NOT = { has_modifier = space_industry_cluster_research }
         owner = {
             has_technology = tech_assembly_pattern
         }
@@ -982,18 +990,25 @@ decision_remove_space_industry_cluster = {
         category = decisions
         cost = {
             energy = 300
-            mult = PLANET.value:city_districts_value
+            mult = value:msi_dsai_satellite_city_size
         }
     }
 
     potential = {
-        planet = {
+        OR = {
             has_modifier = space_industry_cluster
+            has_modifier = msi_wp_space_industry_cluster
         }
     }
 
     effect = {
-        remove_modifier = space_industry_cluster
+        if = {
+            limit = { has_modifier = msi_wp_space_industry_cluster }
+            remove_modifier = msi_wp_space_industry_cluster
+        }
+        else = {
+            remove_modifier = space_industry_cluster
+        }
     }
 
     ai_weight = {
@@ -1009,14 +1024,12 @@ decision_remove_space_industry_cluster_industrial = {
         category = decisions
         cost = {
             energy = 300
-            mult = PLANET.value:city_districts_value
+            mult = value:msi_dsai_satellite_city_size
         }
     }
 
     potential = {
-        planet = {
-            has_modifier = space_industry_cluster_industrial
-        }
+        has_modifier = space_industry_cluster_industrial
     }
 
     effect = {
@@ -1036,14 +1049,12 @@ decision_remove_space_industry_cluster_research = {
         category = decisions
         cost = {
             energy = 300
-            mult = PLANET.value:city_districts_value
+            mult = value:msi_dsai_satellite_city_size
         }
     }
 
     potential = {
-        planet = {
-            has_modifier = space_industry_cluster_research
-        }
+        has_modifier = space_industry_cluster_research
     }
 
     effect = {

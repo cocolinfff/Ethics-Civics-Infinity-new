@@ -306,7 +306,7 @@ decision_msi_dsai_wandering_planet_settle = {
 	enactment_time = 180
 
 	potential = {
-		is_planet_class = pc_wandering_planet
+		OR = { is_planet_class = pc_wandering_planet is_planet_class = pc_msi_wp_city is_planet_class = pc_msi_wp_fort }
 		carrier_is_type = ship
 		exists = owner
 		owner = {
@@ -476,8 +476,6 @@ decision_msi_dsai_ms_transfer_planet = {
 # 流浪星球：行星防卫区划 / 地下城市（均为 deposit，通过星球决议扩张）
 # count_deposits 统计同一 deposit 的份数；达到 10 后 potential 不再满足，决议自动消失。
 # ============================================================================
-
-# 扩建行星防卫区划（0 → 10）
 decision_msi_dsai_wandering_military_expand = {
 	owned_planets_only = yes
 	sound = event_administrative_work
@@ -487,35 +485,35 @@ decision_msi_dsai_wandering_military_expand = {
 	resources = {
 		category = decisions
 		cost = {
-			alloys = 300
-			energy = 200
+			alloys = 3000
+			energy = 2000
 		}
 	}
 
 	potential = {
-		is_planet_class = pc_wandering_planet
-		carrier_is_type = ship
-		exists = owner
-		owner = { has_origin = origin_wandering_planet }
-		count_deposits = {
-			type = msi_dsai_deposit_wandering_military
-			count < 10
+		OR = {
+			is_planet_class = pc_wandering_planet
+			is_planet_class = pc_msi_wp_city
+			is_planet_class = pc_msi_wp_fort
 		}
+		carrier_is_type = ship
+		owner? = { has_origin = origin_wandering_planet }
+		msi_wp_can_expand_military = yes
 	}
 
 	allow = {
 		owner = { NOT = { has_country_flag = msi_dsai_wandering_settling } }
 	}
 
+	on_queued = { set_carrier_flag = msi_wp_military_queued }
+	on_unqueued = { remove_carrier_flag = msi_wp_military_queued }
+
 	effect = {
+		custom_tooltip = msi_wp_military_expand_tt
 		hidden_effect = {
+			remove_carrier_flag = msi_wp_military_queued
 			if = {
-				limit = {
-					count_deposits = {
-						type = msi_dsai_deposit_wandering_military
-						count < 10
-					}
-				}
+				limit = { msi_wp_can_expand_military = yes }
 				add_deposit = msi_dsai_deposit_wandering_military
 			}
 		}
@@ -536,35 +534,36 @@ decision_msi_dsai_wandering_underground_expand = {
 	resources = {
 		category = decisions
 		cost = {
-			minerals = 300
-			energy = 200
+			minerals = 3000
+			energy = 2000
 		}
 	}
 
 	potential = {
-		is_planet_class = pc_wandering_planet
-		carrier_is_type = ship
-		exists = owner
-		owner = { has_origin = origin_wandering_planet }
-		count_deposits = {
-			type = d_underground_city
-			count < 10
+		OR = {
+			is_planet_class = pc_wandering_planet
+			is_planet_class = pc_msi_wp_city
+			is_planet_class = pc_msi_wp_fort
 		}
+		carrier_is_type = ship
+		owner? = { has_origin = origin_wandering_planet }
+		msi_wp_can_expand_underground = yes
 	}
 
 	allow = {
 		owner = { NOT = { has_country_flag = msi_dsai_wandering_settling } }
+		NOT = { has_carrier_flag = msi_wp_underground_queued }
 	}
 
+	on_queued = { set_carrier_flag = msi_wp_underground_queued }
+	on_unqueued = { remove_carrier_flag = msi_wp_underground_queued }
+
 	effect = {
+		custom_tooltip = msi_wp_underground_expand_tt
 		hidden_effect = {
+			remove_carrier_flag = msi_wp_underground_queued
 			if = {
-				limit = {
-					count_deposits = {
-						type = d_underground_city
-						count < 10
-					}
-				}
+				limit = { msi_wp_can_expand_underground = yes }
 				add_deposit = d_underground_city
 			}
 		}
@@ -573,4 +572,150 @@ decision_msi_dsai_wandering_underground_expand = {
 	ai_weight = {
 		weight = 20
 	}
+}
+
+decision_msi_wp_city = {
+    owned_planets_only = yes
+    important = yes
+    sound = event_administrative_work
+    icon = decision_arcology_project
+	enactment_time = {
+		base = 3600
+		modifier = {
+			owner = { is_megacity_architects_empire = yes }
+			factor = 0.5
+		}
+	}
+    resources = {
+        category = decisions
+        cost = {
+            influence = 200
+            minerals = 10000
+			alloys = 5000
+            mult = owner.value:scripted_modifier_mult|MODIFIER|arcology_project_cost_mult|
+        }
+    }
+    potential = {
+        is_planet_class = pc_wandering_planet
+        carrier_is_type = ship
+        ship? = { is_ship_size = wandering_planet }
+        owner? = {
+			has_origin = origin_wandering_planet
+			has_ascension_perk = ap_arcology_project
+		}
+    }
+    allow = {
+        owner = { NOT = { has_country_flag = msi_dsai_wandering_settling } }
+        num_uncleared_blockers < 1
+        custom_tooltip = {
+            fail_text = msi_wp_urban_only
+            num_districts = { type = district_farming value < 1 }
+            num_districts = { type = district_mining value < 1 }
+            num_districts = { type = district_generator value < 1 }
+        }
+    }
+    effect = {
+        custom_tooltip = decision_msi_wp_city_tt
+        hidden_effect = {
+            if = {
+                limit = {
+					is_planet_class = pc_wandering_planet
+					ship? = { is_ship_size = wandering_planet }
+				}
+                msi_wp_urbanize = yes
+            }
+        }
+    }
+    ai_weight = { weight = 0 }
+}
+
+
+decision_msi_wp_fort = {
+    owned_planets_only = yes
+    important = yes
+    sound = event_administrative_work
+    icon = decision_arcology_project
+    enactment_time = {
+        base = 3600
+        modifier = {
+			owner = { is_megacity_architects_empire = yes }
+			factor = 0.5
+		}
+    }
+    resources = {
+        category = decisions
+        cost = {
+            alloys = 50000
+        }
+    }
+    potential = {
+        is_planet_class = pc_msi_wp_city
+        carrier_is_type = ship
+        ship? = { is_ship_size = msi_wp_city }
+        owner? = {
+			has_origin = origin_wandering_planet
+			has_ascension_perk = ap_arcology_project
+		}
+    }
+    allow = {
+        owner = { NOT = { has_country_flag = msi_dsai_wandering_settling } }
+        
+    }
+    effect = {
+        custom_tooltip = decision_msi_wp_fort_tt
+        hidden_effect = {
+            if = {
+                limit = {
+					is_planet_class = pc_msi_wp_city
+					ship? = { is_ship_size = msi_wp_city }
+				}
+                msi_wp_fortify = yes
+            }
+        }
+    }
+    ai_weight = { weight = 0 }
+}
+
+decision_msi_wp_bore = {
+    owned_planets_only = yes
+    icon = decision_engineering_research
+    sound = event_administrative_work
+    enactment_time = 360
+    resources = {
+        category = decisions
+        cost = { alloys = 5000 }
+    }
+    potential = { msi_wp_can_see_bore = yes }
+    allow = {
+        owner = { NOT = { has_country_flag = msi_dsai_wandering_settling } }
+        ship = {
+            NOT = { has_ship_flag = msi_wp_bore_pending }
+            custom_tooltip = {
+                fail_text = msi_wp_bore_alternative_req
+                OR = {
+                    starbase = { NOT = { has_starbase_flag = msi_wp_bore_MSI_WP_ARKSHIP_DEVASTATOR_WEAPON } }
+                    owner = {
+                        msi_wp_can_cast_bore = yes
+                        OR = {
+                            has_technology = tech_msi_dsai_time_stop
+                            has_technology = tech_msi_dsai_blade_of_disaster
+                            has_technology = tech_msi_dsai_disjunction
+                            has_technology = tech_msi_dsai_ravenous_void
+                        }
+                    }
+                }
+            }
+        }
+    }
+    abort_trigger = { msi_wp_can_see_bore = no }
+    effect = {
+        custom_tooltip = decision_msi_wp_bore_tt
+        hidden_effect = {
+            if = {
+                limit = { msi_wp_can_see_bore = yes }
+                ship = { ship_event = { id = ethic_wander_planet.7 } }
+            }
+        }
+    }
+    ai_weight = { weight = 0 }
 }

@@ -1,81 +1,291 @@
-############################################################
-# 自定义方舟船体实体（流浪星球 / 龙裔）
-#
-# 原版方舟船体（civilian_arkship_01_stage_3_entity 等）自带一组挂点（attach point）：
-#     part1 / module_01 ~ module_06 / spinal_mount
-# 原版 common/ship_sizes/29_nomads_dlc_ships.txt 的 section_slots 就是挂在“这几个名字”上；
-# 而 common/starbase_modules/00_arkship_*.txt 里每个模块的 section 也是挂到这些槽位。
-#
-# 本 mod 之前直接借用了行星实体 machine_planet_01_entity 与巨兽实体 kaiju_01_adult_entity，
-# 它们没有任何 ship 挂点，所以 error.log 会报：
-#     machine_planet_01_entity has no attach point named part1
-#     machine_planet_01_entity has no attach point named module_01 / module_02
-#     kaiju_01_adult_entity has no attach point named part1
-# 中段区块与模块区块挂不上去，模块的平板模型就散落在星球旁边（即截图里那两块板）。
-#
-# 下面两个实体沿用原来的网格与贴图（外观不变），只补上挂点。
-# 挂点全部放在原点：模块区块因此落在船体内部，不会露出来。
-# 想以后把模块摆到星球表面，改对应 locator 的 position 即可（第一个数是左右，第二个是上下，第三个是前后）。
-############################################################
-
+# 流浪星球的地表、推进器和电梯基座共用同一个地理坐标系，北极朝船尾（+Z）。
+# 区段保留原版键名与功能。专属文化的模块只提供武器和机库挂点，不显示通用方舟舱体。
 entity = {
 	name = "msi_dsai_wandering_planet_hull_entity"
-	pdxmesh = "planet_clouded_mesh"
-
-	locator = { name = "part1"			position = { 0 0 0 } rotation = { 0 0 0 } }
-	locator = { name = "module_01"		position = { 0 0 0 } rotation = { 0 0 0 } }
-	locator = { name = "module_02"		position = { 0 0 0 } rotation = { 0 0 0 } }
-	locator = { name = "module_03"		position = { 0 0 0 } rotation = { 0 0 0 } }
-	locator = { name = "module_04"		position = { 0 0 0 } rotation = { 0 0 0 } }
-	locator = { name = "module_05"		position = { 0 0 0 } rotation = { 0 0 0 } }
-	locator = { name = "module_06"		position = { 0 0 0 } rotation = { 0 0 0 } }
-	locator = { name = "spinal_mount"	position = { 0 0 0 } rotation = { 0 0 0 } }
-
-	#planet surface texture override（沿用 machine_planet_01_entity 的 ai_01 贴图，外观不变）
-	meshsettings = {
-		name = "planet_geosphereShape"
-		texture_diffuse = "ai_01_diffuse.dds"
-		texture_normal = "ai_01_normals.dds"
-		texture_specular = "ai_01_specular.dds"
-		shader = "PdxMeshTerra"
-	}
-
-	##cloud texture override
-	meshsettings = {
-		name = "clouds_geosphereShape"
-		texture_diffuse = "clouds_medium_diffuse.dds"
-		texture_normal = "clouds_medium_normal.dds"
-		texture_specular = "clouds_medium_specular.dds"
-	}
-
-	##cloud shadow texture override
-	meshsettings = {
-		name = "clouds_shadow_geosphereShape"
-		texture_diffuse = "clouds_medium_shadow_diffuse.dds"
-		texture_normal = "nonormal.dds"
-		texture_specular = "nospec.dds"
-	}
-
-	##pole texture override
-	meshsettings = {
-		name = "polesShape"
-		texture_diffuse = "poles_barren_1_diffuse.dds"
-		texture_normal = "poles_barren_1_normal.dds"
-		texture_specular = "poles_barren_1_specular.dds"
-	}
-
+	pdxmesh = "msi_dsai_wandering_planet_mesh"
+	locator = { name = "part1" position = { 0.00000 0.00000 0.00000 } }
+	locator = { name = "module_01" position = { -1.47743 21.12826 -25.24116 } rotation = { 0.00000 0.00000 4.00000 } }
+	locator = { name = "module_02" position = { -18.34229 10.58993 -25.24116 } rotation = { 0.00000 0.00000 60.00000 } }
+	locator = { name = "module_03" position = { -18.34229 -10.58993 -25.24116 } rotation = { 0.00000 0.00000 120.00000 } }
+	locator = { name = "module_04" position = { -0.00000 -21.17985 -25.24116 } rotation = { 0.00000 0.00000 180.00000 } }
+	locator = { name = "module_05" position = { 18.34229 -10.58993 -25.24116 } rotation = { 0.00000 0.00000 240.00000 } }
+	locator = { name = "module_06" position = { 15.84525 8.42507 -27.63420 } rotation = { 0.00000 0.00000 298.00000 } }
+	locator = { name = "spinal_mount" position = { 0.00000 0.00000 0.00000 } }
 	default_state = "idle"
-	state = {
-		name = "idle"
-		animation = "idle"
-		time_offset = { 0 100 }
-		start_event = {
-			trigger_once = yes
-			sound = { soundeffect = "amb_planet_world_machine" }
-		}
+	state = { name = "idle" state_time = 8 }
+	state = { name = "moving" state_time = 8 }
+	locator = { name = "wp_rupture_0" position = { 0.00000 0.00000 29.00000 } rotation = { 0.00000 0.00000 0.00000 } }
+	locator = { name = "wp_rupture_1" position = { 21.00000 17.00000 12.00000 } rotation = { 0.00000 0.00000 0.00000 } }
+	locator = { name = "wp_rupture_2" position = { -18.00000 -19.00000 16.00000 } rotation = { 0.00000 0.00000 0.00000 } }
+	locator = { name = "wp_rupture_3" position = { 22.00000 -12.00000 -16.00000 } rotation = { 0.00000 0.00000 0.00000 } }
+	locator = { name = "wp_rupture_4" position = { -11.00000 24.00000 -16.00000 } rotation = { 0.00000 0.00000 0.00000 } }
+	locator = { name = "wp_rupture_5" position = { 0.00000 0.00000 -27.00000 } rotation = { 0.00000 0.00000 0.00000 } }
+	locator = { name = "wp_rupture_6" position = { 0.00000 0.00000 0.00000 } rotation = { 0.00000 0.00000 0.00000 } }
+	state = { name = "death" state_time = 0.8 looping = no
+		event = { time = 0.00 node = "wp_rupture_0" particle = "nomads_01_4_ship_explosion_effect" keep_particle = yes trigger_once = yes sound = { soundeffect = "ship_destroyed" } }
+		event = { time = 0.08 node = "wp_rupture_1" particle = "nomads_01_2_ship_explosion_effect" keep_particle = yes trigger_once = yes }
+		event = { time = 0.16 node = "wp_rupture_2" particle = "nomads_01_2_ship_explosion_effect" keep_particle = yes trigger_once = yes }
+		event = { time = 0.31 node = "wp_rupture_3" particle = "nomads_01_3_ship_explosion_effect" keep_particle = yes trigger_once = yes }
+		event = { time = 0.45 node = "wp_rupture_4" particle = "nomads_01_3_ship_explosion_effect" keep_particle = yes trigger_once = yes }
+		event = { time = 0.61 node = "wp_rupture_5" particle = "nomads_01_5_ship_explosion_effect" keep_particle = yes trigger_once = yes }
+		event = { time = 0.72 node = "wp_rupture_6" particle = "nomads_01_11_ship_explosion_effect" keep_particle = yes trigger_once = yes }
 	}
 }
 
+# 主区段使用原生航行状态。静止时电梯展开，航行时收回基座并点燃喷流。
+
+entity = {
+	name = "msi_dsai_wp_core_entity"
+	pdxmesh = "msi_dsai_wp_streams_mesh"
+	locator = { name = "xl_gun_01" position = { 0.00000 0.00000 -32.64320 } }
+	locator = { name = "hangar_01" position = { 26.17920 15.51360 -11.31200 } }
+	locator = { name = "hangar_02" position = { -26.17920 15.51360 -11.31200 } }
+	locator = { name = "hangar_03" position = { 0.00000 -28.76480 -15.19040 } }
+	default_state = "idle"
+	state = { name = "idle" animation = "idle" animation_blend_time = 0.64 }
+	state = { name = "moving" animation = "moving" animation_blend_time = 0.44 }
+	game_data = {
+		uv_animation_speed = 0.63
+		uv_animation_direction = { 0.0 -1.0 }
+	}
+}
+
+entity = {
+	name = "msi_dsai_wander_construction_yard_01_entity"
+	pdxmesh = "locator_mesh"
+	locator = { name = "root" position = { 0.00000 0.00000 0.00000 } }
+	default_state = "idle"
+	state = { name = "idle" state_time = 8 }
+}
+
+entity = {
+	name = "msi_dsai_wander_hangar_factory_01_entity"
+	pdxmesh = "msi_wp_hardpoint_h_mesh"
+	locator = { name = "root" position = { 0.00000 0.00000 0.00000 } }
+	locator = { name = "hangar_01" position = { -2.25000 -0.05062 0.05569 } rotation = { -51.00000 0.00000 4.72500 } }
+	locator = { name = "hangar_02" position = { 2.25000 -0.05062 0.05569 } rotation = { -51.00000 0.00000 -4.72500 } }
+	default_state = "idle"
+	state = { name = "idle" state_time = 8 }
+}
+
+entity = {
+	name = "msi_dsai_wander_living_space_01_entity"
+	pdxmesh = "locator_mesh"
+	locator = { name = "root" position = { 0.00000 0.00000 0.00000 } }
+	default_state = "idle"
+	state = { name = "idle" state_time = 8 }
+}
+
+entity = {
+	name = "msi_dsai_wander_science_01_entity"
+	pdxmesh = "locator_mesh"
+	locator = { name = "root" position = { 0.00000 0.00000 0.00000 } }
+	default_state = "idle"
+	state = { name = "idle" state_time = 8 }
+}
+
+entity = {
+	name = "msi_dsai_wander_module_turret_XL_01_entity"
+	pdxmesh = "msi_wp_hardpoint_x_mesh"
+	locator = { name = "root" position = { 0.00000 -2.75191 -3.24757 } rotation = { -51.00000 0.00000 0.00000 } }
+	default_state = "idle"
+	state = { name = "idle" state_time = 8 }
+}
+
+entity = {
+	name = "msi_dsai_wander_module_turret_large_01_entity"
+	pdxmesh = "msi_wp_hardpoint_l_mesh"
+	locator = { name = "root" position = { 0.00000 0.00000 0.00000 } }
+	locator = { name = "large_turret_01" position = { -2.25000 -0.05062 0.05569 } rotation = { -51.00000 0.00000 4.72500 } }
+	locator = { name = "large_turret_02" position = { 2.25000 -0.05062 0.05569 } rotation = { -51.00000 0.00000 -4.72500 } }
+	default_state = "idle"
+	state = { name = "idle" state_time = 8 }
+}
+
+entity = {
+	name = "msi_dsai_wander_module_turret_medium_01_entity"
+	pdxmesh = "msi_wp_hardpoint_m_mesh"
+	locator = { name = "root" position = { 0.00000 0.00000 0.00000 } }
+	locator = { name = "medium_turret_01" position = { -3.48000 -0.12110 0.13321 } rotation = { -51.00000 0.00000 7.30800 } }
+	locator = { name = "medium_turret_02" position = { -1.16000 -0.01346 0.01480 } rotation = { -51.00000 0.00000 2.43600 } }
+	locator = { name = "medium_turret_03" position = { 1.16000 -0.01346 0.01480 } rotation = { -51.00000 0.00000 -2.43600 } }
+	locator = { name = "medium_turret_04" position = { 3.48000 -0.12110 0.13321 } rotation = { -51.00000 0.00000 -7.30800 } }
+	default_state = "idle"
+	state = { name = "idle" state_time = 8 }
+}
+
+entity = {
+	name = "msi_dsai_wander_module_turret_small_01_entity"
+	pdxmesh = "msi_wp_hardpoint_s_mesh"
+	locator = { name = "root" position = { 0.00000 0.00000 0.00000 } }
+	locator = { name = "small_turret_01" position = { -4.06000 -0.16484 0.18132 } rotation = { -51.00000 0.00000 8.52600 } }
+	locator = { name = "small_turret_02" position = { -2.90000 -0.08410 0.09251 } rotation = { -51.00000 0.00000 6.09000 } }
+	locator = { name = "small_turret_03" position = { -1.74000 -0.03028 0.03330 } rotation = { -51.00000 0.00000 3.65400 } }
+	locator = { name = "small_turret_04" position = { -0.58000 -0.00336 0.00370 } rotation = { -51.00000 0.00000 1.21800 } }
+	locator = { name = "small_turret_05" position = { 0.58000 -0.00336 0.00370 } rotation = { -51.00000 0.00000 -1.21800 } }
+	locator = { name = "small_turret_06" position = { 1.74000 -0.03028 0.03330 } rotation = { -51.00000 0.00000 -3.65400 } }
+	locator = { name = "small_turret_07" position = { 2.90000 -0.08410 0.09251 } rotation = { -51.00000 0.00000 -6.09000 } }
+	locator = { name = "small_turret_08" position = { 4.06000 -0.16484 0.18132 } rotation = { -51.00000 0.00000 -8.52600 } }
+	default_state = "idle"
+	state = { name = "idle" state_time = 8 }
+}
+
+entity = {
+	name = "msi_dsai_wander_spinal_module_construction_yard_01_entity"
+	pdxmesh = "locator_mesh"
+	locator = { name = "root" position = { 0.00000 0.00000 0.00000 } }
+	default_state = "idle"
+	state = { name = "idle" state_time = 8 }
+}
+
+entity = {
+	name = "msi_dsai_wander_spinal_module_devastator_01_entity"
+	pdxmesh = "locator_mesh"
+	locator = { name = "root" position = { 0.00000 0.00000 0.00000 } }
+	locator = { name = "xl_gun_01" position = { 0.00000 0.00000 -32.88000 } }
+	default_state = "idle"
+	state = { name = "idle" state_time = 8 }
+}
+
+entity = {
+	name = "msi_dsai_wander_spinal_module_mini_catapult_01_entity"
+	pdxmesh = "locator_mesh"
+	locator = { name = "root" position = { 0.00000 0.00000 0.00000 } }
+	default_state = "idle"
+	state = { name = "idle" state_time = 8 }
+}
+
+entity = {
+	name = "msi_dsai_wander_spinal_module_scanner_01_entity"
+	pdxmesh = "locator_mesh"
+	locator = { name = "root" position = { 0.00000 0.00000 0.00000 } }
+	default_state = "idle"
+	state = { name = "idle" state_time = 8 }
+}
+
+entity = {
+	name = "msi_dsai_wander_spinal_module_stellar_igniter_01_entity"
+	pdxmesh = "locator_mesh"
+	locator = { name = "root" position = { 0.00000 0.00000 0.00000 } }
+	default_state = "idle"
+	state = { name = "idle" state_time = 8 }
+}
+
+entity = {
+	name = "msi_dsai_wander_spinal_module_super_refinery_01_entity"
+	pdxmesh = "locator_mesh"
+	locator = { name = "root" position = { 0.00000 0.00000 0.00000 } }
+	default_state = "idle"
+	state = { name = "idle" state_time = 8 }
+}
+
+entity = {
+	name = "msi_dsai_wp_orbit_entity"
+	pdxmesh = "msi_dsai_wp_exhaust_mesh"
+	locator = { name = "part1" position = { 0.00000 0.00000 0.00000 } }
+	locator = { name = "module_01" position = { -1.47743 21.12826 -25.24116 } rotation = { 0.00000 0.00000 4.00000 } }
+	locator = { name = "module_02" position = { -18.34229 10.58993 -25.24116 } rotation = { 0.00000 0.00000 60.00000 } }
+	locator = { name = "module_03" position = { -18.34229 -10.58993 -25.24116 } rotation = { 0.00000 0.00000 120.00000 } }
+	locator = { name = "module_04" position = { -0.00000 -21.17985 -25.24116 } rotation = { 0.00000 0.00000 180.00000 } }
+	locator = { name = "module_05" position = { 18.34229 -10.58993 -25.24116 } rotation = { 0.00000 0.00000 240.00000 } }
+	locator = { name = "module_06" position = { 15.84525 8.42507 -27.63420 } rotation = { 0.00000 0.00000 298.00000 } }
+	locator = { name = "spinal_mount" position = { 0.00000 0.00000 0.00000 } }
+	default_state = "idle"
+	state = { name = "idle" animation = "idle" animation_blend_time = 0.47 }
+	state = { name = "moving" animation = "moving" animation_blend_time = 0.49 }
+	state = { name = "working" animation = "idle" }
+    game_data = { uv_animation_speed = 0.63 uv_animation_direction = { 0.0 -1.0 } }
+	locator = { name = "wp_rupture_0" position = { 0.00000 0.00000 29.00000 } rotation = { 0.00000 0.00000 0.00000 } }
+	locator = { name = "wp_rupture_1" position = { 21.00000 17.00000 12.00000 } rotation = { 0.00000 0.00000 0.00000 } }
+	locator = { name = "wp_rupture_2" position = { -18.00000 -19.00000 16.00000 } rotation = { 0.00000 0.00000 0.00000 } }
+	locator = { name = "wp_rupture_3" position = { 22.00000 -12.00000 -16.00000 } rotation = { 0.00000 0.00000 0.00000 } }
+	locator = { name = "wp_rupture_4" position = { -11.00000 24.00000 -16.00000 } rotation = { 0.00000 0.00000 0.00000 } }
+	locator = { name = "wp_rupture_5" position = { 0.00000 0.00000 -27.00000 } rotation = { 0.00000 0.00000 0.00000 } }
+	locator = { name = "wp_rupture_6" position = { 0.00000 0.00000 0.00000 } rotation = { 0.00000 0.00000 0.00000 } }
+	state = { name = "death" state_time = 0.8 looping = no
+		event = { time = 0.00 node = "wp_rupture_0" particle = "nomads_01_4_ship_explosion_effect" keep_particle = yes trigger_once = yes sound = { soundeffect = "ship_destroyed" } }
+		event = { time = 0.08 node = "wp_rupture_1" particle = "nomads_01_2_ship_explosion_effect" keep_particle = yes trigger_once = yes }
+		event = { time = 0.16 node = "wp_rupture_2" particle = "nomads_01_2_ship_explosion_effect" keep_particle = yes trigger_once = yes }
+		event = { time = 0.31 node = "wp_rupture_3" particle = "nomads_01_3_ship_explosion_effect" keep_particle = yes trigger_once = yes }
+		event = { time = 0.45 node = "wp_rupture_4" particle = "nomads_01_3_ship_explosion_effect" keep_particle = yes trigger_once = yes }
+		event = { time = 0.61 node = "wp_rupture_5" particle = "nomads_01_5_ship_explosion_effect" keep_particle = yes trigger_once = yes }
+		event = { time = 0.72 node = "wp_rupture_6" particle = "nomads_01_11_ship_explosion_effect" keep_particle = yes trigger_once = yes }
+	}
+}
+
+entity = {
+	name = "msi_dsai_wp_fort_orbit_entity"
+	pdxmesh = "msi_dsai_wp_fort_exhaust_mesh"
+	locator = { name = "part1" position = { 0.00000 0.00000 0.00000 } }
+	locator = { name = "module_01" position = { -1.47743 21.12826 -25.24116 } rotation = { 0.00000 0.00000 4.00000 } }
+	locator = { name = "module_02" position = { -18.34229 10.58993 -25.24116 } rotation = { 0.00000 0.00000 60.00000 } }
+	locator = { name = "module_03" position = { -18.34229 -10.58993 -25.24116 } rotation = { 0.00000 0.00000 120.00000 } }
+	locator = { name = "module_04" position = { -0.00000 -21.17985 -25.24116 } rotation = { 0.00000 0.00000 180.00000 } }
+	locator = { name = "module_05" position = { 18.34229 -10.58993 -25.24116 } rotation = { 0.00000 0.00000 240.00000 } }
+	locator = { name = "module_06" position = { 15.84525 8.42507 -27.63420 } rotation = { 0.00000 0.00000 298.00000 } }
+	locator = { name = "spinal_mount" position = { 0.00000 0.00000 0.00000 } }
+	default_state = "idle"
+	state = { name = "idle" animation = "idle" animation_blend_time = 0.47 }
+	state = { name = "moving" animation = "moving" animation_blend_time = 0.49 }
+	state = { name = "working" animation = "idle" }
+    game_data = { uv_animation_speed = 0.63 uv_animation_direction = { 0.0 -1.0 } }
+	locator = { name = "wp_rupture_0" position = { 0.00000 0.00000 29.00000 } rotation = { 0.00000 0.00000 0.00000 } }
+	locator = { name = "wp_rupture_1" position = { 21.00000 17.00000 12.00000 } rotation = { 0.00000 0.00000 0.00000 } }
+	locator = { name = "wp_rupture_2" position = { -18.00000 -19.00000 16.00000 } rotation = { 0.00000 0.00000 0.00000 } }
+	locator = { name = "wp_rupture_3" position = { 22.00000 -12.00000 -16.00000 } rotation = { 0.00000 0.00000 0.00000 } }
+	locator = { name = "wp_rupture_4" position = { -11.00000 24.00000 -16.00000 } rotation = { 0.00000 0.00000 0.00000 } }
+	locator = { name = "wp_rupture_5" position = { 0.00000 0.00000 -27.00000 } rotation = { 0.00000 0.00000 0.00000 } }
+	locator = { name = "wp_rupture_6" position = { 0.00000 0.00000 0.00000 } rotation = { 0.00000 0.00000 0.00000 } }
+	state = { name = "death" state_time = 0.8 looping = no
+		event = { time = 0.00 node = "wp_rupture_0" particle = "nomads_01_4_ship_explosion_effect" keep_particle = yes trigger_once = yes sound = { soundeffect = "ship_destroyed" } }
+		event = { time = 0.08 node = "wp_rupture_1" particle = "nomads_01_2_ship_explosion_effect" keep_particle = yes trigger_once = yes }
+		event = { time = 0.16 node = "wp_rupture_2" particle = "nomads_01_2_ship_explosion_effect" keep_particle = yes trigger_once = yes }
+		event = { time = 0.31 node = "wp_rupture_3" particle = "nomads_01_3_ship_explosion_effect" keep_particle = yes trigger_once = yes }
+		event = { time = 0.45 node = "wp_rupture_4" particle = "nomads_01_3_ship_explosion_effect" keep_particle = yes trigger_once = yes }
+		event = { time = 0.61 node = "wp_rupture_5" particle = "nomads_01_5_ship_explosion_effect" keep_particle = yes trigger_once = yes }
+		event = { time = 0.72 node = "wp_rupture_6" particle = "nomads_01_11_ship_explosion_effect" keep_particle = yes trigger_once = yes }
+	}
+}
+
+entity = {
+	name = "msi_dsai_wp_city_entity"
+	pdxmesh = "msi_dsai_wp_city_mesh"
+	locator = { name = "xl_gun_01" position = { 0.00000 0.00000 -34.08000 } }
+	locator = { name = "hangar_01" position = { 1.51700 -8.23051 -32.27651 } }
+	locator = { name = "hangar_02" position = { -3.47149 7.36085 -32.14346 } }
+	locator = { name = "hangar_03" position = { 5.87373 8.57502 -31.41032 } }
+	default_state = "idle"
+	state = { name = "idle" animation = "idle" animation_blend_time = 0.54 }
+	state = { name = "moving" animation = "moving" animation_blend_time = 0.54 }
+	game_data = { shader_type = ship emissive_recolor_crunch = 0.91 }
+}
+
+entity = {
+	name = "msi_dsai_wp_fort_entity"
+	pdxmesh = "msi_dsai_wp_fort_mesh"
+	locator = { name = "xl_gun_01" position = { 0.00000 0.00000 -32.88000 } }
+	locator = { name = "hangar_01" position = { 28.16000 16.00000 -15.20000 } }
+	locator = { name = "hangar_02" position = { -28.16000 16.00000 -15.20000 } }
+	locator = { name = "hangar_03" position = { 0.00000 -29.28000 -16.48000 } }
+	locator = { name = "planet_killer_gun_01" position = { 0.00000 -41.52000 0.00000 } }
+	default_state = "idle"
+	state = { name = "idle" animation = "idle" animation_blend_time = 0.54
+        chance = { if_current_state = { "idle" = 100 "moving" = 100 "working" = 100 "working_looping" = 0 } }
+    }
+    state = { name = "idle" animation = "closing" looping = no next_state = "idle"
+        chance = { if_current_state = { "idle" = 0 "moving" = 0 "working" = 0 "working_looping" = 100 } } }
+	state = { name = "moving" animation = "moving" animation_blend_time = 0.54
+        chance = { if_current_state = { "idle" = 100 "moving" = 100 "working" = 100 "working_looping" = 0 } }
+    }
+    state = { name = "moving" animation = "closing" looping = no next_state = "moving"
+        chance = { if_current_state = { "idle" = 0 "moving" = 0 "working" = 0 "working_looping" = 100 } } }
+
+    state = { name = "working" animation = "opening" looping = no next_state = "working_looping" animation_blend_time = 0.4 }
+    state = { name = "working_looping" animation = "working" }
+	game_data = { shader_type = ship emissive_recolor_crunch = 0.91 }
+}
+
+# 龙裔方舟沿用原模型与原挂点。
 entity = {
 	name = "msi_dsai_behemoth_arkship_hull_entity"
 	pdxmesh = "kaiju_01_adult_frame_mesh"
@@ -111,4 +321,148 @@ entity = {
 	game_data = {
 		uv_animation_speed = 0.17
 	}
+}
+
+
+entity = {
+    name = "msi_dsai_wander_msi_wp_gun_x_entity"
+    pdxmesh = "msi_wp_gun_x_mesh"
+    default_state = "idle"
+    state = { name = "idle" }
+    state = { name = "attack" state_time = 0.23 looping = no next_state = "idle" }
+	locator = { name = "turret_muzzle_01" position = { 0.00000 0.79200 -4.18240 } }
+	game_data = { shader_type = ship emissive_recolor_crunch = 0.91 }
+}
+
+entity = {
+    name = "msi_dsai_wander_msi_wp_gun_l_entity"
+    pdxmesh = "msi_wp_gun_l_mesh"
+    default_state = "idle"
+    state = { name = "idle" }
+    state = { name = "attack" state_time = 0.23 looping = no next_state = "idle" }
+	locator = { name = "turret_muzzle_01" position = { 0.00000 0.50080 -2.64160 } }
+	game_data = { shader_type = ship emissive_recolor_crunch = 0.91 }
+}
+
+entity = {
+    name = "msi_dsai_wander_msi_wp_gun_p_entity"
+    pdxmesh = "msi_wp_gun_p_mesh"
+    default_state = "idle"
+    state = { name = "idle" }
+    state = { name = "attack" state_time = 0.23 looping = no next_state = "idle" }
+	locator = { name = "turret_muzzle_01" position = { 0.00000 0.32000 -1.68800 } }
+	game_data = { shader_type = ship emissive_recolor_crunch = 0.91 }
+}
+
+# 专用文化的常规模块按区段生成炮塔。空置时没有独立武器实体。
+
+entity = {
+    name = "msi_dsai_wander_large_kinetic_gun_entity"
+    pdxmesh = "msi_wp_gun_l_mesh"
+    default_state = "idle"
+    state = { name = "idle" }
+    state = { name = "attack" state_time = 0.23 looping = no next_state = "idle" }
+	locator = { name = "turret_muzzle_01" position = { 0.00000 0.50080 -2.64160 } }
+	game_data = { shader_type = ship emissive_recolor_crunch = 0.91 }
+}
+
+entity = {
+    name = "msi_dsai_wander_large_laser_gun_entity"
+    pdxmesh = "msi_wp_gun_l_mesh"
+    default_state = "idle"
+    state = { name = "idle" }
+    state = { name = "attack" state_time = 0.23 looping = no next_state = "idle" }
+	locator = { name = "turret_muzzle_01" position = { 0.00000 0.50080 -2.64160 } }
+	game_data = { shader_type = ship emissive_recolor_crunch = 0.91 }
+}
+
+entity = {
+    name = "msi_dsai_wander_medium_kinetic_gun_entity"
+    pdxmesh = "msi_wp_gun_module_m_mesh"
+    default_state = "idle"
+    state = { name = "idle" }
+    state = { name = "attack" state_time = 0.23 looping = no next_state = "idle" }
+	locator = { name = "turret_muzzle_01" position = { 0.00000 0.37120 -1.95808 } }
+	game_data = { shader_type = ship emissive_recolor_crunch = 0.91 }
+}
+
+entity = {
+    name = "msi_dsai_wander_medium_laser_gun_entity"
+    pdxmesh = "msi_wp_gun_module_m_mesh"
+    default_state = "idle"
+    state = { name = "idle" }
+    state = { name = "attack" state_time = 0.23 looping = no next_state = "idle" }
+	locator = { name = "turret_muzzle_01" position = { 0.00000 0.37120 -1.95808 } }
+	game_data = { shader_type = ship emissive_recolor_crunch = 0.91 }
+}
+
+entity = {
+    name = "msi_dsai_wander_turret_missile_medium_entity"
+    pdxmesh = "msi_wp_gun_module_m_mesh"
+    default_state = "idle"
+    state = { name = "idle" }
+    state = { name = "attack" state_time = 0.23 looping = no next_state = "idle" }
+	locator = { name = "turret_muzzle_01" position = { 0.00000 0.37120 -1.95808 } }
+	game_data = { shader_type = ship emissive_recolor_crunch = 0.91 }
+}
+
+entity = {
+    name = "msi_dsai_wander_small_kinetic_gun_entity"
+    pdxmesh = "msi_wp_gun_module_s_mesh"
+    default_state = "idle"
+    state = { name = "idle" }
+    state = { name = "attack" state_time = 0.23 looping = no next_state = "idle" }
+	locator = { name = "turret_muzzle_01" position = { 0.00000 0.20480 -1.08032 } }
+	game_data = { shader_type = ship emissive_recolor_crunch = 0.91 }
+}
+
+entity = {
+    name = "msi_dsai_wander_small_laser_gun_entity"
+    pdxmesh = "msi_wp_gun_module_s_mesh"
+    default_state = "idle"
+    state = { name = "idle" }
+    state = { name = "attack" state_time = 0.23 looping = no next_state = "idle" }
+	locator = { name = "turret_muzzle_01" position = { 0.00000 0.20480 -1.08032 } }
+	game_data = { shader_type = ship emissive_recolor_crunch = 0.91 }
+}
+
+entity = {
+    name = "msi_dsai_wander_turret_missile_small_entity"
+    pdxmesh = "msi_wp_gun_module_s_mesh"
+    default_state = "idle"
+    state = { name = "idle" }
+    state = { name = "attack" state_time = 0.23 looping = no next_state = "idle" }
+	locator = { name = "turret_muzzle_01" position = { 0.00000 0.20480 -1.08032 } }
+	game_data = { shader_type = ship emissive_recolor_crunch = 0.91 }
+}
+
+entity = {
+    name = "msi_dsai_wander_turret_point_defence_entity"
+    pdxmesh = "msi_wp_gun_module_s_mesh"
+    default_state = "idle"
+    state = { name = "idle" }
+    state = { name = "attack" state_time = 0.23 looping = no next_state = "idle" }
+	locator = { name = "turret_muzzle_01" position = { 0.00000 0.20480 -1.08032 } }
+	game_data = { shader_type = ship emissive_recolor_crunch = 0.91 }
+}
+
+entity = {
+    name = "msi_wp_wreck_ice_entity"
+    pdxmesh = "msi_wp_wreck_ice_mesh"
+    default_state = "idle"
+    state = { name = "idle" state_time = 40 }
+}
+
+entity = {
+    name = "msi_wp_wreck_city_entity"
+    pdxmesh = "msi_wp_wreck_city_mesh"
+    default_state = "idle"
+    state = { name = "idle" state_time = 40 }
+}
+
+entity = {
+    name = "msi_wp_wreck_fort_entity"
+    pdxmesh = "msi_wp_wreck_fort_mesh"
+    default_state = "idle"
+    state = { name = "idle" state_time = 40 }
 }

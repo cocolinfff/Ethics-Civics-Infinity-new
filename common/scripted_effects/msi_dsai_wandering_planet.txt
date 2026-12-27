@@ -1,0 +1,220 @@
+msi_wp_save_building = {
+    if = {
+        limit = { has_building = $KEY$ }
+        export_trigger_value_to_variable = { trigger = num_buildings parameters = { type = $KEY$ } variable = msi_wp_n_$KEY$ }
+    }
+}
+msi_wp_return_building = {
+    if = {
+        limit = { is_variable_set = msi_wp_n_$KEY$ }
+        export_trigger_value_to_variable = { trigger = num_buildings parameters = { type = $KEY$ } variable = msi_wp_present }
+        subtract_variable = { which = msi_wp_n_$KEY$ value = msi_wp_present }
+        if = {
+            limit = { check_variable = { which = msi_wp_n_$KEY$ value > 0 } }
+            while = { count = msi_wp_n_$KEY$ add_building = $KEY$ }
+        }
+        clear_variable = msi_wp_present
+        clear_variable = msi_wp_n_$KEY$
+    }
+}
+# 原地改造，不清空、重抽或重建现有行星特征，保留地块上的标记和变量。
+# 起源专属特征可叠加，旧存档的份数也可能高于新决议上限。
+msi_wp_save_features = {
+    export_trigger_value_to_variable = { trigger = count_deposits parameters = { type = d_wanderplanet_engine } variable = msi_wp_engines_before }
+    export_trigger_value_to_variable = { trigger = count_deposits parameters = { type = d_underground_city } variable = msi_wp_cities_before }
+    export_trigger_value_to_variable = { trigger = count_deposits parameters = { type = msi_dsai_deposit_wandering_military } variable = msi_wp_defenses_before }
+}
+msi_wp_restore_feature = {
+    export_trigger_value_to_variable = { trigger = count_deposits parameters = { type = $TYPE$ } variable = msi_wp_feature_present }
+    subtract_variable = { which = $COUNT$ value = msi_wp_feature_present }
+    if = {
+        limit = { check_variable = { which = $COUNT$ value > 0 } }
+        while = { count = $COUNT$ add_deposit = $TYPE$ }
+    }
+    clear_variable = $COUNT$
+}
+msi_wp_restore_features = {
+    msi_wp_restore_feature = { TYPE = d_wanderplanet_engine COUNT = msi_wp_engines_before }
+    msi_wp_restore_feature = { TYPE = d_underground_city COUNT = msi_wp_cities_before }
+    msi_wp_restore_feature = { TYPE = msi_dsai_deposit_wandering_military COUNT = msi_wp_defenses_before }
+    clear_variable = msi_wp_feature_present
+}
+
+# set_starbase_size refreshes the design from current tech and installed modules.
+# Do not overwrite it with the starting predefined loadout.
+msi_wp_urbanize = {
+    msi_wp_save_features = yes
+    inline_script = { script = msi_dsai_wandering_planet ACTION = msi_wp_save_building }
+    export_trigger_value_to_variable = { trigger = num_districts parameters = { type = any } variable = msi_wp_old }
+    export_trigger_value_to_variable = { trigger = num_zones parameters = { type = zone_industrial } variable = msi_wp_old_industrial }
+    export_trigger_value_to_variable = { trigger = num_zones parameters = { type = zone_foundry } variable = msi_wp_old_foundry }
+    export_trigger_value_to_variable = { trigger = num_zones parameters = { type = zone_factory } variable = msi_wp_old_factory }
+    export_trigger_value_to_variable = { trigger = num_zones parameters = { type = zone_research } variable = msi_wp_old_research }
+    export_trigger_value_to_variable = { trigger = num_zones parameters = { type = zone_research_physics } variable = msi_wp_old_research_physics }
+    export_trigger_value_to_variable = { trigger = num_zones parameters = { type = zone_research_society } variable = msi_wp_old_research_society }
+    export_trigger_value_to_variable = { trigger = num_zones parameters = { type = zone_research_engineering } variable = msi_wp_old_research_engineering }
+    export_trigger_value_to_variable = { trigger = num_zones parameters = { type = zone_unity } variable = msi_wp_old_unity }
+    export_trigger_value_to_variable = { trigger = num_zones parameters = { type = zone_unity_spiritualist } variable = msi_wp_old_unity_spiritualist }
+    export_trigger_value_to_variable = { trigger = num_zones parameters = { type = zone_unity_bio_trophy } variable = msi_wp_old_unity_bio_trophy }
+    export_trigger_value_to_variable = { trigger = num_zones parameters = { type = zone_fortress } variable = msi_wp_old_fortress }
+    export_trigger_value_to_variable = { trigger = num_zones parameters = { type = zone_trade } variable = msi_wp_old_trade }
+    export_trigger_value_to_variable = { trigger = num_zones parameters = { type = zone_urban } variable = msi_wp_old_urban }
+    export_trigger_value_to_variable = { trigger = num_zones parameters = { type = zone_research_unity } variable = msi_wp_old_research_unity }
+    change_pc = pc_msi_wp_city
+    export_trigger_value_to_variable = { trigger = num_districts parameters = { type = district_msi_wp_core } variable = msi_wp_have }
+    subtract_variable = { which = msi_wp_old value = msi_wp_have }
+    while = {
+        count = msi_wp_old
+        add_district = district_msi_wp_core
+    }
+    clear_variable = msi_wp_have
+    clear_variable = msi_wp_old
+    set_variable = { which = msi_wp_slot value = 1 }
+    if = {
+        limit = { check_variable = { which = msi_wp_old_industrial value > 0 } }
+        msi_wp_restore_zone = { ZONE = zone_msi_wp_main_industrial COUNT = msi_wp_old_industrial }
+    }
+    clear_variable = msi_wp_old_industrial
+    if = {
+        limit = { check_variable = { which = msi_wp_old_foundry value > 0 } }
+        msi_wp_restore_zone = { ZONE = zone_msi_wp_main_foundry COUNT = msi_wp_old_foundry }
+    }
+    clear_variable = msi_wp_old_foundry
+    if = {
+        limit = { check_variable = { which = msi_wp_old_factory value > 0 } }
+        msi_wp_restore_zone = { ZONE = zone_msi_wp_main_factory COUNT = msi_wp_old_factory }
+    }
+    clear_variable = msi_wp_old_factory
+    if = {
+        limit = { check_variable = { which = msi_wp_old_research value > 0 } }
+        msi_wp_restore_zone = { ZONE = zone_msi_wp_main_research COUNT = msi_wp_old_research }
+    }
+    clear_variable = msi_wp_old_research
+    if = {
+        limit = { check_variable = { which = msi_wp_old_research_physics value > 0 } }
+        msi_wp_restore_zone = { ZONE = zone_msi_wp_main_research_physics COUNT = msi_wp_old_research_physics }
+    }
+    clear_variable = msi_wp_old_research_physics
+    if = {
+        limit = { check_variable = { which = msi_wp_old_research_society value > 0 } }
+        msi_wp_restore_zone = { ZONE = zone_msi_wp_main_research_society COUNT = msi_wp_old_research_society }
+    }
+    clear_variable = msi_wp_old_research_society
+    if = {
+        limit = { check_variable = { which = msi_wp_old_research_engineering value > 0 } }
+        msi_wp_restore_zone = { ZONE = zone_msi_wp_main_research_engineering COUNT = msi_wp_old_research_engineering }
+    }
+    clear_variable = msi_wp_old_research_engineering
+    if = {
+        limit = { check_variable = { which = msi_wp_old_unity value > 0 } }
+        msi_wp_restore_zone = { ZONE = zone_msi_wp_main_unity COUNT = msi_wp_old_unity }
+    }
+    clear_variable = msi_wp_old_unity
+    if = {
+        limit = { check_variable = { which = msi_wp_old_unity_spiritualist value > 0 } }
+        msi_wp_restore_zone = { ZONE = zone_msi_wp_main_unity_spiritualist COUNT = msi_wp_old_unity_spiritualist }
+    }
+    clear_variable = msi_wp_old_unity_spiritualist
+    if = {
+        limit = { check_variable = { which = msi_wp_old_unity_bio_trophy value > 0 } }
+        msi_wp_restore_zone = { ZONE = zone_msi_wp_main_unity_bio_trophy COUNT = msi_wp_old_unity_bio_trophy }
+    }
+    clear_variable = msi_wp_old_unity_bio_trophy
+    if = {
+        limit = { check_variable = { which = msi_wp_old_fortress value > 0 } }
+        msi_wp_restore_zone = { ZONE = zone_msi_wp_main_fortress COUNT = msi_wp_old_fortress }
+    }
+    clear_variable = msi_wp_old_fortress
+    if = {
+        limit = { check_variable = { which = msi_wp_old_trade value > 0 } }
+        msi_wp_restore_zone = { ZONE = zone_msi_wp_main_trade COUNT = msi_wp_old_trade }
+    }
+    clear_variable = msi_wp_old_trade
+    if = {
+        limit = { check_variable = { which = msi_wp_old_urban value > 0 } }
+        msi_wp_restore_zone = { ZONE = zone_urban COUNT = msi_wp_old_urban }
+    }
+    clear_variable = msi_wp_old_urban
+    if = {
+        limit = { check_variable = { which = msi_wp_old_research_unity value > 0 } }
+        msi_wp_restore_zone = { ZONE = zone_msi_wp_main_research_unity COUNT = msi_wp_old_research_unity }
+    }
+    clear_variable = msi_wp_old_research_unity
+    clear_variable = msi_wp_slot
+    validate_planet_buildings_and_districts = yes
+    inline_script = { script = msi_dsai_wandering_planet ACTION = msi_wp_return_building }
+    ship = {
+        starbase = { set_starbase_size = msi_wp_city }
+    }
+    msi_wp_restore_features = yes
+}
+msi_wp_restore_zone = {
+    while = {
+        count = $COUNT$
+        if = {
+            limit = { check_variable = { which = msi_wp_slot value = 1 } }
+            add_zone = { district = district_msi_wp_core zone = $ZONE$ zone_slot = 1 replace = yes }
+        }
+        else_if = {
+            limit = { check_variable = { which = msi_wp_slot value = 2 } }
+            add_zone = { district = district_msi_wp_core zone = $ZONE$ zone_slot = 2 replace = yes }
+        }
+        change_variable = { which = msi_wp_slot value = 1 }
+    }
+}
+msi_wp_fortify = {
+    msi_wp_save_features = yes
+    change_pc = pc_msi_wp_fort
+    ship = {
+        starbase = {
+            set_starbase_size = msi_wp_fort
+            msi_wp_set_bore = { GUN = MSI_WP_ARKSHIP_DEVASTATOR_WEAPON }
+        }
+    }
+    msi_wp_restore_features = yes
+}
+
+# 只更换舰体自带的独立武器。星港命令不会拆卸任何模块提供的同名武器。
+msi_wp_set_bore = {
+    if = {
+        limit = { has_starbase_size = msi_wp_fort }
+        if = {
+            limit = { has_starbase_flag = msi_wp_bore_MSI_WP_ARKSHIP_DEVASTATOR_WEAPON }
+            remove_starbase_component = { component = MSI_WP_ARKSHIP_DEVASTATOR_WEAPON }
+            remove_starbase_flag = msi_wp_bore_MSI_WP_ARKSHIP_DEVASTATOR_WEAPON
+        }
+        if = {
+            limit = { has_starbase_flag = msi_wp_bore_PERDITION_BEAM_TITAN }
+            remove_starbase_component = { component = PERDITION_BEAM_TITAN }
+            remove_starbase_flag = msi_wp_bore_PERDITION_BEAM_TITAN
+        }
+        if = {
+            limit = { has_starbase_flag = msi_wp_bore_ARCHAEO_TITAN }
+            remove_starbase_component = { component = ARCHAEO_TITAN }
+            remove_starbase_flag = msi_wp_bore_ARCHAEO_TITAN
+        }
+        if = {
+            limit = { has_starbase_flag = msi_wp_bore_MSI_DSAI_COMPONENT_METAMAGIC_TIME_STOP }
+            remove_starbase_component = { component = MSI_DSAI_COMPONENT_METAMAGIC_TIME_STOP }
+            remove_starbase_flag = msi_wp_bore_MSI_DSAI_COMPONENT_METAMAGIC_TIME_STOP
+        }
+        if = {
+            limit = { has_starbase_flag = msi_wp_bore_MSI_DSAI_COMPONENT_METAMAGIC_BLADE_OF_DISASTER }
+            remove_starbase_component = { component = MSI_DSAI_COMPONENT_METAMAGIC_BLADE_OF_DISASTER }
+            remove_starbase_flag = msi_wp_bore_MSI_DSAI_COMPONENT_METAMAGIC_BLADE_OF_DISASTER
+        }
+        if = {
+            limit = { has_starbase_flag = msi_wp_bore_MSI_DSAI_COMPONENT_METAMAGIC_DISJUNCTION }
+            remove_starbase_component = { component = MSI_DSAI_COMPONENT_METAMAGIC_DISJUNCTION }
+            remove_starbase_flag = msi_wp_bore_MSI_DSAI_COMPONENT_METAMAGIC_DISJUNCTION
+        }
+        if = {
+            limit = { has_starbase_flag = msi_wp_bore_MSI_DSAI_COMPONENT_METAMAGIC_RAVENOUS_VOID }
+            remove_starbase_component = { component = MSI_DSAI_COMPONENT_METAMAGIC_RAVENOUS_VOID }
+            remove_starbase_flag = msi_wp_bore_MSI_DSAI_COMPONENT_METAMAGIC_RAVENOUS_VOID
+        }
+        add_starbase_component = { component = $GUN$ }
+        set_starbase_flag = msi_wp_bore_$GUN$
+        set_starbase_flag = msi_wp_bore_installed
+    }
+}

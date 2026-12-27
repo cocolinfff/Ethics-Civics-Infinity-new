@@ -4272,7 +4272,7 @@ country_event = {
                 # 氦闪先吞掉恒星系内的流浪星球：在删除舰船之前于原地留下破碎星球
                 every_ship_in_system = {
                     limit = {
-                        is_ship_size = wandering_planet
+                        OR = { is_ship_size = wandering_planet is_ship_size = msi_wp_city is_ship_size = msi_wp_fort }
                     }
                     save_event_target_as = msi_dsai_wander_shatter_origin
                     solar_system = {
@@ -4317,7 +4317,7 @@ ship_event = {
     picture = GFX_evt_wandering_planet
     is_triggered_only = yes
     trigger = {
-        is_ship_size = wandering_planet
+        OR = { is_ship_size = wandering_planet is_ship_size = msi_wp_city is_ship_size = msi_wp_fort }
         fromfrom = {
             NOT = {
                 has_country_flag = ECIwandering_planet_tanguole
@@ -4366,7 +4366,7 @@ country_event = {
     trigger = {
         has_origin = origin_wandering_planet
         fromfrom = {
-            is_ship_size = wandering_planet
+            OR = { is_ship_size = wandering_planet is_ship_size = msi_wp_city is_ship_size = msi_wp_fort }
             has_ship_flag = home_wandering_planet
         }
     }
@@ -4411,6 +4411,230 @@ country_event = {
         give_technology = {
             message = no
             tech = tech_waystation_1
+        }
+    }
+}
+# Only the lethal outcomes of arkship.1020 for our three hulls. No polling or global wreck replacement.
+ship_event = {
+    id = ethic_wander_planet.6
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = {
+        OR = {
+            is_ship_size = wandering_planet
+            is_ship_size = msi_wp_city
+            is_ship_size = msi_wp_fort
+        }
+        exists = owner
+        OR = {
+            NOT = { exists = from }
+            from.owner = {
+                OR = {
+                    is_crisis_faction = yes
+                    AND = {
+                        is_homicidal = yes
+                        OR = {
+                            is_at_war_with = root.owner
+                            is_hostile = root.owner
+                            is_guardian_country = yes
+                            is_space_critter_country = yes
+                        }
+                    }
+                }
+            }
+        }
+    }
+    immediate = {
+        ship_event = { id = arkship.1023 }
+        if = {
+            limit = { is_ship_size = wandering_planet }
+            create_ambient_object = { type = msi_wp_wreck_ice is_wreck = yes }
+        }
+        else_if = {
+            limit = { is_ship_size = msi_wp_city }
+            create_ambient_object = { type = msi_wp_wreck_city is_wreck = yes }
+        }
+        else_if = {
+            limit = { is_ship_size = msi_wp_fort }
+            create_ambient_object = { type = msi_wp_wreck_fort is_wreck = yes }
+        }
+        if = {
+            limit = { exists = from }
+            if = {
+                limit = { from.owner = { is_homicidal = yes is_country_type = default } }
+                last_created_ambient_object = {
+                    set_variable = { which = arkship_debris_tier value = 3 }
+                    enable_special_project = {
+                        name = ARKSHIP_DEBRIS
+                        location = this
+                        owner = root.from.owner
+                    }
+                }
+            }
+            if = {
+                limit = { owner = { is_at_war_with = root.from.owner } }
+                colony = { save_event_target_as = msi_wp_lost_colony }
+                owner = {
+                    add_static_war_exhaustion = {
+                        attacker = root.from.owner
+                        location = event_target:msi_wp_lost_colony
+                        value_for_planet_destruction = 0.5
+                    }
+                }
+            }
+            owner = { country_event = { id = arkship.1010 scopes = { from = from.owner fromfrom = root fromfromfrom = from } } }
+            from.owner = { country_event = { id = arkship.1000 scopes = { from = root.owner fromfrom = from fromfromfrom = root } } }
+        }
+        else = {
+            owner = { country_event = { id = arkship.1010 scopes = { fromfrom = root } } }
+        }
+        destroy_ship = this
+    }
+}
+# ROOT 始终为发起决议的舰船。同一国家多艘战舰同时完工也不会串位。
+ship_event = {
+    id = ethic_wander_planet.7
+    title = ethic_wander_planet.7.name
+    desc = ethic_wander_planet.7.desc
+    picture = GFX_evt_wandering_planet
+    is_triggered_only = yes
+    trigger = {
+        is_ship_size = msi_wp_fort
+        owner? = { is_country_type = default has_technology = tech_msi_dsai_magic_fleet }
+    }
+    immediate = { set_timed_ship_flag = { flag = msi_wp_bore_pending days = 360 } }
+
+    option = {
+        name = ethic_wander_planet.7.devastator
+        allow = {
+            custom_tooltip = {
+                fail_text = msi_wp_bore_current
+                starbase = { NOT = { has_starbase_flag = msi_wp_bore_MSI_WP_ARKSHIP_DEVASTATOR_WEAPON } }
+            }
+        }
+        custom_tooltip = msi_wp_bore_devastator_tt
+        hidden_effect = { starbase = { msi_wp_set_bore = { GUN = MSI_WP_ARKSHIP_DEVASTATOR_WEAPON } } }
+        ai_chance = { factor = 0 }
+    }
+
+    option = {
+        name = ethic_wander_planet.7.time_stop
+        allow = {
+            owner = {
+                custom_tooltip = {
+                    fail_text = msi_wp_bore_school_req
+                    msi_wp_can_cast_bore = yes
+                }
+                has_technology = tech_msi_dsai_time_stop
+            }
+            custom_tooltip = {
+                fail_text = msi_wp_bore_current
+                starbase = { NOT = { has_starbase_flag = msi_wp_bore_MSI_DSAI_COMPONENT_METAMAGIC_TIME_STOP } }
+            }
+        }
+        custom_tooltip = msi_wp_bore_time_stop_tt
+        hidden_effect = { starbase = { msi_wp_set_bore = { GUN = MSI_DSAI_COMPONENT_METAMAGIC_TIME_STOP } } }
+        ai_chance = { factor = 0 }
+    }
+
+    option = {
+        name = ethic_wander_planet.7.blade_of_disaster
+        allow = {
+            owner = {
+                custom_tooltip = {
+                    fail_text = msi_wp_bore_school_req
+                    msi_wp_can_cast_bore = yes
+                }
+                has_technology = tech_msi_dsai_blade_of_disaster
+            }
+            custom_tooltip = {
+                fail_text = msi_wp_bore_current
+                starbase = { NOT = { has_starbase_flag = msi_wp_bore_MSI_DSAI_COMPONENT_METAMAGIC_BLADE_OF_DISASTER } }
+            }
+        }
+        custom_tooltip = msi_wp_bore_blade_of_disaster_tt
+        hidden_effect = { starbase = { msi_wp_set_bore = { GUN = MSI_DSAI_COMPONENT_METAMAGIC_BLADE_OF_DISASTER } } }
+        ai_chance = { factor = 0 }
+    }
+
+    option = {
+        name = ethic_wander_planet.7.disjunction
+        allow = {
+            owner = {
+                custom_tooltip = {
+                    fail_text = msi_wp_bore_school_req
+                    msi_wp_can_cast_bore = yes
+                }
+                has_technology = tech_msi_dsai_disjunction
+            }
+            custom_tooltip = {
+                fail_text = msi_wp_bore_current
+                starbase = { NOT = { has_starbase_flag = msi_wp_bore_MSI_DSAI_COMPONENT_METAMAGIC_DISJUNCTION } }
+            }
+        }
+        custom_tooltip = msi_wp_bore_disjunction_tt
+        hidden_effect = { starbase = { msi_wp_set_bore = { GUN = MSI_DSAI_COMPONENT_METAMAGIC_DISJUNCTION } } }
+        ai_chance = { factor = 0 }
+    }
+
+    option = {
+        name = ethic_wander_planet.7.ravenous_void
+        allow = {
+            owner = {
+                custom_tooltip = {
+                    fail_text = msi_wp_bore_school_req
+                    msi_wp_can_cast_bore = yes
+                }
+                has_technology = tech_msi_dsai_ravenous_void
+            }
+            custom_tooltip = {
+                fail_text = msi_wp_bore_current
+                starbase = { NOT = { has_starbase_flag = msi_wp_bore_MSI_DSAI_COMPONENT_METAMAGIC_RAVENOUS_VOID } }
+            }
+        }
+        custom_tooltip = msi_wp_bore_ravenous_void_tt
+        hidden_effect = { starbase = { msi_wp_set_bore = { GUN = MSI_DSAI_COMPONENT_METAMAGIC_RAVENOUS_VOID } } }
+        ai_chance = { factor = 0 }
+    }
+
+    option = {
+        name = ethic_wander_planet.7.cancel
+        ai_chance = { factor = 1 }
+    }
+    after = { remove_ship_flag = msi_wp_bore_pending }
+}
+# 一次性迁移旧档固定主炮，并将曾改装为普通泰坦炮的战舰恢复为毁灭者大炮。
+event = {
+    id = ethic_wander_planet.8
+    hide_window = yes
+    is_triggered_only = yes
+    fire_only_once = yes
+    immediate = {
+        every_country = {
+            every_owned_colony = {
+                limit = {
+                    is_planet_class = pc_msi_wp_fort
+                    ship? = {
+                        is_ship_size = msi_wp_fort
+                        starbase = {
+                            OR = {
+                                NOT = { has_starbase_flag = msi_wp_bore_installed }
+                                has_starbase_flag = msi_wp_bore_PERDITION_BEAM_TITAN
+                                has_starbase_flag = msi_wp_bore_ARCHAEO_TITAN
+                            }
+                        }
+                    }
+                }
+                ship = {
+                    starbase = {
+                        if = {
+                            limit = { NOT = { has_starbase_flag = msi_wp_bore_installed } }
+                            set_starbase_size = msi_wp_fort
+                        }
+                        msi_wp_set_bore = { GUN = MSI_WP_ARKSHIP_DEVASTATOR_WEAPON }
+                    }
+                }
+            }
         }
     }
 }
