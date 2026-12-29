@@ -3227,8 +3227,8 @@ msi_dsai_seed_plan_spawn_one_seed_effect = {
 		limit = {
 			NOT = { has_star_flag = msi_dsai_seed_plan_used }
 			NOT = { is_same_value = root.capital_scope.solar_system }
+			any_system_planet = { has_owner = no is_star = no }
 		}
-		set_star_flag = msi_dsai_seed_plan_used
 		random_system_planet = {
 			limit = {
 				has_owner = no
@@ -3415,7 +3415,6 @@ msi_dsai_seed_plan_spawn_one_seed_effect = {
 						refresh_auto_generated_ship_designs = yes
 						msi_dsai_seed_plan_build_arkship_effect = { DESIGN = science_arkship_tier_1 NAME = random }
 					}
-					log = "MSI_SEED_PLAN: spawn one created"
 				}
 			}
 		}
@@ -3427,7 +3426,6 @@ msi_dsai_seed_plan_spawn_one_seed_effect = {
 msi_dsai_seed_plan_country_init = {
 	save_event_target_as = msi_dsai_seed_country
 	set_country_flag = msi_dsai_seed_pending_setup
-	set_country_flag = msi_dsai_seed_plan_seed
 	owner_species = { save_event_target_as = msi_dsai_seed_species }
 	set_country_as_nomad_effect = { IS_NOMAD = yes }
 	add_resource = {
@@ -3443,26 +3441,34 @@ msi_dsai_seed_plan_country_init = {
 # 合邦时整体移交方舟及其殖民地。直接删船会令舰上殖民地失去载体。
 # 与原版 integrate_country_effect 一致，保留受让方的政体和传统。
 msi_dsai_seed_plan_absorb_effect = {
-	copy_techs_from = { target = $SUBJECT$ }
-	$SUBJECT$ = {
-		integrate_country_effect = { OWNER = root }
-		if = {
-			limit = {
-				num_owned_colonies = 0
-				NOT = { any_owned_fleet = {} }
+	$SUBJECT$ = { integrate_country_effect = { OWNER = root } }
+	# 以选定的原方舟为凭据。母舰已有其他方舟不能证明这次移交成功。
+	if = {
+		limit = {
+			exists = event_target:msi_dsai_seed_merge_ship
+			event_target:msi_dsai_seed_merge_ship = {
+				is_owned_by = root
+				exists = colony
+				colony = { is_owned_by = root }
 			}
-			destroy_country = yes
 		}
+		if = {
+			limit = { exists = $SUBJECT$ }
+			copy_techs_from = { target = $SUBJECT$ }
+			$SUBJECT$ = {
+				remove_country_flag = msi_dsai_seed_plan_seed
+				if = {
+					limit = {
+						num_owned_colonies = 0
+						NOT = { any_owned_fleet = {} }
+					}
+					destroy_country = yes
+				}
+			}
+		}
+		add_resource = { influence = -100 unity = 200 }
 	}
 }
-
-# ============================================================================
-# 火种计划 —— 事件调度代理
-#
-# 事件定义里只调用这些脚本效果，不直接写 country_event 调用或 from 作用域效果。
-# 原因：4.6 的事件文件解析器在某些上下文会把 effect 内的 country_event = { ... }
-#       误当成新的事件定义，导致 Corrupt Event Table Entry 与每日重复触发。
-# ============================================================================
 
 # scope: 玩家（origin_seed_plan）；延迟一天启动
 msi_dsai_seed_plan_start = {
@@ -3477,9 +3483,7 @@ msi_dsai_seed_plan_start = {
 msi_dsai_seed_plan_contact_roll = {
 	random_country = {
 		limit = {
-			has_country_flag = msi_dsai_seed_plan_seed
-			is_country_type = default
-			has_communications = root
+			msi_dsai_seed_from_root = yes
 			NOT = { has_country_flag = msi_dsai_seed_plan_contacted }
 		}
 		set_country_flag = msi_dsai_seed_plan_contacted
@@ -3582,30 +3586,9 @@ msi_dsai_seed_plan_contact_outcome = {
 # 合邦条件检查：联络满 5 年、信任、未附庸、未交战。
 msi_dsai_seed_plan_merge_check = {
 	if = {
-		limit = {
-			NOT = { has_country_flag = msi_dsai_seed_plan_merge_cooldown }
-			any_country = {
-				has_country_flag = msi_dsai_seed_plan_seed
-				is_country_type = default
-				has_communications = root
-				NOT = { has_country_flag = msi_dsai_seed_plan_waiting }
-				NOT = { has_country_flag = msi_dsai_seed_plan_merge_refused }
-				NOT = { is_subject = yes }
-				NOT = { is_at_war_with = root }
-				has_country_flag = msi_dsai_seed_plan_trusted
-			}
-		}
+		limit = { NOT = { has_country_flag = msi_dsai_seed_plan_merge_cooldown } }
 		random_country = {
-			limit = {
-				has_country_flag = msi_dsai_seed_plan_seed
-				is_country_type = default
-				has_communications = root
-				NOT = { has_country_flag = msi_dsai_seed_plan_waiting }
-				NOT = { has_country_flag = msi_dsai_seed_plan_merge_refused }
-				NOT = { is_subject = yes }
-				NOT = { is_at_war_with = root }
-				has_country_flag = msi_dsai_seed_plan_trusted
-			}
+			limit = { msi_dsai_seed_can_merge = yes }
 			save_event_target_as = msi_dsai_seed_merge_country
 			root = {
 				set_timed_country_flag = {
@@ -3670,54 +3653,64 @@ msi_dsai_seed_plan_reject_outcome = {
 
 # scope: 玩家；事件 FROM = 火种
 msi_dsai_seed_plan_absorb_event = {
-	# 界面打开后目标可能被消灭、被附庸或与玩家开战。
 	if = {
 		limit = {
 			exists = from
-			from = {
-				has_country_flag = msi_dsai_seed_plan_seed
-				is_country_type = default
-				is_subject = no
-				NOT = { is_same_value = root }
-				NOT = { is_at_war_with = root }
-				any_owned_ship = { is_arkship_ship = yes exists = colony }
+			from = { msi_dsai_seed_can_merge = yes }
+			resource_stockpile_compare = { resource = influence value >= 100 }
+		}
+		from = {
+			save_event_target_as = msi_dsai_seed_merge_target
+			random_owned_ship = {
+				limit = {
+					msi_dsai_seed_owned_arkship = yes
+				}
+				save_event_target_as = msi_dsai_seed_merge_ship
 			}
 		}
-		from = { save_event_target_as = msi_dsai_seed_merge_target }
-		msi_dsai_seed_plan_absorb_effect = { SUBJECT = event_target:msi_dsai_seed_merge_target }
-		add_resource = { influence = -100 }
-		add_resource = { unity = 200 }
+		if = {
+			limit = { exists = event_target:msi_dsai_seed_merge_ship }
+			msi_dsai_seed_plan_absorb_effect = { SUBJECT = event_target:msi_dsai_seed_merge_target }
+		}
 	}
 }
 
-# scope: 玩家；事件 FROM = 火种
 msi_dsai_seed_plan_refuse_outcome = {
 	from = { set_country_flag = msi_dsai_seed_plan_merge_refused }
 }
 # 按火种专长创建方舟（scope: 新国家；$DESIGN$ = 方舟设计 key）
 msi_dsai_seed_plan_build_arkship_effect = {
-	create_fleet = {
-		effect = {
-			set_owner = prev
-			create_ship = {
-				name = $NAME$
-				random_existing_design = $DESIGN$
-				effect = {
-					# 4.6.2 的 home_arkship_initial_setup 已负责初始化恒星基地。
-					home_arkship_initial_setup = yes
-					colony = {
-						set_capital = yes
-						upgrade_colony_shelter = yes
-						generate_start_buildings_and_districts = yes
+	if = {
+		limit = {
+			exists = event_target:msi_dsai_seed_anchor
+			any_owned_design = { is_ship_size = $DESIGN$ }
+		}
+		create_fleet = {
+			effect = {
+				set_owner = prev
+				create_ship = {
+					name = $NAME$
+					random_existing_design = $DESIGN$
+					effect = {
+						if = {
+							limit = { exists = starbase exists = colony }
+							# 4.6.2 的 home_arkship_initial_setup 已负责初始化恒星基地。
+							home_arkship_initial_setup = yes
+							colony = {
+								set_capital = yes
+								upgrade_colony_shelter = yes
+								generate_start_buildings_and_districts = yes
+							}
+						}
 					}
 				}
+				set_location = {
+					target = event_target:msi_dsai_seed_anchor
+					distance = 0
+					angle = random
+				}
+				set_fleet_stance = evasive
 			}
-			set_location = {
-				target = event_target:msi_dsai_seed_anchor
-				distance = 0
-				angle = random
-			}
-			set_fleet_stance = evasive
 		}
 	}
 }
@@ -3741,7 +3734,11 @@ msi_dsai_seed_plan_trigger_nomads_1580 = {
 # 参照原版 generate_pre_ftls_on_planet / create_pre_ftl_species / create_pre_ftl_empire 的写法
 msi_dsai_seed_plan_create_pre_ftl_homeworld = {
 	random_system = {
-		limit = { has_owner = no }
+		limit = {
+			exists = event_target:msi_dsai_seed_species
+			has_owner = no
+			any_system_planet = { is_colonizable = yes has_owner = no }
+		}
 		random_system_planet = {
 			limit = {
 				is_colonizable = yes
@@ -3758,13 +3755,22 @@ msi_dsai_seed_plan_create_pre_ftl_homeworld = {
 				change_scoped_species = no
 			}
 			create_pre_ftl_empire = yes
-			setup_pre_ftl_planet = yes
-			pre_ftl_clean_up_effect = yes
+			if = {
+				limit = {
+					exists = last_created_country
+					last_created_country = { is_country_type = primitive num_owned_colonies = 0 }
+				}
+				setup_pre_ftl_planet = yes
+				if = {
+					limit = { is_owned_by = last_created_country is_colony = yes }
+					pre_ftl_clean_up_effect = yes
+					# 只在本次确实建成殖民地的实体行星内更新母星。
+					event_target:msi_dsai_seed_species = {
+						set_species_homeworld = event_target:msi_dsai_seed_homeworld
+					}
+				}
+			}
 		}
-	}
-	# 母舰物种与前太空文明的物种母星都改为这颗星球
-	event_target:msi_dsai_seed_species = {
-		set_species_homeworld = event_target:msi_dsai_seed_homeworld
 	}
 }
 

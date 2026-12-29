@@ -3354,7 +3354,7 @@ country_event = {
     is_triggered_only = yes
 
     trigger = {
-        owner = { has_origin = origin_galaxy_iron_curtain }
+        has_origin = origin_galaxy_iron_curtain
     }
 
     immediate = {
@@ -3405,11 +3405,9 @@ country_event = {
     is_triggered_only = yes
 
     trigger = {
-        owner = {
-            has_origin = origin_galaxy_iron_curtain
-            is_authoritarian = no
-            NOT = { has_country_flag = not_capitalism }
-        }
+        has_origin = origin_galaxy_iron_curtain
+        is_authoritarian = no
+        NOT = { has_country_flag = not_capitalism }
     }
 
     immediate = {
@@ -3471,13 +3469,12 @@ country_event = {
     is_triggered_only = yes
 
     trigger = {
-        owner = {
-            has_origin = origin_galaxy_iron_curtain
-            has_technology = tech_planetary_government
-            OR = {
-                has_technology = tech_warp_drive_1
-                has_technology = tech_hyper_drive_1
-            }
+        has_origin = origin_galaxy_iron_curtain
+        exists = capital_scope
+        has_technology = tech_planetary_government
+        OR = {
+            has_technology = tech_warp_drive_1
+            has_technology = tech_hyper_drive_1
         }
     }
 
@@ -3489,9 +3486,9 @@ country_event = {
             remove_building = building_primitive_capital
             add_building = building_capital
             solar_system = {
-                create_starbase = {
-                    size = starbase_outpost
-                    owner = root.owner
+                if = {
+                    limit = { NOT = { exists = starbase } }
+                    create_starbase = { size = starbase_outpost owner = root }
                 }
             }
         }
@@ -3752,15 +3749,18 @@ situation_event = {
             # 在生成科研船前切换类型，避免第一次接触与设计列表仍使用土著规则。
             set_country_type = default
             refresh_auto_generated_ship_designs = yes
-            create_fleet = {
-                name = "NAME_Space_Station"
-                effect = {
-                    set_owner = root.owner
-                    create_ship = {
-                        name = "NAME_ISS_II"
-                        design = "NAME_Space_Station"
+            if = {
+                limit = { exists = capital_scope }
+                create_fleet = {
+                    name = "NAME_Space_Station"
+                    effect = {
+                        set_owner = root.owner
+                        create_ship = {
+                            name = "NAME_ISS_II"
+                            design = "NAME_Space_Station"
+                        }
+                        set_location = root.owner.capital_scope
                     }
-                    set_location = root.owner.capital_scope
                 }
             }
             if = {
@@ -3809,7 +3809,7 @@ situation_event = {
             give_technology = { message = no tech = tech_colonization_1 message = no }
             give_technology = { message = no tech = tech_assault_armies message = no }
             refresh_auto_generated_ship_designs = yes
-            capital_scope = {
+            capital_scope? = {
                 solar_system = {
                     if = {
                         limit = { NOT = { exists = starbase } }
@@ -3986,11 +3986,11 @@ country_event = {
     immediate = {
         hidden_effect = {
             set_country_type = default
-            capital_scope = {
+            capital_scope? = {
                 solar_system = {
-                    create_starbase = {
-                        size = starbase_outpost
-                        owner = root.owner
+                    if = {
+                        limit = { NOT = { exists = starbase } }
+                        create_starbase = { size = starbase_outpost owner = root }
                     }
                 }
                 save_event_target_as = spawn_god_ship_planet

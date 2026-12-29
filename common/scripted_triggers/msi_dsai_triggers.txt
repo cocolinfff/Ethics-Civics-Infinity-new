@@ -664,3 +664,36 @@ msi_dsai_mage_live_ship = {
 	is_disabled = no
 	NOT = { is_ship_size = msi_dsai_mage_projection }
 }
+
+# 火种计划：当前作用域是火种国家，root 是母舰国家。旧档没有来源标记。
+msi_dsai_seed_from_root = {
+	has_country_flag = msi_dsai_seed_plan_seed
+	is_country_type = default
+	NOT = { is_same_value = root }
+	OR = {
+		NOT = { has_country_flag = msi_dsai_seed_source_recorded }
+		has_country_flag = msi_dsai_seed_from@root
+	}
+	has_communications = root
+}
+
+# 在火种国家的 owned_ship 遍历内使用，舰体和舰上殖民地必须同属该国。
+msi_dsai_seed_owned_arkship = {
+	is_arkship_ship = yes
+	is_owned_by = prev
+	exists = colony
+	colony = { is_owned_by = prevprev }
+}
+
+# 选国、弹窗与确认合邦使用同一条件，避免等待玩家选择期间方舟易主或解体。
+msi_dsai_seed_can_merge = {
+	msi_dsai_seed_from_root = yes
+	has_country_flag = msi_dsai_seed_plan_trusted
+	NOT = { has_country_flag = msi_dsai_seed_plan_waiting }
+	NOT = { has_country_flag = msi_dsai_seed_plan_merge_refused }
+	is_subject = no
+	NOT = { is_at_war_with = root }
+	any_owned_ship = {
+		msi_dsai_seed_owned_arkship = yes
+	}
+}
