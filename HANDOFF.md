@@ -35,7 +35,7 @@
 | 23 | `common/decisions/星球决议.txt` | decision_poets_of_adversity 在 owner 检查游牧身份，工业投资费用使用带参数的区划数 |
 | 24 | `common/script_values/msi_dsai_script_values.txt` | 新增 eci_industrial_investment_district_count，使用 num_districts 和 type = any |
 
-本轮的[修改日志](docs/任务日志/2026-12-29_4.6.2闪退风险排查.md)和[排查对话](docs/任务日志/2026-12-29_4.6.2闪退风险排查_对话.md)已存入本工作区。[附件目录](docs/任务日志/2026-12-29_4.6.2闪退风险排查附件/) 包含 `changes.json`、`original/` 原文件、`lib.cjs` 解析器、`scan.cjs` 数据库和引用扫描、`depth.cjs` 调用图、`verify.cjs` 静态和区划模拟检查及 `smoke.ps1` 启动工具。结果在 `baseline.json`、`trial.json`、`chains-pre.json`、`chains-post.json`、`verification.json`。独立启动配置在 `run-before/`、`run-control/`、`run-simple/` 和 `run-after/`。未提交 Git。
+本轮的[修改日志与排查对话](docs/任务日志/2026-12-29_修改日志.md)已存入本工作区。[附件目录](docs/任务日志/2026-12-29_4.6.2闪退风险排查附件/) 包含 `changes.json`、`original/` 原文件、`lib.cjs` 解析器、`scan.cjs` 数据库和引用扫描、`depth.cjs` 调用图、`verify.cjs` 静态和区划模拟检查及 `smoke.ps1` 启动工具。结果在 `baseline.json`、`trial.json`、`chains-pre.json`、`chains-post.json`、`verification.json`。独立启动配置在 `run-before/`、`run-control/`、`run-simple/` 和 `run-after/`。未提交 Git。
 
 ## 3. 已运行验证与真实结果
 
@@ -47,7 +47,7 @@
 
 ## 4. 未完成事项与下一步第一条指令
 
-1. 先完整阅读本文件、`docs/任务日志/2026-12-29_4.6.2闪退风险排查.md`、附件中的 `changes.json`、`verification.json` 和表中相关脚本。首条检查命令为 `Get-Process -Name stellaris,steam -ErrorAction SilentlyContinue`。确认能否通过用户日常使用的正常游戏启动环境进入原版主菜单，优先看新日志和 Windows 应用程序事件。不要重复同一组已失败的直启命令。
+1. 先完整阅读本文件、`docs/任务日志/2026-12-29_修改日志.md`、附件中的 `changes.json`、`verification.json` 和表中相关脚本。首条检查命令为 `Get-Process -Name stellaris,steam -ErrorAction SilentlyContinue`。确认能否通过用户日常使用的正常游戏启动环境进入原版主菜单，优先看新日志和 Windows 应用程序事件。不要重复同一组已失败的直启命令。
 2. 只有原版正常生成新日志后，再单独启用 E 盘本地模组，在新测试局跑过 2200.01.10。对比火种计划 5 天生成、合邦的方舟和人口、流浪星球开局、满 36 区划改造、停泊及氦闪。核实种子国家清理和舰船殖民地状态，检查是否再出现相同 CRITICAL 和区划错误。
 3. 再检查红色起源首都系多殖民地、停战相互宣称、土著转型与第一次接触。若复现，保留新生成的日志和异常地址，按最小组合复测。若修改脚本，重跑上述三条 Node 命令和 Git 检查。
 
