@@ -1,0 +1,1442 @@
+#是极端思潮
+is_fanatic = {
+	OR = {
+		has_ethic = ethic_fanatic_authoritarian
+		has_ethic = ethic_absolute_authoritarian
+		has_ethic = ethic_fanatic_egalitarian
+		has_ethic = ethic_absolute_egalitarian
+		has_ethic = ethic_fanatic_materialist
+		has_ethic = ethic_absolute_materialist
+		has_ethic = ethic_fanatic_militarist
+		has_ethic = ethic_absolute_militarist
+		has_ethic = ethic_fanatic_pacifist
+		has_ethic = ethic_absolute_pacifist
+		has_ethic = ethic_fanatic_spiritualist
+		has_ethic = ethic_absolute_spiritualist
+		has_ethic = ethic_fanatic_xenophile
+		has_ethic = ethic_absolute_xenophile
+		has_ethic = ethic_fanatic_xenophobe
+		has_ethic = ethic_absolute_xenophobe
+		has_ethic = ethic_fanatic_egalitarian
+		has_ethic = ethic_absolute_egalitarian
+		has_ethic = ethic_fanatic_authoritarian
+		has_ethic = ethic_absolute_authoritarian
+	}
+}
+is_fanatical = {
+	OR = {
+		has_ethic = ethic_fanatic_xenophobe
+		has_ethic = ethic_absolute_xenophobe
+		has_ethic = ethic_fanatic_xenophile
+		has_ethic = ethic_absolute_xenophile
+		has_ethic = ethic_fanatic_materialist
+		has_ethic = ethic_absolute_materialist
+		has_ethic = ethic_fanatic_spiritualist
+		has_ethic = ethic_absolute_spiritualist
+		has_ethic = ethic_fanatic_authoritarian
+		has_ethic = ethic_absolute_authoritarian
+		has_ethic = ethic_fanatic_egalitarian
+		has_ethic = ethic_absolute_egalitarian
+		has_ethic = ethic_fanatic_militarist
+		has_ethic = ethic_absolute_militarist
+		has_ethic = ethic_fanatic_pacifist
+		has_ethic = ethic_absolute_pacifist
+		has_ethic = ethic_fanatic_egalitarian
+		has_ethic = ethic_absolute_egalitarian
+		has_ethic = ethic_fanatic_authoritarian
+		has_ethic = ethic_absolute_authoritarian
+	}
+}
+
+#人口属于哪个派系
+is_owner_ethic_pop_faction = {
+	switch = {
+		trigger = is_pop_faction_type
+		socialists = {
+			owner = { is_egalitarian = yes }
+		}
+		bankers = {
+			owner = { is_authoritarian = yes }
+		}
+		industrialist = {
+			owner = { is_authoritarian = yes }
+		}
+		prosperity = {
+			owner = { is_pacifist = yes }
+		}
+		philosopher = {
+			owner = { is_pacifist = yes }
+		}
+		entrepreneurs = {
+			owner = { is_egalitarian = yes }
+		}
+		imperialist = {
+			owner = { is_militarist = yes }
+		}
+		revolutionary = {
+			owner = { is_militarist = yes }
+		}
+		isolationist = {
+			owner = { is_xenophobe = yes }
+		}
+		supremacist = {
+			owner = { is_xenophobe = yes }
+		}
+		technologist = {
+			owner = { is_materialist = yes }
+		}
+		competitors = {
+			owner = { is_materialist = yes }
+		}
+		totalitarian = {
+			owner = { is_authoritarian = yes }
+		}
+		civil_official = {
+			owner = { is_authoritarian = yes }
+		}
+		traditionalist = {
+			owner = { is_spiritualist = yes }
+		}
+		secular = {
+			owner = { is_spiritualist = yes }
+		}
+		xenoist = {
+			owner = { is_xenophile = yes }
+		}
+		proletarians = {
+			owner = { is_xenophile = yes }
+		}
+		compradors = {
+			owner = { is_xenophile = yes }
+		}
+		default = {
+			always = yes
+		}
+	}
+}
+
+#专家岗位判定
+can_fill_specialist_job_trigger = {
+	else = {
+		custom_tooltip = SPECIALIST_JOB_TRIGGER
+		hidden_trigger = {
+			NOT = { has_ethic = ethic_gestalt_consciousness }
+			exists = owner
+			OR = {
+				is_enslaved = no
+				has_slavery_type = { type = slavery_indentured }
+				owner = { has_valid_civic = civic_shared_burden }
+				owner = { has_valid_civic = civic_sparta_spirit }
+			}
+			is_being_purged = no
+			is_being_assimilated = no
+			NOT = { has_trait = trait_syncretic_proles }
+			NOT = { has_trait = trait_nerve_stapled }
+			NOT = { has_trait = trait_zombie }
+			NOT = { has_trait = trait_fallen_god }
+			# Rule out Disconnected Drones
+			has_disconnected_drone_citizenship_type = no
+			OR = {
+				NOT = { has_trait = trait_mechanical }
+				AND = {
+					NOT = { has_trait = trait_thl_doll }
+					owner = {
+						has_technology = tech_droid_workers
+					}
+				}
+				AND = {
+					has_trait = trait_thl_doll
+					owner = {
+						has_technology = tech_automatic_dolls
+					}
+				}
+			}
+			NOR = {
+				has_citizenship_type = {
+					type = citizenship_organic_trophy
+					country = owner
+				}
+				has_citizenship_type = {
+					type = citizenship_cruise_passenger
+					country = owner
+				}
+			}
+			if = {
+				limit = {
+					divinity_right_to_work_job_check_trigger_exempt = no
+				}
+				divinity_right_to_work_job_check_trigger_specialist = yes
+			}
+		}
+	}
+}
+
+can_build_gaiaseeder_machine = {
+	# Can always build on ideal worlds
+	if = {
+		limit = {
+			any_galaxy_species = {
+				has_species_flag = original_organic_species_of_@prev.owner
+				prev = {
+					is_ideal_planet_class = {
+						who = prev
+						status = yes
+					}
+				}
+			}
+		}
+		always = yes
+	}
+	# Requires Climate Restoration for Tomb Worlds
+	else_if = {
+		limit = {
+			planet = { is_planet_class = pc_nuked }
+		}
+		custom_tooltip = {
+			fail_text = gaiaseeders_tomb_world
+			owner = { has_technology = tech_climate_restoration }
+		}
+	}
+	# Requires Terrestrial Sculpting for same climate as homeworld
+	else_if = {
+		limit = {
+			any_galaxy_species = {
+				has_species_flag = original_organic_species_of_@prev.owner
+				ideal_planet_is_wet = yes
+			}
+			planet = {
+				is_wet = yes
+				any_galaxy_species = {
+					has_species_flag = original_organic_species_of_@prev.owner
+					prev = {
+						is_ideal_planet_class = {
+							who = prev
+							status = no
+						}
+					}
+				}
+			}
+		}
+		custom_tooltip = {
+			fail_text = gaiaseeders_same_climate_wet
+			owner = { has_technology = tech_terrestrial_sculpting }
+		}
+	}
+	else_if = {
+		limit = {
+			any_galaxy_species = {
+				has_species_flag = original_organic_species_of_@prev.owner
+				ideal_planet_is_dry = yes
+			}
+			planet = {
+				is_dry = yes
+				any_galaxy_species = {
+					has_species_flag = original_organic_species_of_@prev.owner
+					prev = {
+						is_ideal_planet_class = {
+							who = prev
+							status = no
+						}
+					}
+				}
+			}
+		}
+		custom_tooltip = {
+			fail_text = gaiaseeders_same_climate_dry
+			owner = { has_technology = tech_terrestrial_sculpting }
+		}
+	}
+	else_if = {
+		limit = {
+			any_galaxy_species = {
+				has_species_flag = original_organic_species_of_@prev.owner
+				ideal_planet_is_cold = yes
+			}
+			planet = {
+				is_cold = yes
+				any_galaxy_species = {
+					has_species_flag = original_organic_species_of_@prev.owner
+					prev = {
+						is_ideal_planet_class = {
+							who = prev
+							status = no
+						}
+					}
+				}
+			}
+		}
+		custom_tooltip = {
+			fail_text = gaiaseeders_same_climate_cold
+			owner = { has_technology = tech_terrestrial_sculpting }
+		}
+	}
+	# Requires Ecological Adaptation for other climates
+	else_if = {
+		limit = {
+			any_galaxy_species = {
+				has_species_flag = original_organic_species_of_@prev.owner
+				ideal_planet_is_wet = yes
+			}
+			planet = {
+				OR = {
+					is_dry = yes
+					is_cold = yes
+				}
+			}
+		}
+		custom_tooltip = {
+			fail_text = gaiaseeders_different_climate_wet
+			owner = { has_technology = tech_ecological_adaptation }
+		}
+	}
+	else_if = {
+		limit = {
+			any_galaxy_species = {
+				has_species_flag = original_organic_species_of_@prev.owner
+				ideal_planet_is_dry = yes
+			}
+			planet = {
+				OR = {
+					is_wet = yes
+					is_cold = yes
+				}
+			}
+		}
+		custom_tooltip = {
+			fail_text = gaiaseeders_different_climate_dry
+			owner = { has_technology = tech_ecological_adaptation }
+		}
+	}
+	else_if = {
+		limit = {
+			any_galaxy_species = {
+				has_species_flag = original_organic_species_of_@prev.owner
+				ideal_planet_is_cold = yes
+			}
+			planet = {
+				OR = {
+					is_wet = yes
+					is_dry = yes
+				}
+			}
+		}
+		custom_tooltip = {
+			fail_text = gaiaseeders_different_climate_cold
+			owner = { has_technology = tech_ecological_adaptation }
+		}
+	}
+	else_if = {
+		limit = {
+			any_galaxy_species = {
+				has_species_flag = original_organic_species_of_@prev.owner
+				ideal_planet_is_special = yes
+			}
+			planet = {
+				OR = {
+					is_wet = yes
+					is_dry = yes
+					is_cold = yes
+				}
+			}
+		}
+		custom_tooltip = {
+			fail_text = gaiaseeders_special_habitability_preference
+			owner = { has_technology = tech_ecological_adaptation }
+		}
+	}
+}
+
+can_build_overlord_gaiaseeder_machine = {
+	# Can always build on ideal worlds
+	if = {
+		limit = {
+			any_galaxy_species = {
+				has_species_flag = original_organic_species_of_@prev.owner.overlord
+				prev.planet = {
+					is_ideal_planet_class = {
+						who = prev
+						status = yes
+					}
+				}
+			}
+		}
+		always = yes
+	}
+	# Requires Climate Restoration for Tomb Worlds
+	else_if = {
+		limit = {
+			planet = { is_planet_class = pc_nuked }
+		}
+		custom_tooltip = {
+			fail_text = gaiaseeders_tomb_world
+			owner = { has_technology = tech_climate_restoration }
+		}
+	}
+	# Requires Terrestrial Sculpting for same climate as homeworld
+	else_if = {
+		limit = {
+			any_galaxy_species = {
+				has_species_flag = original_organic_species_of_@prev.owner.overlord
+				ideal_planet_is_wet = yes
+			}
+			planet = {
+				is_wet = yes
+				any_galaxy_species = {
+					has_species_flag = original_organic_species_of_@prev.owner.overlord
+					prev = {
+						is_ideal_planet_class = {
+							who = prev
+							status = no
+						}
+					}
+				}
+			}
+		}
+		custom_tooltip = {
+			fail_text = gaiaseeders_same_climate_wet
+			owner = { has_technology = tech_terrestrial_sculpting }
+		}
+	}
+	else_if = {
+		limit = {
+			any_galaxy_species = {
+				has_species_flag = original_organic_species_of_@prev.owner.overlord
+				ideal_planet_is_dry = yes
+			}
+			planet = {
+				is_dry = yes
+				any_galaxy_species = {
+					has_species_flag = original_organic_species_of_@prev.owner.overlord
+					prev = {
+						is_ideal_planet_class = {
+							who = prev
+							status = no
+						}
+					}
+				}
+			}
+		}
+		custom_tooltip = {
+			fail_text = gaiaseeders_same_climate_dry
+			owner = { has_technology = tech_terrestrial_sculpting }
+		}
+	}
+	else_if = {
+		limit = {
+			any_galaxy_species = {
+				has_species_flag = original_organic_species_of_@prev.owner.overlord
+				ideal_planet_is_cold = yes
+			}
+			planet = {
+				is_cold = yes
+				any_galaxy_species = {
+					has_species_flag = original_organic_species_of_@prev.owner.overlord
+					prev = {
+						is_ideal_planet_class = {
+							who = prev
+							status = no
+						}
+					}
+				}
+			}
+		}
+		custom_tooltip = {
+			fail_text = gaiaseeders_same_climate_cold
+			owner = { has_technology = tech_terrestrial_sculpting }
+		}
+	}
+	# Requires Ecological Adaptation for other climates
+	else_if = {
+		limit = {
+			any_galaxy_species = {
+				has_species_flag = original_organic_species_of_@prev.owner.overlord
+				ideal_planet_is_wet = yes
+			}
+			planet = {
+				OR = {
+					is_dry = yes
+					is_cold = yes
+				}
+			}
+		}
+		custom_tooltip = {
+			fail_text = gaiaseeders_different_climate_wet
+			owner = { has_technology = tech_ecological_adaptation }
+		}
+	}
+	else_if = {
+		limit = {
+			any_galaxy_species = {
+				has_species_flag = original_organic_species_of_@prev.owner.overlord
+				ideal_planet_is_dry = yes
+			}
+			planet = {
+				OR = {
+					is_wet = yes
+					is_cold = yes
+				}
+			}
+		}
+		custom_tooltip = {
+			fail_text = gaiaseeders_different_climate_dry
+			owner = { has_technology = tech_ecological_adaptation }
+		}
+	}
+	else_if = {
+		limit = {
+			any_galaxy_species = {
+				has_species_flag = original_organic_species_of_@prev.owner.overlord
+				ideal_planet_is_cold = yes
+			}
+			planet = {
+				OR = {
+					is_wet = yes
+					is_dry = yes
+				}
+			}
+		}
+		custom_tooltip = {
+			fail_text = gaiaseeders_different_climate_cold
+			owner = { has_technology = tech_ecological_adaptation }
+		}
+	}
+	else_if = {
+		limit = {
+			any_galaxy_species = {
+				has_species_flag = original_organic_species_of_@prev.owner.overlord
+				ideal_planet_is_special = yes
+			}
+			planet = {
+				OR = {
+					is_wet = yes
+					is_dry = yes
+					is_cold = yes
+				}
+			}
+		}
+		custom_tooltip = {
+			fail_text = gaiaseeders_special_habitability_preference
+			owner = { has_technology = tech_ecological_adaptation }
+		}
+	}
+}
+
+#低技术开局
+is_low_tech_start = {
+	OR = {
+		is_primitive = yes
+		has_origin = origin_broken_shackles
+		has_origin = origin_payback
+		has_origin = origin_taking_care_of_god
+		has_origin = origin_galaxy_iron_curtain
+		has_origin = origin_sprout
+		has_civic = civic_eager_explorers
+		has_civic = civic_privatized_exploration
+		has_civic = civic_hive_stargazers
+		has_civic = civic_machine_exploration_protocol
+		has_civic = civic_hifuu
+		has_origin = origin_wandering_planet
+	}
+}
+
+is_relentless_industrialist_empire = {
+	OR = {
+		has_valid_civic = civic_relentless_industrialists
+		has_valid_civic = civic_corporate_relentless_industrialists
+	}
+}
+
+is_subterranean_empire = {
+	OR = {
+		has_origin = origin_subterranean
+		has_origin = origin_subterranean_machines
+		has_origin = origin_wandering_planet
+	}
+}
+
+is_pleasure_seeker_empire = {
+	OR = {
+		has_valid_civic = civic_pleasure_seekers
+		has_valid_civic = civic_corporate_hedonism
+		has_valid_civic = civic_lord_of_feast
+	}
+}
+
+has_functional_civic = {
+	OR = {
+		has_valid_civic = civic_functional_architecture
+		has_valid_civic = civic_master_engineer
+		has_valid_civic = civic_machine_builder
+	}
+}
+
+is_pleasure_seeker = {
+	OR = {
+		has_valid_civic = civic_lord_of_feast
+		has_valid_civic = civic_pleasure_seekers
+		has_valid_civic = civic_corporate_hedonism
+	}
+}
+
+is_nuked_planet = {
+	is_planet_class = pc_nuked
+}
+
+is_toxic_planet = {
+	is_planet_class = pc_toxic
+}
+
+is_barren_planet = {
+	is_planet_class = pc_barren
+}
+
+is_crossbreeding_possible = {
+	is_sapient = yes
+	NOR = {
+		has_trait = trait_machine_unit
+		has_trait = trait_mechanical
+		has_trait = trait_hive_mind
+		has_trait = trait_self_modified
+		has_trait = trait_clone_soldier_infertile
+		has_trait = trait_clone_soldier_infertile_full_potential
+		has_trait = trait_fallen_god
+		is_half_species = any
+	}
+}
+
+has_encountered_other_species = {
+	OR = {
+		has_origin = origin_syncretic_evolution
+		is_servitor_empire = yes
+		has_origin = origin_symbiotic_race
+		num_communications > 0
+		any_owned_pop_group = {
+			NOT = {
+				has_trait = "trait_mechanical"
+			}
+			NOT = {
+				is_same_species = prev
+			}
+		}
+	}
+}
+
+ruler_job_check_trigger = {
+	custom_tooltip = RULER_JOB_TRIGGER
+	hidden_trigger = {
+		exists = owner
+		is_enslaved = no
+		is_being_purged = no
+		is_being_assimilated = no
+		NOT = {
+			has_trait = trait_syncretic_proles
+		}
+		NOT = {
+			has_trait = trait_slave_gene
+		}
+		NOR = { 
+			has_trait = trait_nerve_stapled
+			has_trait = trait_zombie
+			has_trait = trait_flesh_components
+		}
+		OR = {
+			NOT = {
+				has_trait = trait_mechanical
+			}
+			AND = {
+				owner = {
+					has_technology = tech_synthetic_workers
+				}
+				owner = {
+					has_policy_flag = ai_full_rights
+				}
+			}
+		}
+		NOT = {
+			has_citizenship_type = {
+				type = citizenship_organic_trophy
+			}
+		}
+	}
+}
+
+specialist_job_check_trigger = {
+	custom_tooltip = SPECIALIST_JOB_TRIGGER
+	hidden_trigger = {
+		exists = owner
+		OR = {
+			is_enslaved = no
+			has_slavery_type = {
+				type = slavery_indentured
+			}
+		}
+		is_being_purged = no
+		is_being_assimilated = no
+		NOT = {
+			has_trait = trait_syncretic_proles
+		}
+		NOT = {
+			has_trait = trait_slave_gene
+		}
+		NOR = { 
+			has_trait = trait_nerve_stapled
+			has_trait = trait_zombie
+			has_trait = trait_flesh_components
+		}
+		OR = {
+			NOT = {
+				has_trait = trait_mechanical
+			}
+			owner = {
+				has_technology = tech_droid_workers
+			}
+		}
+		NOT = {
+			has_citizenship_type = {
+				type = citizenship_organic_trophy
+			}
+		}
+	}
+}
+
+# entertainer_job_check_trigger 的生效定义在 common/scripted_triggers/岗位的trigger.txt
+# （含 civic_shared_burden / civic_flower_of_evil 两个国策放宽）。
+# 此处原有一份旧实现会造成同名 trigger 重复定义并覆盖前者，已删除，避免维护分歧。
+
+is_pacifist = {
+	if = {
+		limit = {
+			OR = {
+				has_ethic = ethic_absolute_pacifist
+				has_ethic = ethic_fanatic_pacifist
+				has_ethic = ethic_pacifist
+				has_ethic = ethic_defensivism
+			}
+		}
+		custom_tooltip = st_is_pacifist_any
+	}
+	else = {
+		custom_tooltip = {
+			fail_text = "st_is_pacifist_any"
+			always = no
+		}
+	}
+}
+is_militarist = {
+	if = {
+		limit = {
+			OR = {
+				has_ethic = ethic_absolute_militarist
+				has_ethic = ethic_fanatic_militarist
+				has_ethic = ethic_militarist
+				has_ethic = ethic_defensivism
+			}
+		}
+		custom_tooltip = st_is_militarist_any
+	}
+	else = {
+		custom_tooltip = {
+			fail_text = "st_is_militarist_any"
+			always = no
+		}
+	}
+}
+
+is_materialist = {
+	if = {
+		limit = {
+			OR = {
+				has_ethic = ethic_absolute_materialist
+				has_ethic = ethic_fanatic_materialist
+				has_ethic = ethic_materialist
+				has_ethic = ethic_pragmatism
+			}
+		}
+		custom_tooltip = st_is_materialist_any
+	}
+	else = {
+		custom_tooltip = {
+			fail_text = "st_is_materialist_any"
+			always = no
+		}
+	}
+}
+is_spiritualist = {
+	if = {
+		limit = {
+			OR = {
+				has_ethic = ethic_absolute_spiritualist
+				has_ethic = ethic_fanatic_spiritualist
+				has_ethic = ethic_spiritualist
+				has_ethic = ethic_pragmatism
+			}
+		}
+		custom_tooltip = st_is_spiritualist_any
+	}
+	else = {
+		custom_tooltip = {
+			fail_text = "st_is_spiritualist_any"
+			always = no
+		}
+	}
+}
+
+is_egalitarian = {
+	if = {
+		limit = {
+			OR = {
+				has_ethic = ethic_absolute_egalitarian
+				has_ethic = ethic_fanatic_egalitarian
+				has_ethic = ethic_egalitarian
+				has_ethic = ethic_conciliationsm
+			}
+		}
+		custom_tooltip = st_is_egalitarian_any
+	}
+	else = {
+		custom_tooltip = {
+			fail_text = "st_is_egalitarian_any"
+			always = no
+		}
+	}
+}
+is_authoritarian = {
+	if = {
+		limit = {
+			OR = {
+				has_ethic = ethic_absolute_authoritarian
+				has_ethic = ethic_fanatic_authoritarian
+				has_ethic = ethic_authoritarian
+				has_ethic = ethic_conciliationsm
+			}
+		}
+		custom_tooltip = st_is_authoritarian_any
+	}
+	else = {
+		custom_tooltip = {
+			fail_text = "st_is_authoritarian_any"
+			always = no
+		}
+	}
+}
+
+is_xenophile = {
+	if = {
+		limit = {
+			OR = {
+				has_ethic = ethic_absolute_xenophile
+				has_ethic = ethic_fanatic_xenophile
+				has_ethic = ethic_xenophile
+				has_ethic = ethic_nationalism
+			}
+		}
+		custom_tooltip = st_is_xenophile_any
+	}
+	else = {
+		custom_tooltip = {
+			fail_text = "st_is_xenophile_any"
+			always = no
+		}
+	}
+}
+is_xenophobe = {
+	if = {
+		limit = {
+			OR = {
+				has_ethic = ethic_absolute_xenophobe
+				has_ethic = ethic_fanatic_xenophobe
+				has_ethic = ethic_xenophobe
+				has_ethic = ethic_nationalism
+			}
+		}
+		custom_tooltip = st_is_xenophobe_any
+	}
+	else = {
+		custom_tooltip = {
+			fail_text = "st_is_xenophobe_any"
+			always = no
+		}
+	}
+}
+
+is_conciliationsm = {
+	if = {
+		limit = {
+			OR = {
+				has_ethic = ethic_conciliationsm
+				has_ethic = ethic_egalitarian
+				has_ethic = ethic_authoritarian
+			}
+		}
+		custom_tooltip = st_is_conciliationsm_any
+	}
+	else = {
+		custom_tooltip = {
+			fail_text = "st_is_conciliationsm_any"
+			always = no
+		}
+	}
+}
+
+is_nationalism = {
+	if = {
+		limit = {
+			OR = {
+				has_ethic = ethic_nationalism
+				has_ethic = ethic_xenophobe
+				has_ethic = ethic_xenophile
+			}
+		}
+		custom_tooltip = st_is_nationalism_any
+	}
+	else = {
+		custom_tooltip = {
+			fail_text = "st_is_nationalism_any"
+			always = no
+		}
+	}
+}
+
+is_defensivism = {
+	if = {
+		limit = {
+			OR = {
+				has_ethic = ethic_defensivism
+				has_ethic = ethic_pacifist
+				has_ethic = ethic_militarist
+			}
+		}
+		custom_tooltip = st_is_defensivism_any
+	}
+	else = {
+		custom_tooltip = {
+			fail_text = "st_is_defensivism_any"
+			always = no
+		}
+	}
+}
+
+is_pragmatism = {
+	if = {
+		limit = {
+			OR = {
+				has_ethic = ethic_pragmatism
+				has_ethic = ethic_materialist
+				has_ethic = ethic_spiritualist
+			}
+		}
+		custom_tooltip = st_is_pragmatism_any
+	}
+	else = {
+		custom_tooltip = {
+			fail_text = "st_is_pragmatism_any"
+			always = no
+		}
+	}
+}
+
+# 中立思潮没有极端档：forceofwill 的 can_embrace_faction / shift_ethic_from_embrace
+# 会按 $ETHIC$ 调用 is_fanatic_<思潮>，缺定义会报 "cannot find" 并中断拥抱派系流程。
+# 这里补占位定义，语义为「不是该思潮的极端档」恒成立。
+is_fanatic_conciliationsm = {
+	always = no
+}
+
+is_fanatic_nationalism = {
+	always = no
+}
+
+is_fanatic_defensivism = {
+	always = no
+}
+
+is_fanatic_pragmatism = {
+	always = no
+}
+
+has_any_ethic = {
+	OR = {
+		has_ethic = ethic_authoritarian
+		has_ethic = ethic_egalitarian
+		has_ethic = ethic_xenophile
+		has_ethic = ethic_xenophobe
+		has_ethic = ethic_materialist
+		has_ethic = ethic_spiritualist
+		has_ethic = ethic_militarist
+		has_ethic = ethic_pacifist
+		has_ethic = ethic_conciliationsm
+		has_ethic = ethic_nationalism
+		has_ethic = ethic_defensivism
+		has_ethic = ethic_pragmatism
+	}
+}
+
+leader_has_empire_ethic = {
+	OR = {
+		AND = {
+			has_ethic = ethic_pacifist
+			owner = { is_pacifist = yes }
+		}
+		AND = {
+			has_ethic = ethic_militarist
+			owner = { is_militarist = yes }
+		}
+		AND = {
+			has_ethic = ethic_xenophile
+			owner = { is_xenophile = yes }
+		}
+		AND = {
+			has_ethic = ethic_xenophobe
+			owner = { is_xenophobe = yes }
+		}
+		AND = {
+			has_ethic = ethic_egalitarian
+			owner = { is_egalitarian = yes }
+		}
+		AND = {
+			has_ethic = ethic_authoritarian
+			owner = { is_authoritarian = yes }
+		}
+		AND = {
+			has_ethic = ethic_spiritualist
+			owner = { is_spiritualist = yes }
+		}
+		AND = {
+			has_ethic = ethic_materialist
+			owner = { is_materialist = yes }
+		}
+		AND = {
+			has_ethic = ethic_conciliationsm
+			owner = { is_conciliationsm = yes }
+		}
+		AND = {
+			has_ethic = ethic_nationalism
+			owner = { is_nationalism = yes }
+		}
+		AND = {
+			has_ethic = ethic_defensivism
+			owner = { is_defensivism = yes }
+		}
+		AND = {
+			has_ethic = ethic_pragmatism
+			owner = { is_pragmatism = yes }
+		}
+	}
+}
+
+has_miltary_background_job = {
+	OR = {
+		has_background_job = commandante
+		has_background_job = noble
+		has_background_job = knight_commander
+		has_background_job = death_priest
+		has_background_job = duelist
+		has_background_job = knight
+		has_background_job = templar
+		has_background_job = death_knight
+		has_background_job = soldier
+		has_background_job = mercenary
+		has_background_job = enforcer
+		has_background_job = telepath
+		has_background_job = necromancer
+		has_background_job = magician
+		has_background_job = squire
+		has_background_job = conscript_uncapped
+		has_background_job = gladiator
+		has_background_job = conscript
+	}
+}
+
+is_duelist_country = {
+	OR = {
+		has_valid_civic = civic_warrior_culture
+		has_valid_civic = civic_sparta_spirit
+	}
+}
+
+##允许开分公司的国家
+can_build_branch_offices_trigger = {
+	custom_tooltip = {
+		fail_text = BRANCH_OFFICE_NOT_MEGACORP
+		##	+ETCPM/hiveDLC/MCA/驴岛/wsg	/GF/精灵	/ECI
+		OR = {
+			#	V
+			has_authority = auth_corporate
+			has_civic = civic_galactic_sovereign_megacorp
+
+			##	ETCPM
+			has_authority = auth_private
+			#	hiveDLC
+			has_valid_civic = civic_mutualistic_behavior
+			has_valid_civic = civic_machine_trading
+			#	MCA
+			has_authority = auth_corporate_fiefdom
+			has_authority = auth_cooperative
+			#	驴岛
+			has_civic = civic_business_union
+			#	wsg
+			has_authority = auth_warshipgirls
+			has_civic = civic_sh_criminal_syndicate
+			#	GF
+			has_civic = GF_civic_GK
+			#	精灵
+			is_ELF_can_build_branch_offices = yes
+			#	莉莉
+			has_authority = auth_AL_democratic
+			has_authority = auth_AL_arsenal
+			#	久远
+			KZ_VOY_can_build_branch_offices = yes
+			#	星海帝皇	|义军同盟|
+			is_country_type = rebel_allience
+			#	ARP
+			has_authority = auth_Arp_0
+			#	rmaid		|外派服务飞升|
+			Maid_trigger_0_can_build_branch_offices = yes
+
+			#	ECI		|修正资+资本蜂群+资本智械|
+			has_civic = civic_world_cooperative
+			has_civic = civic_hive_capital_creates_gods
+			has_civic = civic_machine_financial_investment
+			#	HFE
+			is_country_type = hfe_pirate
+			#	SC
+			has_civic = civic_taldarim_marauder
+			#	azl
+			azurlane_default_govement_trigger = yes
+		}
+	}
+}
+
+##支持企业建筑的国家
+can_support_branch_offices_trigger = {
+	##_|禁止_国家类型|
+	NOR = {
+		is_country_type = fallen_empire
+		is_country_type = awakened_fallen_empire
+
+		## 禁止所有|堕落帝国|	############
+		# ev
+		is_country_type = fallen_empire_ev
+		# 阿夸
+		is_country_type = kuat_fallen_empire
+		is_country_type = kuat_awakened_fallen_empire
+		is_country_type = awakened_return_kuat_empire
+		# HFE	hfe_civic_egypt_fury|国策|决定是否是afe
+		is_country_type = human_fallen_empire
+		# 致命风暴	|afe|
+		is_country_type = awakened_gate_builders
+		# ZOFE
+		is_country_type = ascended_empire
+		is_country_type = lost_empire
+		# SOFE
+		is_progenitor_empires = yes
+		is_country_type = sofe_light_seeker
+		# EE
+		is_country_type = eternal_empire
+		# 莉莉
+		is_country_type = al_fallen_empire
+
+		## 禁止其他|特殊国家|	############
+		# azlr
+		has_authority = auth_azur_dictatorial
+	}
+	##_|禁止_巨企| +AAR		/ETCPM/hiveDLC/MCA/驴岛/wsg		/GF/azl/SOFE	/ECI
+	OR = {
+		##	特殊允许|企业政府|	############
+		#	AAR
+		is_subject_with_preset = { PRESET = AAR_SBJ_subsidiary }
+		#	ECI	|巨企|
+		has_global_flag = ideological_revolution	# |ECI激活|
+		#	rmaid
+		Maid_trigger_1_can_support_branch_offices = yes
+
+		## 禁止所有|企业政府|	############
+		NOR = {
+			has_authority = auth_corporate
+			has_civic = civic_galactic_sovereign_megacorp
+
+			#_|巨企国家|	ETCPM/hiveDLC/MCA/驴岛/wsg
+			#	ETCPM
+			has_authority = auth_private
+			#	hiveDLC
+			has_valid_civic = civic_mutualistic_behavior
+			has_valid_civic = civic_machine_trading
+			#	MCA
+			has_authority = auth_corporate_fiefdom
+			has_authority = auth_cooperative
+			#	驴岛
+			has_civic = civic_business_union
+			#	wsg
+			has_authority = auth_warshipgirls
+			AND = {
+				has_authority = auth_shenhai
+				OR = {
+					has_country_flag = pantsu_shop_origin
+					has_civic = civic_sh_criminal_syndicate
+				}
+			}
+			#	GF
+			has_civic = GF_civic_GK
+			#	azl
+			has_authority = auth_azur_lane_1
+			#	SOFE
+			has_valid_civic = civic_sofe_inner_strength
+		}
+	}
+
+	##_|必要国家类型|
+	is_gestalt = no
+}
+
+#是研究者岗位
+has_research_job = {
+	has_job_type = researcher
+	has_job_type = physicist
+	has_job_type = biologist
+	has_job_type = engineer
+	has_job_type = calculator_physicist
+	has_job_type = brain_drone_physicist
+	has_job_type = calculator_biologist
+	has_job_type = brain_drone_biologist
+	has_job_type = archaeo_drone
+	has_job_type = archaeo_unit
+	has_job_type = calculator_engineer
+	has_job_type = brain_drone_engineer
+	has_job_type = brain_drone
+	has_job_type = calculator
+	has_job_type = dimensional_portal_researcher
+	has_job_type = dimensional_portal_researcher_gestalt
+	has_job_type = space_time_anomaly_researcher
+	has_job_type = space_time_anomaly_researcher_gestalt
+	has_job_type = magician
+	has_job_type = legendary_mage
+	has_job_type = necromancer
+	has_job_type = xeno_zoo_keeper
+	has_job_type = head_researcher
+}
+
+#母星总督是科学家
+prefers_scientist_governors = {
+	OR = {
+		has_ethic = ethic_fanatic_materialist
+		has_ethic = ethic_absolute_materialist
+		has_valid_civic = civic_cyber_demos_cratos
+		has_valid_civic = civic_technocracy
+		has_valid_civic = civic_cyber_dictatorship
+	}
+}
+
+#母星总督是指挥官
+prefers_commander_governors = {
+	OR = {
+		has_valid_civic = civic_sparta_spirit
+		has_valid_civic = civic_barbaric_despoilers
+		has_valid_civic = civic_feudal_realm
+		has_valid_civic = civic_military_dictatorship
+		has_valid_civic = civic_citizen_service
+	}
+}
+
+#有义体飞升效果
+has_cybernetic_ascension = {
+	OR = {
+		has_ascension_perk = ap_the_flesh_is_weak						# Regular
+		has_ascension_perk = ap_organo_machine_interfacing				# Hive-Mind
+		has_ascension_perk = ap_organo_machine_interfacing_assimilator	# Driven Assimilator
+		has_origin = origin_cybernetic_creed							# Early Access Origin
+		has_origin = origin_metal_cornerstone
+		has_valid_civic = civic_augmentation_bazaars					# Restricted Civic
+	}
+}
+
+#没有精英的国家
+is_worker_coop_empire = {
+	OR = {
+		is_community_country = yes
+		has_valid_civic = civic_anarchism
+		AND = {
+			has_valid_civic = civic_megacity_architects_corporate
+			NOT = { has_valid_civic = civic_cyber_dictatorship }
+		}
+	}
+}
+
+
+#有灵飞效果的国家
+has_psionic_ascension = {
+	OR = {
+		has_ascension_perk = ap_mind_over_matter						# Regular
+		has_origin = origin_shroudwalker_apprentice						# Early Access Origin
+		has_origin = origin_endbringers
+		is_chosen_empire = yes											# Early Access Civic
+		AND  = {														# Early Access Origin (must complete situation from right side)
+			has_origin = origin_shroud_forged
+			has_country_flag = finish_shroud_forged_liberation_flag
+		}
+		has_civic = civic_xinshin_impact
+	}
+}
+
+#没有水产包
+has_not_aquatics = {
+	optimize_memory
+	NOT = { host_has_dlc = "Aquatics Species Pack" }
+}
+
+#允许当领袖
+can_be_leader = {
+	OR = {
+		has_citizenship_rights = yes
+		has_citizenship_type = { type = citizenship_shroud_touched country = root }
+		owner = {
+			OR = {
+				has_valid_civic = civic_shared_burden
+				has_valid_civic = civic_ideal_slavery
+				has_valid_civic = civic_flower_of_evil
+			}
+		}
+	}
+	# Rule out Traits for servitude & lack of free will
+	can_think = yes
+	NOT = { has_trait = trait_syncretic_proles }
+	OR = {
+		is_robot_pop_group = no
+		root = {
+			OR = {
+				has_technology = tech_synthetic_leaders
+				is_machine_empire = yes
+				is_mechanical_empire = yes
+				is_individual_machine = yes
+				has_country_flag = synthetic_fertility_no_bodies_left
+			}
+		}
+	}
+	OR = {
+		is_same_species = root
+		root = {
+			NAND = {
+				has_origin = origin_necrophage
+				has_trait = trait_necrophage
+			}
+		}
+	}
+}
+
+#允许当军事领袖
+can_be_military_leader = {
+	OR = {
+		is_enslaved = no
+		owner = {
+			OR = {
+				has_valid_civic = civic_shared_burden
+				has_valid_civic = civic_ideal_slavery
+				has_valid_civic = civic_flower_of_evil
+			}
+		}
+	}
+	is_sapient = yes
+	OR = {
+		is_robot_pop_group = no
+		owner = { has_policy_flag = ai_full_rights }
+		owner = { is_machine_empire = yes }
+		owner = { is_individual_machine = yes }
+	}
+	OR = {
+		AND = { # MIs only accept Fully Integrated leaders
+			owner = { is_machine_empire = yes }
+			OR = {
+				has_citizenship_type = { type = citizenship_full_machine country = owner }
+				has_citizenship_type = { type = citizenship_cruise_crew country = owner }
+				has_citizenship_type = { type = citizenship_shroud_touched country = root }
+			}
+			has_military_service_type = { type = military_service_full }
+		}
+		AND = { # non-MIs accept whatever
+			NOT = { owner = { is_machine_empire = yes } }
+			has_military_service_type = { type = military_service_full }
+		}
+	}
+}
+
+#是方舟船
+is_arkship_ship = {
+	OR = {
+		is_ship_size = civilian_arkship_tier_1
+		is_ship_size = civilian_arkship_tier_2
+		is_ship_size = civilian_arkship_tier_3
+		is_ship_size = science_arkship_tier_1
+		is_ship_size = science_arkship_tier_2
+		is_ship_size = science_arkship_tier_3
+		is_ship_size = military_arkship_tier_1
+		is_ship_size = military_arkship_tier_2
+		is_ship_size = military_arkship_tier_3
+		is_ship_size = military_arkship_champions_forge
+		is_ship_size = wandering_planet
+		is_ship_size = msi_wp_city
+		is_ship_size = msi_wp_fort
+		is_ship_size = behemoth_03_arkship
+	}
+}
+
+#方舟的空间站类型
+is_arkship_starbase = {
+	OR = {
+		has_starbase_size = civilian_arkship_tier_1
+		has_starbase_size = civilian_arkship_tier_2
+		has_starbase_size = civilian_arkship_tier_3
+		has_starbase_size = science_arkship_tier_1
+		has_starbase_size = science_arkship_tier_2
+		has_starbase_size = science_arkship_tier_3
+		has_starbase_size = military_arkship_tier_1
+		has_starbase_size = military_arkship_tier_2
+		has_starbase_size = military_arkship_tier_3
+		has_starbase_size = military_arkship_champions_forge
+		has_starbase_size = wandering_planet
+		has_starbase_size = msi_wp_city
+		has_starbase_size = msi_wp_fort
+		has_starbase_size = behemoth_03_arkship
+	}
+}
+
+#游牧局势判定
+nomad_in_reserve_crisis = {
+	OR = {
+		current_stage = situation_nomad_economy_stage_critical
+		current_stage = situation_nomad_economy_stage_1_struggle
+		current_stage = situation_nomad_economy_stage_2_struggle
+		current_stage = situation_nomad_economy_stage_3_struggle
+	}
+}
+
+#是人类预设国家
+is_human_prescripted_empire = {
+	OR = {
+		has_country_flag = human_1
+		has_country_flag = human_2
+		has_country_flag = human_3
+		has_country_flag = china
+	}
+}
+
+#允许转变为纯粹思潮
+can_become_absolute = {
+	is_absolute = no
+	has_tradition = tr_future_society
+	NOR = {
+		has_modifier = embraced_faction_timer
+		has_special_project = ABSOLUTE_ETHIC_PROJECT
+		has_special_project = ABSOLUTE_ETHIC_PROJECT_SPIRITUALIST
+	}
+}
+
+#允许任意修改表型特质
+#this = species, from = country
+can_add_or_remove_phenotype_traits = {
+	hidden_trigger = { exists = from }
+	from = {
+		OR = {
+			has_tradition = tr_mutation_unnatural_selection
+			has_civic = civic_natural_design
+		}
+	}
+}

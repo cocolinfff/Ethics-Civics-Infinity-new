@@ -176,7 +176,46 @@ country_event = {
 
 	immediate = {
 		log = "MSI_SEED_PLAN: event 2 fired"
-		msi_dsai_seed_plan_spawn_seeds_effect = yes
+		# 直接调度，避免方舟初始化触及效果展开深度上限。
+		# 同一次执行里连续 create_country 只会成功 1 个，所以改成链式：
+		# 每天建 1 个，连续 5 天；变量存在玩家国家上，读档也不会重来。
+		if = {
+			limit = { NOT = { is_variable_set = msi_dsai_seed_spawned } }
+			set_variable = {
+				which = msi_dsai_seed_spawned
+				value = 0
+			}
+		}
+		log = "MSI_SEED_PLAN: spawn step begin"
+		msi_dsai_seed_plan_spawn_one_seed_effect = yes
+		# 直接调用原版开局效果，保持与原版相同的展开深度。只处理本次建好的火种。
+		if = {
+			limit = {
+				exists = event_target:msi_dsai_seed_country
+				event_target:msi_dsai_seed_country = { has_country_flag = msi_dsai_seed_pending_setup }
+			}
+			event_target:msi_dsai_seed_country = {
+				remove_country_flag = msi_dsai_seed_pending_setup
+				if = {
+					limit = { exists = capital_scope }
+					capital_scope = { generate_start_pops = yes }
+					nomad_country_initial_setup_effect = yes
+					create_starting_leaders = yes
+				}
+			}
+		}
+		change_variable = {
+			which = msi_dsai_seed_spawned
+			value = 1
+		}
+		if = {
+			limit = { check_variable = { which = msi_dsai_seed_spawned value < 5 } }
+			country_event = {
+				id = msi_dsai_seed_plan.2
+				days = 1
+			}
+		}
+		log = "MSI_SEED_PLAN: spawn step end"
 	}
 }
 
@@ -499,6 +538,8 @@ country_event = {
 		exists = from
 		from = {
 			has_country_flag = msi_dsai_seed_plan_seed
+			NOT = { is_same_value = root }
+			any_owned_ship = { is_arkship_ship = yes exists = colony }
 			is_country_type = default
 			has_communications = root
 			NOT = { is_subject = yes }

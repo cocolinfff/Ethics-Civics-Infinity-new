@@ -3368,8 +3368,14 @@ country_event = {
         # set_first_contact_starting_stage 里没有对应 path，站点拿不到阶段，
         # 会卡在第一步反复触发 first_contact.1（第一次接触无限循环）。
         # 星港按原版 make_system_ownerless_effect 的写法销毁（见 common/scripted_effects/nomads_effects.txt）。
-        every_owned_starbase = { ship = { destroy_fleet = this } }
-        every_owned_fleet = { delete_fleet = this }
+        every_owned_starbase = {
+            limit = { is_normal_starbase = yes NOT = { exists = ship.colony } }
+            ship? = { fleet? = { destroy_fleet = this } }
+        }
+        every_owned_fleet = {
+            limit = { NOT = { any_owned_ship = { exists = colony } } }
+            delete_fleet = this
+        }
 
         capital_scope = {
             remove_all_buildings = yes
@@ -3529,8 +3535,14 @@ country_event = {
         # 在 vanilla 的 set_first_contact_starting_stage 里都没有对应 path，站点拿不到阶段，
         # 会卡在第一步反复触发 first_contact.1（第一次接触无限循环）。
         # 星港按原版 make_system_ownerless_effect 的写法销毁（见 common/scripted_effects/nomads_effects.txt）。
-        every_owned_starbase = { ship = { destroy_fleet = this } }
-        every_owned_fleet = { delete_fleet = this }
+        every_owned_starbase = {
+            limit = { is_normal_starbase = yes NOT = { exists = ship.colony } }
+            ship? = { fleet? = { destroy_fleet = this } }
+        }
+        every_owned_fleet = {
+            limit = { NOT = { any_owned_ship = { exists = colony } } }
+            delete_fleet = this
+        }
         if = {
             limit = { is_ai = no }
             give_physics_research_option_tier_5_effect = yes
@@ -3736,7 +3748,10 @@ situation_event = {
             give_technology = { message = no tech = tech_sublight_drive message = no }
             give_technology = { message = no tech = tech_space_construction message = no }
             give_technology = { message = no tech = tech_ship_armor_1 message = no }
-            give_technology = { message = no tech = tech_starbase_2 message = no }
+            give_technology = { message = no tech = tech_starbase_2 }
+            # 在生成科研船前切换类型，避免第一次接触与设计列表仍使用土著规则。
+            set_country_type = default
+            refresh_auto_generated_ship_designs = yes
             create_fleet = {
                 name = "NAME_Space_Station"
                 effect = {
@@ -3748,21 +3763,20 @@ situation_event = {
                     set_location = root.owner.capital_scope
                 }
             }
-            create_fleet = {
-                effect = {
-                    set_owner = prev
-
-                    create_ship = {
-                        name = random
-                        random_existing_design = science
-                    }
-
-                    # 【本模组修改】刚给完科技 / 刚 set_country_type = default 的同一天，科研船/工程船的设计可能还没生成，create_ship 会失败并留下一个 0 船舰队；下面先判舰队里是否真的有船：
-                    # 有船才设置姿态/位置/领袖；没船就把这个空舰队删掉，避免后续对空舰队做操作（原效果保留，未删改）。
-                    if = {
-                        limit = { is_ship_class = shipclass_science_ship }
-                        set_fleet_stance = evasive
+            if = {
+                limit = {
+                    exists = capital_scope
+                    any_owned_design = { is_ship_size = science }
+                }
+                create_fleet = {
+                    effect = {
+                        set_owner = prev
+                        create_ship = {
+                            name = random
+                            random_existing_design = science
+                        }
                         set_location = prev.capital_scope.star
+                        set_fleet_stance = evasive
 
                         owner = {
                             create_leader = {
@@ -3774,16 +3788,8 @@ situation_event = {
                         }
                         set_leader = last_created_leader
                     }
-                    else = {
-                        delete_fleet = this
-                    }
                 }
             }
-            # 【bug 修复】stage 5 已经建起轨道站与科研船；只要还是 eci_primitive，
-            # 别国发现这些资产后建立的第一次接触站点就没有可走的 path，会卡死循环
-            # （见 taking_care_of_god.0 的说明）。本阶段文本已写明“准备好探索宇宙”，
-            # 提前切回 default，让站点按 default_stage_1 正常推进；.5 里的同名切换保留不动。
-            set_country_type = default
         }
     }
     option = {
@@ -3802,30 +3808,29 @@ situation_event = {
             give_technology = { message = no tech = tech_space_exploration message = no }
             give_technology = { message = no tech = tech_colonization_1 message = no }
             give_technology = { message = no tech = tech_assault_armies message = no }
+            refresh_auto_generated_ship_designs = yes
             capital_scope = {
                 solar_system = {
-                    create_starbase = {
-                        size = starbase_outpost
-                        owner = root.owner
+                    if = {
+                        limit = { NOT = { exists = starbase } }
+                        create_starbase = { size = starbase_outpost owner = root.owner }
                     }
                 }
             }
-            create_fleet = {
-                effect = {
-                    set_owner = prev
-
-                    create_ship = {
-                        name = random
-                        random_existing_design = science
-                    }
-
-                    # 【本模组修改】刚给完科技 / 刚 set_country_type = default 的同一天，科研船/工程船的设计可能还没生成，create_ship 会失败并留下一个 0 船舰队；下面先判舰队里是否真的有船：
-                    # 有船才设置姿态/位置/领袖；没船就把这个空舰队删掉，避免后续对空舰队做操作（原效果保留，未删改）。
-                    if = {
-                        limit = { is_ship_class = shipclass_science_ship }
-                        set_fleet_stance = evasive
-                        #set_location = prev.capital_star
+            if = {
+                limit = {
+                    exists = capital_scope
+                    any_owned_design = { is_ship_size = science }
+                }
+                create_fleet = {
+                    effect = {
+                        set_owner = prev
+                        create_ship = {
+                            name = random
+                            random_existing_design = science
+                        }
                         set_location = prev.capital_scope.star
+                        set_fleet_stance = evasive
 
                         owner = {
                             create_leader = {
@@ -3837,28 +3842,22 @@ situation_event = {
                         }
                         set_leader = last_created_leader
                     }
-                    else = {
-                        delete_fleet = this
-                    }
                 }
             }
-            create_fleet = {
-                effect = {
-                    set_owner = prev
-
-                    create_ship = {
-                        name = random
-                        random_existing_design = constructor
-                    }
-
-                    # 【本模组修改】同上：没有工程船设计时 create_ship 会失败，避免留下 0 船舰队。
-                    if = {
-                        limit = { is_ship_class = shipclass_constructor }
-                        set_fleet_stance = evasive
+            if = {
+                limit = {
+                    exists = capital_scope
+                    any_owned_design = { is_ship_size = constructor }
+                }
+                create_fleet = {
+                    effect = {
+                        set_owner = prev
+                        create_ship = {
+                            name = random
+                            random_existing_design = constructor
+                        }
                         set_location = prev.capital_star
-                    }
-                    else = {
-                        delete_fleet = this
+                        set_fleet_stance = evasive
                     }
                 }
             }
@@ -4087,8 +4086,11 @@ country_event = {
     trigger = {
         has_origin = origin_wandering_planet
         NOT = { has_global_flag = FBCIV_enable }
+        exists = capital_scope
+        capital_scope = { carrier_is_type = planet }
     }
     immediate = {
+        capital_scope = { save_event_target_as = msi_wp_original_capital }
         create_fleet = {
             name = wandering_planet
             effect = {
@@ -4097,6 +4099,7 @@ country_event = {
                     name = wandering_planet
                     design = NAME_WANDERING_PLANET
                     effect = {
+                        save_event_target_as = msi_wp_start_ship
                         initialize_arkship_starbase_effect = yes
                         owner = {
                             create_leader = {
@@ -4134,112 +4137,127 @@ country_event = {
                 uses_naval_capacity = no
             }
         }
-        # 建完后再确认一次舰队归属，避免创建顺序或读档时舰队短暂处于无主状态，
-        # 导致联机探测范围舰队校验（COUNTRY_FLEETS_IN_SENSOR_RANGE）不同步。
-        last_created_fleet = {
-            set_owner = root
-        }
-        last_created_fleet = {
-            every_owned_ship = {
+        # 直接在本次创建的方舟上初始化。旧编号 .001 与剧情 .1 是同一个数字 ID。
+        if = {
+            limit = {
+                exists = event_target:msi_wp_start_ship
+                event_target:msi_wp_start_ship = {
+                    is_owned_by = root
+                    exists = colony
+                    colony = { is_planet_class = pc_wandering_planet }
+                }
+            }
+            event_target:msi_wp_start_ship = {
                 set_name = {
                     key = ECIwanderplanet_home
                     variable_string = "[root.capital_scope.GetName]"
                 }
             }
-        }
-        while = {
-            count = 2
-            create_fleet = {
-                effect = {
-                    set_owner = root
-                    create_ship = {
-                        name = random
-                        random_existing_design = science
+            if = {
+                limit = { any_owned_design = { is_ship_size = science } }
+                while = {
+                    count = 2
+                    create_fleet = {
+                        effect = {
+                            set_owner = root
+                            create_ship = {
+                                name = random
+                                random_existing_design = science
+                            }
+                            set_location = root.capital_scope
+                            set_fleet_stance = passive
+                            owner = {
+                                create_leader = {
+                                    class = scientist
+                                    sub_type = survey
+                                    name = random
+                                    species = owner_main_species
+                                }
+                            }
+                            last_created_leader = {
+                                add_trait = {
+                                    trait = trait_ruler_home_in_the_sky
+                                }
+                            }
+                            set_leader = last_created_leader
+                        }
                     }
-                    set_fleet_stance = passive
-                    set_location = root.capital_scope
-                    owner = {
-                        create_leader = {
-                            class = scientist
-                            sub_type = survey
+                }
+            }
+            if = {
+                limit = { any_owned_design = { is_ship_size = constructor } }
+                create_fleet = {
+                    effect = {
+                        set_owner = root
+                        create_ship = {
                             name = random
-                            species = owner_main_species
+                            random_existing_design = constructor
                         }
+                        set_location = root.capital_scope
+                        set_fleet_stance = evasive
                     }
-                    last_created_leader = {
-                        add_trait = {
-                            trait = trait_ruler_home_in_the_sky
-                        }
-                    }
-                    set_leader = last_created_leader
                 }
             }
-        }
-        create_fleet = {
-            effect = {
-                set_owner = root
-                create_ship = {
-                    name = random
-                    random_existing_design = constructor
+            event_target:msi_wp_start_ship.colony = {
+                clear_blockers = yes
+                remove_all_buildings = yes
+                remove_all_districts = yes
+                while = {
+                    count = 5
+                    add_deposit = d_wanderplanet_engine
                 }
-                set_fleet_stance = evasive
-                set_location = root.capital_scope
+                while = {
+                    count = 5
+                    add_deposit = d_underground_city
+                }
+                if = {
+                    limit = { pop_amount = 0 }
+                    create_pop_group = { species = owner_main_species size = 3200 }
+                }
+                generate_start_buildings_and_districts = yes
+                while = {
+                    count = 2
+                    if = {
+                        limit = { free_district_slots > 0 }
+                        add_district = district_mining
+                    }
+                }
+                if = {
+                    limit = { pop_amount > 0 }
+                    set_capital = yes
+                }
             }
-        }
-        capital_scope = {
-            remove_planet = yes
-            solar_system = {
-                every_fleet_in_system = {
-                    limit = {
-                        OR = {
-                            is_normal_starbase = yes
-                            is_ship_size = starbase_starport
+            if = {
+                limit = {
+                    event_target:msi_wp_start_ship.colony = { is_capital = yes pop_amount > 0 }
+                    exists = event_target:msi_wp_original_capital
+                    event_target:msi_wp_original_capital = {
+                        is_owned_by = root
+                        carrier_is_type = planet
+                        is_capital = no
+                    }
+                }
+                event_target:msi_wp_original_capital = {
+                    solar_system = {
+                        set_star_flag = msi_wp_home_system@root
+                        star = { save_event_target_as = ECIwandering_planethomestar }
+                        every_fleet_in_system = {
+                            limit = {
+                                is_owned_by = root
+                                OR = { is_ship_size = starbase_outpost is_ship_size = starbase_starport }
+                            }
+                            delete_fleet = this
                         }
                     }
-                    delete_fleet = this
+                    remove_planet = yes
                 }
-            }
-        }
-        country_event = { id = ethic_wander_planet.1 }
-    }
-}
-country_event = {
-    id = ethic_wander_planet.001
-    hide_window = yes
-    is_triggered_only = yes
-
-    trigger = {
-        has_origin = origin_wandering_planet
-    }
-
-    immediate = {
-        random_owned_colony = {
-            limit = {
-                is_planet_class = pc_wandering_planet
-            }
-            clear_blockers = yes
-            remove_all_buildings = yes
-            remove_all_districts = yes
-            while = {
-                count = 5
-                add_deposit = d_wanderplanet_engine
-            }
-            while = {
-                count = 5
-                add_deposit = d_underground_city
-            }
-            create_pop_group = {
-                species = owner_main_species
-                size = 3200
-            }
-            generate_start_buildings_and_districts = yes
-            while = {
-                count = 2
-                add_district = district_mining
+                set_country_flag = msi_wp_home_system_saved
+                country_event = { id = ethic_wander_planet.1 }
             }
         }
     }
 }
+
 country_event = {
     id = ethic_wander_planet.1
     title = ethic_wander_planet.1
@@ -4247,9 +4265,7 @@ country_event = {
     picture = GFX_evt_wandering_planet
     is_triggered_only = yes
     immediate = {
-        capital_star = {
-            save_global_event_target_as = ECIwandering_planethomestar
-        }
+        # 局部事件目标随延迟事件保存，多个流浪帝国不会互相覆盖母星。
         country_event = {
             id = ethic_wander_planet.2
             days = 9000
@@ -4267,7 +4283,7 @@ country_event = {
     picture = GFX_evt_star_neutron
     is_triggered_only = yes
     immediate = {
-        event_target:ECIwandering_planethomestar = {
+        event_target:ECIwandering_planethomestar? = {
             solar_system = {
                 # 氦闪先吞掉恒星系内的流浪星球：在删除舰船之前于原地留下破碎星球
                 every_ship_in_system = {
@@ -4282,10 +4298,9 @@ country_event = {
                             size = 20
                         }
                     }
-                }
-                # 删除恒星系内的所有舰船
-                every_fleet_in_system = {
-                    delete_fleet = this
+                    # 此处已生成残骸，避免舰毁回调重复生成。其他舰队由原版毁星效果结算。
+                    remove_ship_flag = home_wandering_planet
+                    destroy_ship = this
                 }
                 destroy_star_system = yes
                 set_star_class = sc_neutron_star
@@ -4325,9 +4340,13 @@ ship_event = {
             has_origin = origin_wandering_planet
         }
         from = {
-            NOT = {
-                is_same_value = event_target:ECIwandering_planethomestar.solar_system
-            }
+            NOT = { has_star_flag = msi_wp_home_system@fromfrom }
+        }
+        # 旧档只保存了全局恒星目标。
+        OR = {
+            fromfrom = { has_country_flag = msi_wp_home_system_saved }
+            NOT = { exists = event_target:ECIwandering_planethomestar }
+            from = { NOT = { is_same_value = event_target:ECIwandering_planethomestar.solar_system } }
         }
     }
     immediate = {
@@ -4371,7 +4390,7 @@ country_event = {
         }
     }
     immediate = {
-        solar_system = {
+        fromfrom.solar_system? = {
             spawn_planet = {
                 class = pc_shattered
                 location = fromfrom
@@ -4381,9 +4400,10 @@ country_event = {
         if = {
             limit = {
                 num_owned_colonies = 0
-                any_owned_ship = {
-                    NOR = {
+                NOT = {
+                    any_owned_ship = {
                         is_arkship_ship = yes
+                        NOT = { is_same_value = fromfrom }
                     }
                 }
             }
@@ -5186,10 +5206,8 @@ country_event = {
             solar_system = {
                 every_fleet_in_system = {
                     limit = {
-                        OR = {
-                            is_normal_starbase = yes
-                            is_ship_size = starbase_starport
-                        }
+                        is_owned_by = root
+                        OR = { is_ship_size = starbase_outpost is_ship_size = starbase_starport }
                     }
                     delete_fleet = this
                 }

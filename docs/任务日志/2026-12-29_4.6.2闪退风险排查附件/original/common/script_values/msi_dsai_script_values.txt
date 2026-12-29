@@ -1,0 +1,386 @@
+# ============================================================
+# msi_dsai 专用脚本值
+# 新建内容统一使用 msi_dsai_ 前缀，避免与既有脚本值重名。
+# ============================================================
+
+
+###################################
+# 法令人口乘数（G04）
+#
+# 原写法：multiplier = trigger:count_owned_pop_amount
+# 4.5 不允许把复数计数触发器直接内联到 multiplier 里：
+#   "Trigger count_owned_pop_amount cannot be used in this context"
+# 改为脚本值后在 country 作用域求值，结果等于全国人口数。
+# 法令 upkeep 形如 consumer_goods = 0.05 + multiplier，
+# 即每个帝国人口额外 0.05 消费品的维护费。
+###################################
+msi_dsai_edict_pop_multiplier = {
+	base = 0
+	complex_trigger_modifier = {
+		trigger = count_owned_pop_amount
+		mode = add
+	}
+	min = 1
+}
+
+
+###################################
+# 举火（eci_civic_firing_torch.3）—— 按幸福度抽签
+#
+# 4.5 的 random_list 分支里不能写 add / subtract 效果；
+# 原写法被解析器当成未知 scripted effect，两支的权重都失效。
+# 改为两支等权 + modifier 调整权重：
+#   幸福 → 不响应；不满 → 加入起义军并挂动员修正。
+###################################
+msi_dsai_firing_torch_calm_weight = {
+	base = 0
+	add = trigger:happiness
+	min = 0
+	max = 1
+}
+
+msi_dsai_firing_torch_riot_weight = {
+	base = 1
+	subtract = trigger:happiness
+	min = 0
+	max = 1
+}
+
+
+###################################
+# 绝对唯心（ETHIC_SPIRITUALIST_RELIGIOUS_CREED）：已采纳的宗教教义理念数量
+# 每采纳一个带 concept_religious_creed 的理念，岗位效率 +10%。
+# 清单与 localisation 中带 ['concept_religious_creed'] 的 25 个理念一致。
+###################################
+msi_dsai_religious_creed_count = {
+	base = 0
+	modifier = {
+		has_valid_civic = civic_Fertility_worship
+		add = 1
+	}
+	modifier = {
+		has_valid_civic = civic_The_Druid_Way
+		add = 1
+	}
+	modifier = {
+		has_valid_civic = civic_asceticism
+		add = 1
+	}
+	modifier = {
+		has_valid_civic = civic_creators_ballad
+		add = 1
+	}
+	modifier = {
+		has_valid_civic = civic_crusader_spirit
+		add = 1
+	}
+	modifier = {
+		has_valid_civic = civic_death_cult
+		add = 1
+	}
+	modifier = {
+		has_valid_civic = civic_deification_campaign
+		add = 1
+	}
+	modifier = {
+		has_valid_civic = civic_dimensional_worship
+		add = 1
+	}
+	modifier = {
+		has_valid_civic = civic_divine_order
+		add = 1
+	}
+	modifier = {
+		has_valid_civic = civic_echoes_of_suffering
+		add = 1
+	}
+	modifier = {
+		has_valid_civic = civic_ecological_social_democratic_progressive_ideology
+		add = 1
+	}
+	modifier = {
+		has_valid_civic = civic_eternal_jihad
+		add = 1
+	}
+	modifier = {
+		has_valid_civic = civic_eternal_victory
+		add = 1
+	}
+	modifier = {
+		has_valid_civic = civic_flowers_in_mist
+		add = 1
+	}
+	modifier = {
+		has_valid_civic = civic_force_labor_mind
+		add = 1
+	}
+	modifier = {
+		has_valid_civic = civic_knowledge_seeker
+		add = 1
+	}
+	modifier = {
+		has_valid_civic = civic_liberation_theology
+		add = 1
+	}
+	modifier = {
+		has_valid_civic = civic_lost_children
+		add = 1
+	}
+	modifier = {
+		has_valid_civic = civic_machine_soul_servant
+		add = 1
+	}
+	modifier = {
+		has_valid_civic = civic_mandala
+		add = 1
+	}
+	modifier = {
+		has_valid_civic = civic_natural_design
+		add = 1
+	}
+	modifier = {
+		has_valid_civic = civic_practical_geomancy
+		add = 1
+	}
+	modifier = {
+		has_valid_civic = civic_pyrolatry
+		add = 1
+	}
+	modifier = {
+		has_valid_civic = civic_spiritual_seekers
+		add = 1
+	}
+	modifier = {
+		has_valid_civic = civic_star_worship
+		add = 1
+	}
+	modifier = {
+		has_valid_civic = civic_anointing
+		add = 1
+	}
+}
+
+###################################
+# 恩膏（civic_anointing）
+#   元首等级：ruler.trigger:has_total_skill（原版 08_script_values_nomads.txt
+#   nomadic_sage_ruler_skill_mult 同款导出）。
+#   祭司岗位数：num_assigned_jobs = priest（国家作用域求值即全国总数，
+#   星球作用域求值即本地总数；原版 psionic_workforce_from_telepaths 同款）。
+###################################
+msi_dsai_anointing_ruler_level = {
+	base = 0
+	add = ruler.trigger:has_total_skill
+}
+
+msi_dsai_anointing_priest_count = {
+	base = 0
+	complex_trigger_modifier = {
+		trigger = num_assigned_jobs
+		parameters = {
+			job = priest
+		}
+		mode = add
+	}
+}
+
+###################################
+# 通用：国家元首技能等级、精英（统治者）人口每 100 人
+###################################
+msi_dsai_ruler_skill_level = {
+	base = 0
+	add = ruler.trigger:has_total_skill
+}
+
+msi_dsai_ruler_pops_per_100 = {
+	base = 0
+	complex_trigger_modifier = {
+		trigger = count_owned_pop_amount
+		parameters = {
+			limit = {
+				is_pop_category = ruler
+			}
+		}
+		mode = add
+	}
+	divide = 100
+}
+
+###################################
+# 身后名（civic_posthumous_name）
+#   msi_dsai_posthumous_dead_pos / neg：去世领袖的正面 / 负面特质数
+#   msi_dsai_posthumous_pos_total / neg_total：永久累计变量（供永久修正重新挂载）
+###################################
+msi_dsai_posthumous_dead_pos = {
+	base = 0
+	add = event_target:msi_dsai_dead_leader.trigger:num_positive_traits
+}
+
+msi_dsai_posthumous_dead_neg = {
+	base = 0
+	add = event_target:msi_dsai_dead_leader.trigger:num_negative_traits
+}
+
+msi_dsai_posthumous_pos_after = {
+	base = 0
+	add = value:msi_dsai_posthumous_dead_pos
+	modifier = {
+		add = this.msi_dsai_posthumous_pos
+		is_variable_set = msi_dsai_posthumous_pos
+	}
+}
+
+msi_dsai_posthumous_neg_after = {
+	base = 0
+	add = value:msi_dsai_posthumous_dead_neg
+	modifier = {
+		add = this.msi_dsai_posthumous_neg
+		is_variable_set = msi_dsai_posthumous_neg
+	}
+}
+
+###################################
+# 极权帝国主义（civic_totalitarian_imperialism）
+#   附庸国人口每满 50 人 -> 1 个产业工人 / 冶金工人岗位
+###################################
+msi_dsai_totalitarian_subject_jobs_value = {
+	base = 0
+	complex_trigger_modifier = {
+		trigger = count_owned_pop_amount
+		mode = add
+	}
+	divide = 50
+	floor = yes
+}
+
+
+###################################
+# 养老国家（civic_pension_state）
+#   年满 60 岁的领袖数量（事件 msi_dsai.26 用于挂载 msi_dsai_pension_old_leaders）
+###################################
+msi_dsai_pension_old_leader_count = {
+	base = 0
+	complex_trigger_modifier = {
+		trigger = count_owned_leader
+		mode = add
+		parameters = {
+			limit = {
+				leader_age >= 60
+			}
+		}
+	}
+}
+
+
+###################################
+# 守密人（leader_trait_msi_destiny_secret_keeper）
+# 已完成考古遗址 / 星界裂隙数量（领袖变量），用于永久叠加凝聚力产出
+###################################
+msi_dsai_secret_keeper_sites_value = {
+	base = 0
+	modifier = {
+		add = this.msi_dsai_secret_keeper_sites
+		is_variable_set = msi_dsai_secret_keeper_sites
+	}
+}
+# 大导师（总督）：用于按行星科研人员岗位数量缩放防御部队产出。
+msi_dsai_planet_researchers_div_100 = {
+	base = 0
+	complex_trigger_modifier = {
+		trigger = num_assigned_jobs
+		parameters = {
+			job = physicist
+			job = biologist
+			job = engineer
+		}
+		mode = add
+	}
+	divide = 100
+}
+
+###################################
+# 天马行空（civic_unbridled_imagination）：平民岗位研究加成
+#   行星作用域：每 100 名对应专家岗位，使计算湿件产出的对应研究 +10%。
+#   num_assigned_jobs 返回的是人口数量（100 为一份岗位人口），故乘 0.001。
+###################################
+msi_dsai_civilians_physics_mult = {
+	base = 1
+	complex_trigger_modifier = {
+		trigger = num_assigned_jobs
+		parameters = { job = physicist }
+		mult = 0.001
+		mode = add
+	}
+}
+
+msi_dsai_civilians_society_mult = {
+	base = 1
+	complex_trigger_modifier = {
+		trigger = num_assigned_jobs
+		parameters = { job = biologist }
+		mult = 0.001
+		mode = add
+	}
+}
+
+msi_dsai_civilians_engineering_mult = {
+	base = 1
+	complex_trigger_modifier = {
+		trigger = num_assigned_jobs
+		parameters = { job = engineer }
+		mult = 0.001
+		mode = add
+	}
+}
+
+
+###################################
+# 医疗企业（改版）：首府建筑等级（用于每级 +100 医务工作者岗位）
+###################################
+msi_dsai_medical_capital_tier = {
+	base = 0
+	add = trigger:capital_tier
+	min = 0
+}
+
+###################################
+# 医疗企业（改版）：社会保障——诊所按城市区划提供额外岗位（0~6 级，每级 +100，最多 +600）
+###################################
+msi_dsai_medical_city_clinic_jobs = {
+	base = 0
+	complex_trigger_modifier = {
+		trigger = num_districts
+		parameters = { type = district_city }
+		mode = add
+	}
+	min = 0
+	max = 6
+}
+
+###################################
+# 医疗企业（改版）：公共医疗——本星球平民人口 / 100
+# 用于每 100 平民人口使医务工作者岗位维护费 +2.5%
+###################################
+msi_dsai_medical_civilian_upkeep_mult = {
+	base = 0
+	complex_trigger_modifier = {
+		trigger = count_owned_pop_amount
+		parameters = {
+			limit = { is_pop_category = civilian }
+		}
+		mode = add
+	}
+	divide = 100
+	min = 0
+}
+
+# 卫星城市拆除费用。沿用原有城市区划计数，移动理想城的主城区与普通理想城同权。
+msi_dsai_satellite_city_size = {
+    base = 0
+    add = value:city_districts_value
+    complex_trigger_modifier = {
+        trigger = num_districts
+        parameters = { type = district_msi_wp_core }
+        multiplier = 2
+        mode = add
+    }
+}

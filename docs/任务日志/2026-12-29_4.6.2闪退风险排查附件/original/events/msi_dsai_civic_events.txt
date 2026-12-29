@@ -1,0 +1,1096 @@
+# ============================================================================
+# 理念类事件 —— msi_dsai_civic_events.txt
+# 合并自：msi_dsai_events.txt
+# 归档规则：events 按事件大类归档；单文件超过 5000 行时新开 msi_dsai_<分类>_events_2.txt，
+#           不再往旧文件里写；未完代码块也要严格按照格式迁移至新文件。
+# ============================================================================
+
+
+# ============================================================================
+# 来源文件：msi_dsai_events.txt
+# ============================================================================
+
+# 蟊星者事件
+# msi_dsai_events：maoxingzhe.1 蚕食宗主国（每 5 年），maoxingzhe.10 借壳复活。
+# 触发器定义在 common/scripted_triggers/msi_dsai_triggers.txt。
+# 钩子定义在 common/on_actions/msi_dsai_on_actions.txt。
+
+namespace = maoxingzhe
+
+###################################
+# 蚕食宗主国（每 5 年 1 个星球）
+###################################
+country_event = {
+	id = maoxingzhe.1
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		has_valid_civic = civic_maoxingzhe
+		is_subject = yes
+		exists = overlord
+		overlord = {
+			is_country_type = default
+			NOT = { is_maoxingzhe_immune = yes }
+			# 注意：这里不排除首都。没有任何相邻星系时，要把首都也吃掉。
+			any_owned_colony = {
+			}
+		}
+	}
+
+	immediate = {
+		# 优先吞并“与蟊星者领地相邻”的宗主国星系
+		if = {
+			limit = {
+				overlord = {
+					any_owned_colony = {
+						solar_system = {
+							any_neighbor_system = {
+								any_system_planet = {
+									has_owner = yes
+									owner = { is_same_value = root }
+								}
+							}
+						}
+					}
+				}
+			}
+			overlord = {
+				random_owned_colony = {
+					limit = {
+						solar_system = {
+							any_neighbor_system = {
+								any_system_planet = {
+									has_owner = yes
+									owner = { is_same_value = root }
+								}
+							}
+						}
+					}
+					set_owner = root
+					set_planet_flag = maoxingzhe_devoured
+				}
+			}
+		}
+		# 没有任何相邻星系时，直接吞并宗主国首都
+		else = {
+			overlord = {
+				capital_scope = {
+					set_owner = root
+					set_planet_flag = maoxingzhe_devoured
+				}
+			}
+		}
+	}
+}
+
+###################################
+# 借壳复活
+###################################
+country_event = {
+	id = maoxingzhe.10
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		has_valid_civic = civic_maoxingzhe
+		exists = from
+		from = {
+			is_country_type = default
+			NOT = { is_maoxingzhe_immune = yes }
+			any_owned_colony = {
+				is_capital = no
+			}
+		}
+	}
+
+	immediate = {
+		# 先在战胜国境内挑一块落脚地（不动首都）
+		from = {
+			random_owned_colony = {
+				limit = {
+					is_capital = no
+				}
+				save_event_target_as = maoxingzhe_rebirth_planet
+			}
+		}
+
+		if = {
+			limit = { exists = event_target:maoxingzhe_rebirth_planet }
+			event_target:maoxingzhe_rebirth_planet = {
+				create_rebels = {
+					name = random
+					authority = auth_dictatorial
+					civics = {
+						civic = civic_maoxingzhe
+						civic = random
+						civic = random
+					}
+					species = root
+					ethos = {
+						ethic = ethic_fanatic_authoritarian
+						ethic = ethic_xenophobe
+					}
+					flag = random
+					effect = {
+						set_country_flag = maoxingzhe_reborn
+					}
+				}
+			}
+		}
+	}
+}
+
+###################################
+# 谬误平衡：年度刷新岗位效率档位
+###################################
+namespace = msi_dsai
+
+country_event = {
+	id = msi_dsai.1
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		msi_dsai_wupingheng_refresh = yes
+	}
+}
+
+###################################
+# 高天之上：开局在母星放置两座太空电梯
+###################################
+
+country_event = {
+	id = msi_dsai.2
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = { has_origin = origin_high_above }
+			capital_scope = {
+				add_deposit = msi_dsai_deposit_democracy_tower_1
+				add_deposit = msi_dsai_deposit_liberty_tower_1
+				msi_dsai_tower_refresh = yes
+			}
+		}
+	}
+}
+
+###################################
+# 开源盛世：年度刷新情报国计数与研究加成
+###################################
+
+country_event = {
+	id = msi_dsai.3
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = { has_valid_civic = civic_open_source_prosperity }
+			msi_dsai_open_source_refresh = yes
+		}
+	}
+}
+
+# 造神运动（civic_deification_campaign）：
+# 领袖一旦持有任意负面特质，立即被抹杀。
+# 触发源：on_leader_level_up / on_leader_spawned（country 作用域，from = leader）
+# 作用域：this = country，from = leader
+country_event = {
+	id = msi_dsai.4
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		has_valid_civic = civic_deification_campaign
+		exists = from
+		from = {
+			msi_dsai_leader_has_negative_trait = yes
+		}
+	}
+
+	immediate = {
+		from = {
+			kill_leader = { show_notification = yes }
+		}
+	}
+}
+
+# 造神运动 —— 雇佣入口。
+# on_leader_hired 的 This 是 Leader（原版 00_on_actions.txt L2408-2410），
+# 不能向 country_event 投递，否则报
+# “试图在不支持的作用域上执行事件！”（原报错：attempted to execute an event on an unsupported scope!）。
+# 因此单独用 leader_event：this = leader，owner = 所属国家。
+leader_event = {
+	id = msi_dsai.12
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		owner = { has_valid_civic = civic_deification_campaign }
+		msi_dsai_leader_has_negative_trait = yes
+	}
+
+	immediate = {
+		kill_leader = { show_notification = yes }
+	}
+}
+
+# 战争主理人（civic_war_broker）：
+# 与本国关系中立以上的国家进入战争且本国未参战时，给参战国 +33% 舰船射速与陆军伤害。
+# 触发源：on_war_beginning（Root = 参战国, From = War）
+# 作用域：this = 参战国
+country_event = {
+	id = msi_dsai.6
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		is_at_war = yes
+	}
+
+	immediate = {
+		every_country = {
+			limit = {
+				has_valid_civic = civic_war_broker
+				is_at_war = no
+				# is_same_value 只接受 = <target> 或 = { target = <target> }，
+				# 没有 value 参数；要表达“不是 root 自己”须外面套 NOT。
+				NOT = { is_same_value = root }
+				NOR = {
+					is_hostile = root
+					is_rival = root
+				}
+				opinion = {
+					who = root
+					value >= 0
+				}
+			}
+			root = {
+				add_modifier = {
+					modifier = msi_dsai_war_broker_boost
+					days = -1
+				}
+			}
+		}
+	}
+}
+
+# 战争主理人：战争结束后移除第三方赠予的 boost
+# 触发源：on_war_ended（Root = 参战国, From = War）
+country_event = {
+	id = msi_dsai.7
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		remove_modifier = msi_dsai_war_broker_boost
+	}
+}
+
+# 天人感应（civic_heaven_human_resonance）：
+# 每年检查本国殖民地，犯罪率 > 60 或稳定度 < 60 时，在该星球所在星系生成灵能风暴。
+# 触发源：on_yearly_pulse_country
+# 作用域：this = country
+country_event = {
+	id = msi_dsai.8
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		has_valid_civic = civic_heaven_human_resonance
+		has_cosmic_storms_dlc = yes
+	}
+
+	immediate = {
+		every_owned_colony = {
+			limit = {
+				OR = {
+					planet_crime > 60
+					planet_stability < 60
+				}
+			}
+			solar_system = {
+				spawn_random_storm = {
+					type = shroud_storm
+					cosmic_storm_start_position = this
+					immediate = yes
+				}
+			}
+		}
+	}
+}
+
+# 毅种循环（civic_evolutionary_cycle）：
+# 社会竞争每隔两年物理淘汰 1% 的人口。
+# 触发源：on_yearly_pulse_country（每年触发），用国家 flag 交替实现“每两年执行一次”。
+# 淘汰方式：遍历全国每个 pop group，各 2% 概率杀掉该群组中的 1 个 pop。
+# 作用域：this = country
+country_event = {
+	id = msi_dsai.9
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		has_valid_civic = civic_evolutionary_cycle
+	}
+
+	immediate = {
+		if = {
+			limit = {
+				has_country_flag = msi_dsai_evolution_cycle_tick
+			}
+			remove_country_flag = msi_dsai_evolution_cycle_tick
+			every_owned_colony = {
+				every_owned_pop_group = {
+					random_list = {
+						90 = {}
+						10 = { kill_single_pop = yes }
+					}
+				}
+			}
+		}
+		else = {
+			set_country_flag = msi_dsai_evolution_cycle_tick
+		}
+	}
+}
+
+###################################
+# 古老习俗（civic_ancient_customs）：
+# 每年 1 月 1 日，宗主国送来一份资源红包，并附上一句随机的新年祝福。
+# 红包按本国殖民地数量逐颗发放，规模随帝国成长。
+# 祝福语取自网络上长辈对晚辈的新年祝福（12 句，见 localisation/<lang>/msi_dsai_event_newyear_l_*.yml）。
+# msi_dsai.10 负责判定与抽祝福（隐藏），msi_dsai.11 负责弹窗（格式参考原版先辈子弟问候事件 origin.10）。
+# 触发源：on_yearly_pulse_country
+# 作用域：this = country
+country_event = {
+	id = msi_dsai.10
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		has_valid_civic = civic_ancient_customs
+		is_subject = yes
+		exists = overlord
+		# 宗主国必须是堕落帝国或觉醒堕落帝国
+		overlord = {
+			OR = {
+				is_country_type = fallen_empire
+				is_country_type = awakened_fallen_empire
+			}
+		}
+	}
+
+	immediate = {
+		# 先清掉去年的祝福标记，保证每年只有一条祝福生效
+		remove_country_flag = msi_dsai_newyear_1
+		remove_country_flag = msi_dsai_newyear_2
+		remove_country_flag = msi_dsai_newyear_3
+		remove_country_flag = msi_dsai_newyear_4
+		remove_country_flag = msi_dsai_newyear_5
+		remove_country_flag = msi_dsai_newyear_6
+		remove_country_flag = msi_dsai_newyear_7
+		remove_country_flag = msi_dsai_newyear_8
+		remove_country_flag = msi_dsai_newyear_9
+		remove_country_flag = msi_dsai_newyear_10
+		remove_country_flag = msi_dsai_newyear_11
+		remove_country_flag = msi_dsai_newyear_12
+		# 宗主随机挑一句新年祝福
+		random_list = {
+			1 = { set_country_flag = msi_dsai_newyear_1 }
+			1 = { set_country_flag = msi_dsai_newyear_2 }
+			1 = { set_country_flag = msi_dsai_newyear_3 }
+			1 = { set_country_flag = msi_dsai_newyear_4 }
+			1 = { set_country_flag = msi_dsai_newyear_5 }
+			1 = { set_country_flag = msi_dsai_newyear_6 }
+			1 = { set_country_flag = msi_dsai_newyear_7 }
+			1 = { set_country_flag = msi_dsai_newyear_8 }
+			1 = { set_country_flag = msi_dsai_newyear_9 }
+			1 = { set_country_flag = msi_dsai_newyear_10 }
+			1 = { set_country_flag = msi_dsai_newyear_11 }
+			1 = { set_country_flag = msi_dsai_newyear_12 }
+		}
+		country_event = { id = msi_dsai.11 days = 0 }
+	}
+}
+
+###################################
+# 古老习俗：新年贺礼弹窗
+# 格式参考原版先辈子弟问候事件 origin.10：
+#   title + 多段 desc（按国家 flag 选一句祝福）+ diplomatic + picture_event_data + option
+# 红包在本事件的 immediate 里发放
+country_event = {
+	id = msi_dsai.11
+	title = msi_dsai_newyear_title
+	desc = {
+		trigger = { has_country_flag = msi_dsai_newyear_1 }
+		text = msi_dsai_newyear_desc_1
+	}
+	desc = {
+		trigger = { has_country_flag = msi_dsai_newyear_2 }
+		text = msi_dsai_newyear_desc_2
+	}
+	desc = {
+		trigger = { has_country_flag = msi_dsai_newyear_3 }
+		text = msi_dsai_newyear_desc_3
+	}
+	desc = {
+		trigger = { has_country_flag = msi_dsai_newyear_4 }
+		text = msi_dsai_newyear_desc_4
+	}
+	desc = {
+		trigger = { has_country_flag = msi_dsai_newyear_5 }
+		text = msi_dsai_newyear_desc_5
+	}
+	desc = {
+		trigger = { has_country_flag = msi_dsai_newyear_6 }
+		text = msi_dsai_newyear_desc_6
+	}
+	desc = {
+		trigger = { has_country_flag = msi_dsai_newyear_7 }
+		text = msi_dsai_newyear_desc_7
+	}
+	desc = {
+		trigger = { has_country_flag = msi_dsai_newyear_8 }
+		text = msi_dsai_newyear_desc_8
+	}
+	desc = {
+		trigger = { has_country_flag = msi_dsai_newyear_9 }
+		text = msi_dsai_newyear_desc_9
+	}
+	desc = {
+		trigger = { has_country_flag = msi_dsai_newyear_10 }
+		text = msi_dsai_newyear_desc_10
+	}
+	desc = {
+		trigger = { has_country_flag = msi_dsai_newyear_11 }
+		text = msi_dsai_newyear_desc_11
+	}
+	desc = {
+		trigger = { has_country_flag = msi_dsai_newyear_12 }
+		text = msi_dsai_newyear_desc_12
+	}
+	diplomatic = yes
+	is_triggered_only = yes
+
+	picture_event_data = {
+		portrait = event_target:scion_master
+		planet_background = event_target:scion_master
+		graphical_culture = event_target:scion_master
+		city_level = event_target:scion_master
+		room = event_target:scion_master
+	}
+
+	immediate = {
+		overlord = { save_event_target_as = scion_master }
+		# 红包：每颗殖民地一份
+		every_owned_colony = {
+			owner = {
+				add_resource = {
+					energy = 200
+					minerals = 200
+					food = 100
+					consumer_goods = 100
+					alloys = 50
+					unity = 100
+				}
+			}
+		}
+	}
+
+	option = {
+		name = msi_dsai_newyear_option
+		hidden_effect = {
+			remove_country_flag = msi_dsai_newyear_1
+			remove_country_flag = msi_dsai_newyear_2
+			remove_country_flag = msi_dsai_newyear_3
+			remove_country_flag = msi_dsai_newyear_4
+			remove_country_flag = msi_dsai_newyear_5
+			remove_country_flag = msi_dsai_newyear_6
+			remove_country_flag = msi_dsai_newyear_7
+			remove_country_flag = msi_dsai_newyear_8
+			remove_country_flag = msi_dsai_newyear_9
+			remove_country_flag = msi_dsai_newyear_10
+			remove_country_flag = msi_dsai_newyear_11
+			remove_country_flag = msi_dsai_newyear_12
+		}
+	}
+}
+
+# 绝对唯心「宗教教义」岗位效率：每月及政府改革后刷新一次。
+# 每采纳一个宗教教义理念（concept_religious_creed），岗位效率 +10%。
+# 写法参照原版 forceofwill.2005：先摘除旧修正，再按数量用 mult 重新挂载。
+country_event = {
+	id = msi_dsai.20
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		OR = {
+			has_modifier = msi_dsai_ethic_absolute_spiritualist_religious_creed
+			AND = {
+				has_ethic = ethic_absolute_spiritualist
+				msi_dsai_has_religious_creed = yes
+			}
+		}
+	}
+
+	immediate = {
+		if = {
+			limit = { has_modifier = msi_dsai_ethic_absolute_spiritualist_religious_creed }
+			remove_modifier = msi_dsai_ethic_absolute_spiritualist_religious_creed
+		}
+		if = {
+			limit = {
+				has_ethic = ethic_absolute_spiritualist
+				msi_dsai_has_religious_creed = yes
+			}
+			add_modifier = {
+				modifier = msi_dsai_ethic_absolute_spiritualist_religious_creed
+				mult = value:msi_dsai_religious_creed_count
+			}
+		}
+	}
+}
+
+# 失语症（civic_aphasia）与语言解离症：
+# 失语症来源（持有 civic_aphasia）每年向接壤国家、附属国、宗主国、同联邦国家传播失语症；
+# 被失语症 / 语言解离症感染的其它国家每年向同等关系国家传播语言解离症（失语症效果的一半）。
+# 任一方向关闭边境均阻断传播；两种病症均持续 5 年，修正到期自动移除。
+# 触发源：on_yearly_pulse_country
+# 作用域：this = country
+country_event = {
+	id = msi_dsai.21
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		OR = {
+			has_valid_civic = civic_aphasia
+			has_modifier = msi_dsai_aphasia_debuff
+			has_modifier = msi_dsai_language_dissociation_debuff
+		}
+	}
+
+	immediate = {
+		# 持有理念的国家：记录理念来源标记，保证失语症永久挂载，并移除语言解离症
+		if = {
+			limit = { has_valid_civic = civic_aphasia }
+			set_country_flag = msi_dsai_aphasia_from_civic
+			if = {
+				limit = { NOT = { has_modifier = msi_dsai_aphasia_debuff } }
+				add_modifier = {
+					modifier = msi_dsai_aphasia_debuff
+					days = -1
+				}
+			}
+			if = {
+				limit = { has_modifier = msi_dsai_language_dissociation_debuff }
+				remove_modifier = msi_dsai_language_dissociation_debuff
+			}
+		}
+		else = {
+			# 失去理念：移除由理念来源挂载的永久失语症；限时传染状态保持到 5 年结束
+			if = {
+				limit = { has_country_flag = msi_dsai_aphasia_from_civic }
+				remove_country_flag = msi_dsai_aphasia_from_civic
+				if = {
+					limit = { has_modifier = msi_dsai_aphasia_debuff }
+					remove_modifier = msi_dsai_aphasia_debuff
+				}
+			}
+		}
+
+		# 清理旧版本的永久传播标记
+		if = {
+			limit = { has_country_flag = msi_dsai_aphasia_infected }
+			remove_country_flag = msi_dsai_aphasia_infected
+		}
+
+		# 失语症来源向各关系国家传播失语症
+		if = {
+			limit = { has_valid_civic = civic_aphasia }
+			msi_dsai_aphasia_spread_full_all_effect = yes
+		}
+		# 已感染国家向其它未感染的关系国家传播语言解离症
+		else_if = {
+			limit = {
+				OR = {
+					has_modifier = msi_dsai_aphasia_debuff
+					has_modifier = msi_dsai_language_dissociation_debuff
+				}
+			}
+			msi_dsai_aphasia_spread_language_all_effect = yes
+		}
+	}
+}
+
+# 失语症：采纳理念 / 改革政府 / 开局时立即同步修正（不传播，传播只走每年的事件）
+# 触发源：on_game_start_country、on_post_government_changed
+# 作用域：this = country
+country_event = {
+	id = msi_dsai.22
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		OR = {
+			has_valid_civic = civic_aphasia
+			has_modifier = msi_dsai_aphasia_debuff
+			has_modifier = msi_dsai_language_dissociation_debuff
+			has_country_flag = msi_dsai_aphasia_from_civic
+		}
+	}
+
+	immediate = {
+		if = {
+			limit = { has_valid_civic = civic_aphasia }
+			set_country_flag = msi_dsai_aphasia_from_civic
+			if = {
+				limit = { has_modifier = msi_dsai_language_dissociation_debuff }
+				remove_modifier = msi_dsai_language_dissociation_debuff
+			}
+			if = {
+				limit = { has_modifier = msi_dsai_aphasia_debuff }
+				remove_modifier = msi_dsai_aphasia_debuff
+			}
+			add_modifier = {
+				modifier = msi_dsai_aphasia_debuff
+				days = -1
+			}
+		}
+		else = {
+			if = {
+				limit = { has_country_flag = msi_dsai_aphasia_from_civic }
+				remove_country_flag = msi_dsai_aphasia_from_civic
+				if = {
+					limit = { has_modifier = msi_dsai_aphasia_debuff }
+					remove_modifier = msi_dsai_aphasia_debuff
+				}
+			}
+		}
+	}
+}
+
+# 身后名（civic_posthumous_name）—— 领袖去世结算
+# 触发源：on_leader_death（this = country，from = 去世领袖）
+# 作用域：this = country
+country_event = {
+	id = msi_dsai.23
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		has_valid_civic = civic_posthumous_name
+		exists = from
+	}
+
+	immediate = {
+		from = { save_event_target_as = msi_dsai_dead_leader }
+
+		# 传奇领袖：把一座殖民地以其名重命名
+		if = {
+			limit = { from = { is_leader_tier = leader_tier_legendary } }
+			add_modifier = {
+				modifier = msi_dsai_posthumous_legend_20
+				years = 20
+			}
+			if = {
+				limit = { any_owned_colony = {} }
+				random_owned_colony = {
+					set_name = {
+						key = msi_dsai_posthumous_leader_name
+						variable_string = "[event_target:msi_dsai_dead_leader.GetName]"
+					}
+				}
+			}
+		}
+
+		# 知名领袖：20 年传统花费 -5%，一座空间站以其名重命名
+		if = {
+			limit = { from = { is_leader_tier = leader_tier_renowned } }
+			add_modifier = {
+				modifier = msi_dsai_posthumous_renowned_20
+				years = 20
+			}
+			if = {
+				limit = { any_owned_starbase = {} }
+				random_owned_starbase = {
+					set_name = {
+						key = msi_dsai_posthumous_leader_name
+						variable_string = "[event_target:msi_dsai_dead_leader.GetName]"
+					}
+				}
+			}
+		}
+
+		# 特质结算：普通领袖 10 年；元首 / 传奇 / 知名永久累计
+		if = {
+			limit = {
+				OR = {
+					from = { num_positive_traits >= 1 }
+					from = { num_negative_traits >= 1 }
+				}
+			}
+			if = {
+				limit = {
+					OR = {
+						from = { is_ruler = yes }
+						from = { is_leader_tier = leader_tier_legendary }
+						from = { is_leader_tier = leader_tier_renowned }
+					}
+				}
+				if = {
+					limit = { from = { num_positive_traits >= 1 } }
+					if = {
+						limit = { NOT = { is_variable_set = msi_dsai_posthumous_pos } }
+						set_variable = { which = msi_dsai_posthumous_pos value = 0 }
+					}
+					set_variable = {
+						which = msi_dsai_posthumous_pos
+						value = value:msi_dsai_posthumous_pos_after
+					}
+					remove_modifier = msi_dsai_posthumous_perm_job
+					add_modifier = {
+						modifier = msi_dsai_posthumous_perm_job
+						multiplier = value:msi_dsai_posthumous_pos_after
+					}
+				}
+				if = {
+					limit = { from = { num_negative_traits >= 1 } }
+					if = {
+						limit = { NOT = { is_variable_set = msi_dsai_posthumous_neg } }
+						set_variable = { which = msi_dsai_posthumous_neg value = 0 }
+					}
+					set_variable = {
+						which = msi_dsai_posthumous_neg
+						value = value:msi_dsai_posthumous_neg_after
+					}
+					remove_modifier = msi_dsai_posthumous_perm_unity
+					add_modifier = {
+						modifier = msi_dsai_posthumous_perm_unity
+						multiplier = value:msi_dsai_posthumous_neg_after
+					}
+				}
+			}
+			else = {
+				if = {
+					limit = { from = { num_positive_traits >= 1 } }
+					add_modifier = {
+						modifier = msi_dsai_posthumous_temp_job
+						years = 10
+						multiplier = value:msi_dsai_posthumous_dead_pos
+					}
+				}
+				if = {
+					limit = { from = { num_negative_traits >= 1 } }
+					add_modifier = {
+						modifier = msi_dsai_posthumous_temp_unity
+						years = 10
+						multiplier = value:msi_dsai_posthumous_dead_neg
+					}
+				}
+			}
+		}
+	}
+}
+
+# 极权帝国主义（civic_totalitarian_imperialism）：每年刷新附庸国修正
+# 触发源：on_yearly_pulse_country、on_post_government_changed
+# 作用域：this = country
+country_event = {
+	id = msi_dsai.24
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		OR = {
+			has_valid_civic = civic_totalitarian_imperialism
+			has_modifier = msi_dsai_totalitarian_subject_jobs
+			has_modifier = msi_dsai_totalitarian_subject_output
+		}
+	}
+
+	immediate = {
+		# 自己是极权帝国主义宗主国：刷新全部附庸的岗位与产出修正
+		if = {
+			limit = { has_valid_civic = civic_totalitarian_imperialism }
+			every_subject = {
+				remove_modifier = msi_dsai_totalitarian_subject_jobs
+				remove_modifier = msi_dsai_totalitarian_subject_output
+				add_modifier = {
+					modifier = msi_dsai_totalitarian_subject_jobs
+					multiplier = value:msi_dsai_totalitarian_subject_jobs_value
+				}
+				add_modifier = {
+					modifier = msi_dsai_totalitarian_subject_output
+				}
+			}
+		}
+
+		# 自己不再是“极权帝国主义宗主国的附庸”时清理遗留修正
+		if = {
+			limit = {
+				NOT = {
+					AND = {
+						is_subject = yes
+						exists = overlord
+						overlord = { has_valid_civic = civic_totalitarian_imperialism }
+					}
+				}
+			}
+			if = {
+				limit = { has_modifier = msi_dsai_totalitarian_subject_jobs }
+				remove_modifier = msi_dsai_totalitarian_subject_jobs
+			}
+			if = {
+				limit = { has_modifier = msi_dsai_totalitarian_subject_output }
+				remove_modifier = msi_dsai_totalitarian_subject_output
+			}
+		}
+	}
+}
+
+
+# 硬科幻（civic_hard_sci_fi）：开局获得起始科技「人造龙鳞装甲」
+# 触发源：on_game_start_country
+# 作用域：this = country
+country_event = {
+	id = msi_dsai.25
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		has_valid_civic = civic_hard_sci_fi
+		NOT = { has_technology = tech_dragon_armor }
+	}
+
+	immediate = {
+		give_technology = { message = no tech = tech_dragon_armor }
+	}
+}
+
+# 养老国家 / 养老投资集团（civic_pension_state / civic_pension_state_corporate）：按 60 岁以上领袖数量挂载贸易产出修正
+# 触发源：on_game_start_country、on_post_government_changed、on_monthly_pulse_country
+# 作用域：this = country
+country_event = {
+	id = msi_dsai.26
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		OR = {
+			has_valid_civic = civic_pension_state
+			has_valid_civic = civic_pension_state_corporate
+			has_modifier = msi_dsai_pension_old_leaders
+		}
+	}
+
+	immediate = {
+		if = {
+			limit = { has_modifier = msi_dsai_pension_old_leaders }
+			remove_modifier = msi_dsai_pension_old_leaders
+		}
+		if = {
+			limit = {
+				OR = {
+					has_valid_civic = civic_pension_state
+					has_valid_civic = civic_pension_state_corporate
+				}
+				any_owned_leader = { leader_age >= 60 }
+			}
+			add_modifier = {
+				modifier = msi_dsai_pension_old_leaders
+				multiplier = value:msi_dsai_pension_old_leader_count
+			}
+		}
+	}
+}
+
+
+# 四时奈钵（civic_four_seasons_nabo / civic_four_seasons_nabo_corporate）：迁都时重置二十年期限
+# 触发源：on_capital_changed；作用域：this = 新首都殖民地，from = 旧首都殖民地
+carrier_event = {
+	id = msi_dsai.27
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		days_passed >= 1
+		owner = {
+			OR = {
+				has_valid_civic = civic_four_seasons_nabo
+				has_valid_civic = civic_four_seasons_nabo_corporate
+			}
+			is_nomadic = no
+		}
+	}
+
+	immediate = {
+		owner = {
+			set_country_flag = msi_dsai_four_seasons_moved
+		}
+		if = {
+			limit = { exists = from }
+			from = {
+				if = {
+					limit = { has_modifier = msi_dsai_pm_four_seasons_boom }
+					remove_modifier = msi_dsai_pm_four_seasons_boom
+				}
+			}
+		}
+		if = {
+			limit = { has_modifier = msi_dsai_pm_four_seasons_boom }
+			remove_modifier = msi_dsai_pm_four_seasons_boom
+		}
+		add_modifier = {
+			modifier = msi_dsai_pm_four_seasons_boom
+			years = 20
+		}
+	}
+}
+
+# 四时奈钵（星舰文明）：首都方舟进入新星系时重置五年期限
+# 触发源：on_entering_system_fleet；作用域：this = 进入星系的舰队，from = 星系
+fleet_event = {
+	id = msi_dsai.28
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		days_passed >= 1
+		# 先用最便宜的国家作用域条件（是否星舰文明、是否持有四时奈钵理念）挡住绝大多数舰队，
+		# 再做 is_arkship_fleet 与首都方舟舰队比对，避免每次舰队入系都遍历舰船。
+		owner = {
+			is_nomadic = yes
+			OR = {
+				has_valid_civic = civic_four_seasons_nabo
+				has_valid_civic = civic_four_seasons_nabo_corporate
+			}
+		}
+		is_arkship_fleet = yes
+		owner = {
+			capital_scope = {
+				ship? = {
+					fleet = {
+						is_same_value = root
+					}
+				}
+			}
+		}
+	}
+
+	immediate = {
+		owner = {
+			set_country_flag = msi_dsai_four_seasons_moved
+			capital_scope = {
+				if = {
+					limit = { has_modifier = msi_dsai_pm_four_seasons_boom }
+					remove_modifier = msi_dsai_pm_four_seasons_boom
+				}
+				add_modifier = {
+					modifier = msi_dsai_pm_four_seasons_boom
+					years = 5
+				}
+			}
+		}
+	}
+}
+
+# ============================================================================
+# 自我革命（civic_self_revolution）：法令发起的革命事件
+# 作用域：this = 发起革命的国家
+# ============================================================================
+namespace = msi_dsai_self_revolution
+
+country_event = {
+	id = msi_dsai_self_revolution.1
+	title = msi_dsai_self_revolution.1.name
+	desc = msi_dsai_self_revolution.1.desc
+	picture = GFX_evt_open_revolt
+	is_triggered_only = yes
+
+	trigger = {
+		is_ai = no
+		has_valid_civic = civic_self_revolution
+		any_owned_colony = {
+			is_capital = no
+		}
+	}
+
+	option = {
+		name = msi_dsai_self_revolution.1.a
+		hidden_effect = {
+			msi_dsai_self_revolution_start_effect = yes
+		}
+	}
+}
+
+# 恩膏（civic_anointing）：每月按祭司岗位数挂载隐藏修正，避免持续扫描全帝国岗位。
+# 触发源：on_game_start_country、on_post_government_changed、on_monthly_pulse_country
+# 作用域：this = country
+country_event = {
+	id = msi_dsai.29
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		OR = {
+			has_valid_civic = civic_anointing
+			has_modifier = msi_dsai_anointing_priest_bonus
+		}
+	}
+
+	immediate = {
+		if = {
+			limit = { has_modifier = msi_dsai_anointing_priest_bonus }
+			remove_modifier = msi_dsai_anointing_priest_bonus
+		}
+		if = {
+			limit = {
+				has_valid_civic = civic_anointing
+				has_monthly_income = {
+					resource = food
+					value > 0
+				}
+			}
+			add_modifier = {
+				modifier = msi_dsai_anointing_priest_bonus
+				multiplier = value:msi_dsai_anointing_priest_count
+			}
+		}
+	}
+}
+
+# 君臣夫妻论（civic_marital_governance）：每月按精英人口挂载专家岗位效率修正。
+# 触发源：on_game_start_country、on_post_government_changed、on_monthly_pulse_country
+# 作用域：this = country
+country_event = {
+	id = msi_dsai.30
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		OR = {
+			has_valid_civic = civic_marital_governance
+			has_modifier = msi_dsai_marital_ruler_bonus
+		}
+	}
+
+	immediate = {
+		if = {
+			limit = { has_modifier = msi_dsai_marital_ruler_bonus }
+			remove_modifier = msi_dsai_marital_ruler_bonus
+		}
+		if = {
+			limit = { has_valid_civic = civic_marital_governance }
+			add_modifier = {
+				modifier = msi_dsai_marital_ruler_bonus
+				multiplier = value:msi_dsai_ruler_pops_per_100
+			}
+		}
+	}
+}

@@ -61,11 +61,19 @@ msi_wp_urbanize = {
     export_trigger_value_to_variable = { trigger = num_zones parameters = { type = zone_urban } variable = msi_wp_old_urban }
     export_trigger_value_to_variable = { trigger = num_zones parameters = { type = zone_research_unity } variable = msi_wp_old_research_unity }
     change_pc = pc_msi_wp_city
+    # 先让引擎转换或释放旧区划，再按实际差额补建。满区划时不能先加后验。
+    validate_planet_buildings_and_districts = yes
     export_trigger_value_to_variable = { trigger = num_districts parameters = { type = district_msi_wp_core } variable = msi_wp_have }
     subtract_variable = { which = msi_wp_old value = msi_wp_have }
-    while = {
-        count = msi_wp_old
-        add_district = district_msi_wp_core
+    if = {
+        limit = { check_variable = { which = msi_wp_old value > 0 } }
+        while = {
+            count = msi_wp_old
+            if = {
+                limit = { free_district_slots > 0 uses_district_set = msi_wp }
+                add_district = district_msi_wp_core
+            }
+        }
     }
     clear_variable = msi_wp_have
     clear_variable = msi_wp_old
@@ -149,17 +157,24 @@ msi_wp_urbanize = {
     msi_wp_restore_features = yes
 }
 msi_wp_restore_zone = {
-    while = {
-        count = $COUNT$
-        if = {
-            limit = { check_variable = { which = msi_wp_slot value = 1 } }
-            add_zone = { district = district_msi_wp_core zone = $ZONE$ zone_slot = 1 replace = yes }
+    if = {
+        limit = {
+            has_district = district_msi_wp_core
+            uses_district_set = msi_wp
+            check_variable = { which = msi_wp_slot value <= 2 }
         }
-        else_if = {
-            limit = { check_variable = { which = msi_wp_slot value = 2 } }
-            add_zone = { district = district_msi_wp_core zone = $ZONE$ zone_slot = 2 replace = yes }
+        while = {
+            count = $COUNT$
+            if = {
+                limit = { check_variable = { which = msi_wp_slot value = 1 } }
+                add_zone = { district = district_msi_wp_core zone = $ZONE$ zone_slot = 1 replace = yes }
+            }
+            else_if = {
+                limit = { check_variable = { which = msi_wp_slot value = 2 } }
+                add_zone = { district = district_msi_wp_core zone = $ZONE$ zone_slot = 2 replace = yes }
+            }
+            change_variable = { which = msi_wp_slot value = 1 }
         }
-        change_variable = { which = msi_wp_slot value = 1 }
     }
 }
 msi_wp_fortify = {

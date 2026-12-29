@@ -1,0 +1,5317 @@
+
+# 厚积薄发
+namespace = ethic_advanced_start
+country_event = {
+    id = ethic_advanced_start.0
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        if = {
+            limit = { has_origin = origin_advanced_start }
+            random_list = {
+                1 = { set_variable = { which = system_count value = 2 } }
+                1 = { set_variable = { which = system_count value = 3 } }
+                1 = { set_variable = { which = system_count value = 4 } }
+                1 = { set_variable = { which = system_count value = 5 } }
+                1 = { set_variable = { which = system_count value = 6 } }
+            }
+            country_event = { id = game_start.6 }
+            capital_scope = {
+                clear_blockers = yes
+                add_advanced_empire_capital_districts_effect = yes
+                add_advanced_empire_capital_pops_effect = yes
+            }
+            while = {
+                count = 2
+                create_fleet = {
+                    effect = {
+                        set_owner = root
+                        create_ship = {
+                            name = random
+                            random_existing_design = science
+                        }
+                        set_fleet_stance = passive
+                        set_location = root.capital_scope
+                        owner = {
+                            create_leader = {
+                                class = scientist
+                                sub_type = survey
+                                name = random
+                                species = owner_main_species
+                            }
+                        }
+                        set_leader = last_created_leader
+                    }
+                }
+            }
+            create_fleet = {
+                effect = {
+                    set_owner = root
+                    create_ship = {
+                        name = random
+                        random_existing_design = constructor
+                    }
+                    set_fleet_stance = evasive
+                    set_location = root.capital_scope
+                }
+            }
+            if = {
+                limit = { country_uses_bio_ships = no }
+                create_fleet = {
+                    set_take_point = yes
+                    effect = {
+                        set_owner = root.owner
+                        random_list = {
+                            1 = {
+                                while = {
+                                    count = 3
+                                    create_ship = {
+                                        name = random
+                                        random_existing_design = corvette
+                                    }
+                                }
+                            }
+                            1 = {
+                                while = {
+                                    count = 4
+                                    create_ship = {
+                                        name = random
+                                        random_existing_design = corvette
+                                    }
+                                }
+                            }
+                            1 = {
+                                while = {
+                                    count = 5
+                                    create_ship = {
+                                        name = random
+                                        random_existing_design = corvette
+                                    }
+                                }
+                            }
+                            1 = {
+                                while = {
+                                    count = 6
+                                    create_ship = {
+                                        name = random
+                                        random_existing_design = corvette
+                                    }
+                                }
+                            }
+                            1 = {
+                                while = {
+                                    count = 7
+                                    create_ship = {
+                                        name = random
+                                        random_existing_design = corvette
+                                    }
+                                }
+                            }
+                        }
+                        set_location = root.owner.capital_star
+                    }
+                }
+            }
+            if = {
+                limit = { country_uses_bio_ships = yes }
+                create_fleet = {
+                    set_take_point = yes
+                    effect = {
+                        set_owner = root.owner
+                        random_list = {
+                            1 = {
+                                while = {
+                                    count = 3
+                                    create_ship = {
+                                        name = random
+                                        random_existing_design = mauler_stage_1
+                                    }
+                                }
+                            }
+                            1 = {
+                                while = {
+                                    count = 4
+                                    create_ship = {
+                                        name = random
+                                        random_existing_design = mauler_stage_1
+                                    }
+                                }
+                            }
+                            1 = {
+                                while = {
+                                    count = 5
+                                    create_ship = {
+                                        name = random
+                                        random_existing_design = mauler_stage_1
+                                    }
+                                }
+                            }
+                            1 = {
+                                while = {
+                                    count = 6
+                                    create_ship = {
+                                        name = random
+                                        random_existing_design = mauler_stage_1
+                                    }
+                                }
+                            }
+                            1 = {
+                                while = {
+                                    count = 7
+                                    create_ship = {
+                                        name = random
+                                        random_existing_design = mauler_stage_1
+                                    }
+                                }
+                            }
+                        }
+                        random_list = {
+                            1 = {
+                                while = {
+                                    count = 1
+                                    create_ship = {
+                                        name = random
+                                        random_existing_design = weaver_stage_1
+                                    }
+                                }
+                            }
+                            1 = {
+                                while = {
+                                    count = 2
+                                    create_ship = {
+                                        name = random
+                                        random_existing_design = weaver_stage_1
+                                    }
+                                }
+                            }
+                            1 = {
+                                while = {
+                                    count = 3
+                                    create_ship = {
+                                        name = random
+                                        random_existing_design = weaver_stage_1
+                                    }
+                                }
+                            }
+                        }
+                        set_location = root.owner.capital_star
+                    }
+                }
+            }
+        }
+        if = {
+            limit = { owner = { has_origin = origin_advanced_start_independent } }
+            #【本模组修改 2026-10-26】新建居住站.txt 的 spawn_advanced_start_habitat → init_effect 里用了
+            # event_target:target_planet（居住站所环绕的原行星），但此前没有任何地方保存过这个事件目标，
+            # 开局会报 "Invalid context switch [event_target:target_planet] from ... [planet]"，居住站只被初始化一半。
+            # 这里在建造前先把首都行星存成 target_planet。
+            #【本模组修改 2026-10-29】顺便存下国家：原版高级开局会把无主行星当殖民地处理，报 Invalid context switch [owner] 后闪退，下面用它补归属。
+            owner = {
+                save_event_target_as = advanced_start_owner
+                capital_scope = { save_event_target_as = target_planet }
+            }
+            capital_star = {
+                solar_system = {
+                    spawn_advanced_start_habitat = yes
+                    every_system_planet = {
+                        limit = { is_planet_class = pc_habitat }
+                        #set_owner = root.owner   #【本模组修改 2026-10-29】root.owner 在部分路径下为空，改用上面保存的事件目标
+                        set_owner = event_target:advanced_start_owner
+                        add_modifier = { modifier = msi_space_economy years = 10 }
+                        add_modifier = { modifier = advanced_start_independent_habitat days = -1 }
+                        add_zone = {
+                            district = district_hab_housing
+                            zone = zone_trade
+                            zone_slot = 1
+                        }
+                        while = {
+                            count = 3
+                            add_district = district_hab_mining
+                        }
+                        add_zone = {
+                            district = district_hab_mining
+                            zone = zone_minerals
+                        }
+                        add_building = {
+                            district = district_hab_mining
+                            zone = zone_minerals
+                            building = building_mineral_purification_plant
+                        }
+                        add_building = {
+                            district = district_hab_mining
+                            building = building_automation_miner_1
+                        }
+                        while = {
+                            count = 2
+                            add_district = district_hab_energy
+                        }
+                        add_zone = {
+                            district = district_hab_energy
+                            zone = zone_energy
+                        }
+                        add_building = {
+                            district = district_hab_energy
+                            zone = zone_energy
+                            building = building_energy_grid
+                        }
+                        add_building = {
+                            district = district_hab_energy
+                            building = building_automation_technician_1
+                        }
+
+                        create_pop_group = {
+                            size = 1000
+                            species = last_created_species
+                        }
+
+                        create_pop_group = {
+                            size = 600
+                            species = owner_main_species
+                        }
+
+                        #【本模组修改】联合政府/星际邦联：开局额外居住站的主权归人民阵线
+                        if = {
+                            limit = { owner = { msi_dsai_ms_has_access = yes } }
+                            remove_modifier = msi_dsai_pm_ms_joint
+                            remove_modifier = msi_dsai_pm_ms_member_1
+                            remove_modifier = msi_dsai_pm_ms_member_2
+                            remove_modifier = msi_dsai_pm_ms_member_3
+                            remove_modifier = msi_dsai_pm_ms_member_4
+                            remove_modifier = msi_dsai_pm_ms_member_5
+                            add_modifier = { modifier = msi_dsai_pm_ms_member_2 }
+                            set_variable = { which = msi_dsai_ms_owner value = 2 }
+                        }
+                    }
+                    #【本模组修改 2026-10-29】兜底：本星系若还有无主的居住站，补上归属
+                    every_system_planet = {
+                        limit = {
+                            is_planet_class = pc_habitat
+                            NOT = { exists = owner }
+                        }
+                        set_owner = event_target:advanced_start_owner
+                    }
+                }
+            }
+        }
+    }
+}
+country_event = {
+    id = ethic_advanced_start.1
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        OR = {
+            has_origin = origin_advanced_start
+            has_origin = origin_advanced_start_independent
+        }
+    }
+    immediate = {
+        if = {
+            limit = { has_origin = origin_advanced_start }
+            capital_scope = {
+                add_modifier = { modifier = msi_space_economy years = 10 }
+                add_modifier = { modifier = satellite_city days = -1 }
+                add_modifier = { modifier = space_industry_cluster_industrial days = -1 }
+                if = {
+                    limit = { owner = { is_gestalt = no } }
+                    add_district_and_planet_size_if_needed_effect = {
+                        district = district_city
+                    }
+                }
+                if = {
+                    limit = { owner = { is_hive_empire = yes } }
+                    add_district_and_planet_size_if_needed_effect = {
+                        district = district_hive
+                    }
+                }
+                if = {
+                    limit = { owner = { is_machine_empire = yes } }
+                    add_district_and_planet_size_if_needed_effect = {
+                        district = district_nexus
+                    }
+                }
+                while = {
+                    count = 2
+                    add_district_and_planet_size_if_needed_effect = {
+                        district = district_generator
+                    }
+                }
+                add_zone = {
+                    district = district_generator
+                    zone = zone_energy
+                }
+                add_zone = {
+                    district = district_mining
+                    zone = zone_minerals
+                }
+                if = {
+                    limit = {
+                        owner = { country_uses_food = yes }
+                    }
+                    add_zone = {
+                        district = district_farming
+                        zone = zone_food
+                    }
+                }
+                add_building = {
+                    district = district_mining
+                    zone = zone_minerals
+                    building = building_mine_generic
+                }
+                add_building = {
+                    district = district_mining
+                    zone = zone_minerals
+                    building = building_mineral_purification_plant
+                }
+                add_building = {
+                    district = district_generator
+                    zone = zone_energy
+                    building = building_automation_miner_1
+                }
+                add_building = {
+                    district = district_generator
+                    zone = zone_energy
+                    building = building_generator_generic
+                }
+                add_building = {
+                    district = district_generator
+                    zone = zone_energy
+                    building = building_energy_grid
+                }
+                add_building = {
+                    district = district_generator
+                    zone = zone_energy
+                    building = building_automation_technician_1
+                }
+                if = {
+                    limit = {
+                        owner = { country_uses_food = yes }
+                    }
+                    add_building = {
+                        district = district_farming
+                        zone = zone_food
+                        building = building_hydroponics_farm
+                    }
+                    add_building = {
+                        district = district_farming
+                        zone = zone_food
+                        building = building_food_processing_facility
+                    }
+                    add_building = {
+                        district = district_farming
+                        zone = zone_food
+                        building = building_automation_farmer_1
+                    }
+                }
+                set_colony_type = col_capital_administrators
+
+
+                #矿业球
+                solar_system = {
+                    if = {
+                        limit = { has_star_flag = sol_system }
+                        every_system_planet = {
+                            limit = { has_carrier_flag = planet_mars }
+                            origin_advanced_start_minerals = yes
+                        }
+                    }
+                    if = {
+                        limit = { NOT = { has_star_flag = sol_system } }
+                        random_system_planet = {
+                            limit = {
+                                is_ringworld = no
+                                is_asteroid = no
+                                is_star = no
+                                is_moon = no
+                                is_colony = no
+                                NOT = {
+                                    is_planet_class = pc_gas_giant
+                                }
+                            }
+                            #【本模组修改 2026-11-09】先殖民、再套原版殖民地模板：
+                            # add_advanced_empire_colony_* 两个原版效果的约定是 # scope: colony，
+                            # 内部第一句就是 owner = { ... }。原顺序是先调这两个效果、后调
+                            # origin_advanced_start_minerals（它内部才 set_owner = root），
+                            # 等于在无主星球上跑殖民地效果，日志报 Invalid context switch [owner]，
+                            # 4.5.3 上直接空指针崩溃（工坊留言反馈：开新局必崩）。
+                            origin_advanced_start_minerals = yes
+                            add_advanced_empire_colony_districts_effect = yes
+                            add_advanced_empire_colony_buildings_effect = yes
+                            set_name = random
+                        }
+                    }
+                }
+            }
+        }
+        if = {
+            limit = { has_origin = origin_advanced_start_independent }
+            capital_scope = {
+                add_modifier = { modifier = satellite_city days = -1 }
+                add_modifier = { modifier = space_industry_cluster days = -1 }
+                add_modifier = { modifier = space_industry_cluster_industrial days = -1 }
+                add_modifier = { modifier = space_industry_cluster_research days = -1 }
+                while = {
+                    count = 3
+                    remove_district = district_generator
+                }
+                if = {
+                    limit = { owner = { country_uses_food = no } }
+                    while = {
+                        count = 3
+                        remove_district = district_farming
+                    }
+                    add_building = {
+                        district = district_mining
+                        building = building_mineral_purification_plant
+                    }
+                    add_building = {
+                        district = district_mining
+                        building = building_automation_miner_1
+                    }
+                    add_building = {
+                        district = district_mining
+                        building = building_mining_districts_1
+                    }
+                }
+                if = {
+                    limit = { owner = { country_uses_food = yes } }
+                    while = {
+                        count = 3
+                        remove_district = district_mining
+                    }
+                    add_building = {
+                        district = district_farming
+                        building = building_food_processing_facility
+                    }
+                    add_building = {
+                        district = district_farming
+                        building = building_automation_farmer_1
+                    }
+                    add_building = {
+                        district = district_farming
+                        building = building_farming_districts_1
+                    }
+                }
+                add_deposit = d_eci_United_States
+                add_deposit = d_eci_Consortium
+                add_deposit = d_eci_Wasteland_Federation
+                add_deposit = d_eci_United_Kingdom
+                add_deposit = d_eci_Warlord_Nations
+                set_carrier_flag = planet_defended_forbid_colonization
+                while = {
+                    count = 30
+                    random_owned_pop_group = {
+                        kill_single_pop = yes
+                    }
+                }
+                add_building = {
+                    district = district_city
+                    building = building_autochthon_monument
+                }
+                if = {
+                    limit = { owner = { NOT = { is_smartcivic_manufacturing_country = yes } } }
+                    add_building = {
+                        zone = zone_industrial
+                        building = building_automation_industrial_1
+                    }
+                }
+                set_colony_type = col_capital_administrators
+            }
+            country_event = { id = ethic_advanced_start_independent.9 days = 119 }
+        }
+    }
+}
+
+# 和平共处
+namespace = ethic_advanced_start_independent
+country_event = {
+    id = ethic_advanced_start_independent.0
+    hide_window = yes
+    is_triggered_only = yes
+
+    #is_triggered_only = yes  #【本模组修改】重复行，保留上面那一行即可
+
+    trigger = {
+        #【本模组修改 2026-10-26】原为 owner = { ... }，国家作用域没有 owner，会报 Invalid context switch 并让事件永不成立；已展开到 trigger 本体。
+    }
+
+    immediate = {
+        random_list = {
+            25 = {}
+            1 = {
+                country_event = { id = ethic_advanced_start_independent.10 }
+                modifier = {
+                    factor = 0
+                    NOR = {
+                        any_owned_colony = { has_deposit = d_eci_United_Kingdom }
+                        has_country_flag = ethic_advanced_start_independent_10
+                    }
+                }
+            }
+            1 = {
+                country_event = { id = ethic_advanced_start_independent.11 }
+                modifier = {
+                    factor = 0
+                    NOR = {
+                        any_owned_colony = { has_deposit = d_eci_United_States }
+                        has_country_flag = ethic_advanced_start_independent_11
+                    }
+                }
+            }
+            1 = {
+                country_event = { id = ethic_advanced_start_independent.12 }
+                modifier = {
+                    factor = 0
+                    NOR = {
+                        any_owned_colony = { has_deposit = d_eci_Consortium }
+                        has_country_flag = ethic_advanced_start_independent_12
+                    }
+                }
+            }
+            1 = {
+                country_event = { id = ethic_advanced_start_independent.13 }
+                modifier = {
+                    factor = 0
+                    NOR = {
+                        any_owned_colony = { has_deposit = d_eci_Wasteland_Federation }
+                        has_country_flag = ethic_advanced_start_independent_13
+                    }
+                }
+            }
+            1 = {
+                country_event = { id = ethic_advanced_start_independent.14 }
+                modifier = {
+                    factor = 0
+                    NOR = {
+                        any_owned_colony = { has_deposit = d_eci_Warlord_Nations }
+                        has_country_flag = ethic_advanced_start_independent_14
+                    }
+                }
+            }
+            1 = {
+                country_event = { id = ethic_advanced_start_independent.20 }
+                modifier = {
+                    factor = 0
+                    NOR = {
+                        any_owned_colony = { has_deposit = d_eci_United_States }
+                        has_country_flag = ethic_advanced_start_independent_20
+                    }
+                }
+            }
+            1 = {
+                country_event = { id = ethic_advanced_start_independent.21 }
+                modifier = {
+                    factor = 0
+                    NOR = {
+                        any_owned_colony = { has_deposit = d_eci_Consortium }
+                        has_country_flag = ethic_advanced_start_independent_21
+                    }
+                }
+            }
+            1 = {
+                country_event = { id = ethic_advanced_start_independent.22 }
+                modifier = {
+                    factor = 0
+                    NOR = {
+                        any_owned_colony = { has_deposit = d_eci_Warlord_Nations }
+                        has_country_flag = ethic_advanced_start_independent_22
+                    }
+                }
+            }
+            1 = {
+                country_event = { id = ethic_advanced_start_independent.23 }
+                modifier = {
+                    factor = 0
+                    NOR = {
+                        any_owned_colony = { has_deposit = d_eci_United_Kingdom }
+                        has_country_flag = ethic_advanced_start_independent_23
+                    }
+                }
+            }
+            1 = {
+                country_event = { id = ethic_advanced_start_independent.24 }
+                modifier = {
+                    factor = 0
+                    NOR = {
+                        any_owned_colony = { has_deposit = d_eci_United_States }
+                        has_country_flag = ethic_advanced_start_independent_24
+                    }
+                }
+            }
+            1 = {
+                country_event = { id = ethic_advanced_start_independent.30 }
+                modifier = {
+                    factor = 0
+                    NOR = {
+                        any_owned_colony = { has_deposit = d_eci_Wasteland_Federation }
+                        has_country_flag = ethic_advanced_start_independent_30
+                    }
+                }
+            }
+            1 = {
+                country_event = { id = ethic_advanced_start_independent.31 }
+                modifier = {
+                    factor = 0
+                    NOR = {
+                        any_owned_colony = { has_deposit = d_eci_Wasteland_Federation }
+                        has_country_flag = ethic_advanced_start_independent_31
+                    }
+                }
+            }
+            1 = {
+                country_event = { id = ethic_advanced_start_independent.32 }
+                modifier = {
+                    factor = 0
+                    NOR = {
+                        any_owned_colony = { has_deposit = d_eci_Wasteland_Federation }
+                        has_country_flag = ethic_advanced_start_independent_32
+                    }
+                }
+            }
+            1 = {
+                country_event = { id = ethic_advanced_start_independent.33 }
+                modifier = {
+                    factor = 0
+                    NOR = {
+                        any_owned_colony = { has_deposit = d_eci_Wasteland_Federation }
+                        has_country_flag = ethic_advanced_start_independent_33
+                    }
+                }
+            }
+            1 = {
+                country_event = { id = ethic_advanced_start_independent.34 }
+                modifier = {
+                    factor = 0
+                    NOR = {
+                        any_owned_colony = { has_deposit = d_eci_Wasteland_Federation }
+                        has_country_flag = ethic_advanced_start_independent_34
+                    }
+                }
+            }
+            1 = {
+                country_event = { id = ethic_advanced_start_independent.40 }
+                modifier = {
+                    factor = 0
+                    NOR = {
+                        any_owned_colony = { has_deposit = d_eci_Consortium }
+                        has_country_flag = ethic_advanced_start_independent_40
+                    }
+                }
+            }
+            1 = {
+                country_event = { id = ethic_advanced_start_independent.41 }
+                modifier = {
+                    factor = 0
+                    NOR = {
+                        any_owned_colony = { has_deposit = d_eci_Consortium }
+                        has_country_flag = ethic_advanced_start_independent_41
+                    }
+                }
+            }
+            1 = {
+                country_event = { id = ethic_advanced_start_independent.42 }
+                modifier = {
+                    factor = 0
+                    NOR = {
+                        any_owned_colony = { has_deposit = d_eci_Consortium }
+                        has_country_flag = ethic_advanced_start_independent_42
+                    }
+                }
+            }
+            1 = {
+                country_event = { id = ethic_advanced_start_independent.43 }
+                modifier = {
+                    factor = 0
+                    NOR = {
+                        any_owned_colony = { has_deposit = d_eci_Consortium }
+                        has_country_flag = ethic_advanced_start_independent_43
+                    }
+                }
+            }
+            1 = {
+                country_event = { id = ethic_advanced_start_independent.44 }
+                modifier = {
+                    factor = 0
+                    NOR = {
+                        any_owned_colony = { has_deposit = d_eci_Consortium }
+                        has_country_flag = ethic_advanced_start_independent_44
+                    }
+                }
+            }
+            1 = {
+                country_event = { id = ethic_advanced_start_independent.50 }
+                modifier = {
+                    factor = 0
+                    NOR = {
+                        any_owned_colony = { has_deposit = d_eci_Warlord_Nations }
+                        has_country_flag = ethic_advanced_start_independent_50
+                    }
+                }
+            }
+            1 = {
+                country_event = { id = ethic_advanced_start_independent.51 }
+                modifier = {
+                    factor = 0
+                    NOR = {
+                        any_owned_colony = { has_deposit = d_eci_Warlord_Nations }
+                        has_country_flag = ethic_advanced_start_independent_51
+                    }
+                }
+            }
+            1 = {
+                country_event = { id = ethic_advanced_start_independent.52 }
+                modifier = {
+                    factor = 0
+                    NOR = {
+                        any_owned_colony = { has_deposit = d_eci_Warlord_Nations }
+                        has_country_flag = ethic_advanced_start_independent_52
+                    }
+                }
+            }
+            1 = {
+                country_event = { id = ethic_advanced_start_independent.53 }
+                modifier = {
+                    factor = 0
+                    NOR = {
+                        any_owned_colony = { has_deposit = d_eci_Warlord_Nations }
+                        has_country_flag = ethic_advanced_start_independent_53
+                    }
+                }
+            }
+            1 = {
+                country_event = { id = ethic_advanced_start_independent.54 }
+                modifier = {
+                    factor = 0
+                    NOR = {
+                        any_owned_colony = { has_deposit = d_eci_Warlord_Nations }
+                        has_country_flag = ethic_advanced_start_independent_54
+                    }
+                }
+            }
+            1 = {
+                country_event = { id = ethic_advanced_start_independent.60 }
+                modifier = {
+                    factor = 0
+                    NOR = {
+                        any_owned_colony = { has_deposit = d_eci_United_States }
+                        has_country_flag = ethic_advanced_start_independent_60
+                    }
+                }
+            }
+            1 = {
+                country_event = { id = ethic_advanced_start_independent.61 }
+                modifier = {
+                    factor = 0
+                    NOR = {
+                        any_owned_colony = { has_deposit = d_eci_United_States }
+                        has_country_flag = ethic_advanced_start_independent_61
+                    }
+                }
+            }
+            1 = {
+                country_event = { id = ethic_advanced_start_independent.62 }
+                modifier = {
+                    factor = 0
+                    NOR = {
+                        any_owned_colony = { has_deposit = d_eci_United_States }
+                        has_country_flag = ethic_advanced_start_independent_62
+                    }
+                }
+            }
+            1 = {
+                country_event = { id = ethic_advanced_start_independent.63 }
+                modifier = {
+                    factor = 0
+                    NOR = {
+                        any_owned_colony = { has_deposit = d_eci_United_States }
+                        has_country_flag = ethic_advanced_start_independent_63
+                    }
+                }
+            }
+            1 = {
+                country_event = { id = ethic_advanced_start_independent.64 }
+                modifier = {
+                    factor = 0
+                    NOR = {
+                        any_owned_colony = { has_deposit = d_eci_United_States }
+                        has_country_flag = ethic_advanced_start_independent_64
+                    }
+                }
+            }
+            1 = {
+                country_event = { id = ethic_advanced_start_independent.70 }
+                modifier = {
+                    factor = 0
+                    NOR = {
+                        any_owned_colony = { has_deposit = d_eci_United_Kingdom }
+                        has_country_flag = ethic_advanced_start_independent_70
+                    }
+                }
+            }
+            1 = {
+                country_event = { id = ethic_advanced_start_independent.71 }
+                modifier = {
+                    factor = 0
+                    NOR = {
+                        any_owned_colony = { has_deposit = d_eci_United_Kingdom }
+                        has_country_flag = ethic_advanced_start_independent_71
+                    }
+                }
+            }
+            1 = {
+                country_event = { id = ethic_advanced_start_independent.72 }
+                modifier = {
+                    factor = 0
+                    NOR = {
+                        any_owned_colony = { has_deposit = d_eci_United_Kingdom }
+                        has_country_flag = ethic_advanced_start_independent_72
+                    }
+                }
+            }
+            1 = {
+                country_event = { id = ethic_advanced_start_independent.73 }
+                modifier = {
+                    factor = 0
+                    NOR = {
+                        any_owned_colony = { has_deposit = d_eci_United_Kingdom }
+                        has_country_flag = ethic_advanced_start_independent_73
+                    }
+                }
+            }
+            1 = {
+                country_event = { id = ethic_advanced_start_independent.74 }
+                modifier = {
+                    factor = 0
+                    NOR = {
+                        any_owned_colony = { has_deposit = d_eci_United_Kingdom }
+                        has_country_flag = ethic_advanced_start_independent_74
+                    }
+                }
+            }
+        }
+    }
+}
+country_event = {
+    id = ethic_advanced_start_independent.1
+    title = ethic_advanced_start_independent.1.name
+    desc = ethic_advanced_start_independent.1.desc
+    picture = GFX_evt_happy_reunion
+
+    is_triggered_only = yes
+
+    trigger = {
+        #【本模组修改 2026-10-26】原为 owner = { ... }，国家作用域没有 owner，会报 Invalid context switch 并让事件永不成立；已展开到 trigger 本体。
+            has_origin = origin_advanced_start_independent
+    }
+
+    immediate = {
+        every_owned_colony = {
+            if = {
+                limit = {
+                    planet = {
+                        NOR = {
+                            has_deposit = d_eci_United_States
+                            has_deposit = d_eci_Consortium
+                            has_deposit = d_eci_Wasteland_Federation
+                            has_deposit = d_eci_United_Kingdom
+                            has_deposit = d_eci_Warlord_Nations
+                        }
+                    }
+                }
+                remove_carrier_flag = planet_defended_forbid_colonization
+            }
+        }
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.1.a
+        add_monthly_resource_mult = {
+            resource = unity
+            value = 12
+            min = 3000
+        }
+    }
+}
+country_event = {
+    id = ethic_advanced_start_independent.2
+    title = ethic_advanced_start_independent.2.name
+    desc = ethic_advanced_start_independent.2.desc
+    picture = GFX_evt_acquire_asset
+
+    is_triggered_only = yes
+
+    trigger = {
+        #【本模组修改 2026-10-26】原为 owner = { ... }，国家作用域没有 owner，会报 Invalid context switch 并让事件永不成立；已展开到 trigger 本体。
+            has_origin = origin_advanced_start_independent
+    }
+
+    immediate = {
+        every_owned_colony = {
+            if = {
+                limit = {
+                    planet = {
+                        NOR = {
+                            has_deposit = d_eci_United_States
+                            has_deposit = d_eci_Consortium
+                            has_deposit = d_eci_Wasteland_Federation
+                            has_deposit = d_eci_United_Kingdom
+                            has_deposit = d_eci_Warlord_Nations
+                        }
+                    }
+                }
+                remove_carrier_flag = planet_defended_forbid_colonization
+            }
+        }
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.2.a
+        add_monthly_resource_mult = {
+            resource = unity
+            value = 12
+            min = 3000
+        }
+    }
+}
+country_event = {
+    id = ethic_advanced_start_independent.3
+    title = ethic_advanced_start_independent.3.name
+    desc = ethic_advanced_start_independent.3.desc
+    picture = GFX_evt_grand_speech
+
+    is_triggered_only = yes
+
+    trigger = {
+        #【本模组修改 2026-10-26】原为 owner = { ... }，国家作用域没有 owner，会报 Invalid context switch 并让事件永不成立；已展开到 trigger 本体。
+            has_origin = origin_advanced_start_independent
+    }
+
+    immediate = {
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.3.a
+        hidden_effect = {
+            country_event = { id = ethic_advanced_start_independent.301 }
+        }
+    }
+}
+country_event = {
+    id = ethic_advanced_start_independent.301
+    title = ethic_advanced_start_independent.301.name
+    desc = ethic_advanced_start_independent.301.desc
+    picture = GFX_evt_grand_speech
+
+    is_triggered_only = yes
+
+    trigger = {
+        #【本模组修改 2026-10-26】原为 owner = { ... }，国家作用域没有 owner，会报 Invalid context switch 并让事件永不成立；已展开到 trigger 本体。
+            has_origin = origin_advanced_start_independent
+    }
+
+    immediate = {
+        every_owned_colony = {
+            if = {
+                limit = {
+                    planet = {
+                        NOR = {
+                            has_deposit = d_eci_United_States
+                            has_deposit = d_eci_Consortium
+                            has_deposit = d_eci_Wasteland_Federation
+                            has_deposit = d_eci_United_Kingdom
+                            has_deposit = d_eci_Warlord_Nations
+                        }
+                    }
+                }
+                remove_carrier_flag = planet_defended_forbid_colonization
+            }
+        }
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.301.a
+        add_monthly_resource_mult = {
+            resource = unity
+            value = 12
+            min = 3000
+        }
+    }
+}
+country_event = {
+    id = ethic_advanced_start_independent.4
+    title = ethic_advanced_start_independent.4.name
+    desc = ethic_advanced_start_independent.4.desc
+    picture = GFX_evt_enclave_overlord
+
+    is_triggered_only = yes
+
+    trigger = {
+        #【本模组修改 2026-10-26】原为 owner = { ... }，国家作用域没有 owner，会报 Invalid context switch 并让事件永不成立；已展开到 trigger 本体。
+            has_origin = origin_advanced_start_independent
+    }
+
+    immediate = {
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.4.a
+        hidden_effect = {
+            country_event = { id = ethic_advanced_start_independent.401 }
+        }
+    }
+}
+country_event = {
+    id = ethic_advanced_start_independent.401
+    title = ethic_advanced_start_independent.401.name
+    desc = ethic_advanced_start_independent.401.desc
+    picture = GFX_evt_enclave_overlord
+
+    is_triggered_only = yes
+
+    trigger = {
+        #【本模组修改 2026-10-26】原为 owner = { ... }，国家作用域没有 owner，会报 Invalid context switch 并让事件永不成立；已展开到 trigger 本体。
+            has_origin = origin_advanced_start_independent
+    }
+
+    immediate = {
+        every_owned_colony = {
+            if = {
+                limit = {
+                    planet = {
+                        NOR = {
+                            has_deposit = d_eci_United_States
+                            has_deposit = d_eci_Consortium
+                            has_deposit = d_eci_Wasteland_Federation
+                            has_deposit = d_eci_United_Kingdom
+                            has_deposit = d_eci_Warlord_Nations
+                        }
+                    }
+                }
+                remove_carrier_flag = planet_defended_forbid_colonization
+            }
+        }
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.401.a
+        add_monthly_resource_mult = {
+            resource = unity
+            value = 12
+            min = 3000
+        }
+    }
+}
+country_event = {
+    id = ethic_advanced_start_independent.5
+    title = ethic_advanced_start_independent.5.name
+    desc = ethic_advanced_start_independent.5.desc
+    picture = GFX_evt_stairway_to_heavens
+
+    is_triggered_only = yes
+
+    trigger = {
+        #【本模组修改 2026-10-26】原为 owner = { ... }，国家作用域没有 owner，会报 Invalid context switch 并让事件永不成立；已展开到 trigger 本体。
+            has_origin = origin_advanced_start_independent
+    }
+
+    immediate = {
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.5.a
+        hidden_effect = {
+            country_event = { id = ethic_advanced_start_independent.501 }
+        }
+    }
+}
+country_event = {
+    id = ethic_advanced_start_independent.501
+    title = ethic_advanced_start_independent.501.name
+    desc = ethic_advanced_start_independent.501.desc
+    picture = GFX_evt_stairway_to_heavens
+
+    is_triggered_only = yes
+
+    trigger = {
+        #【本模组修改 2026-10-26】原为 owner = { ... }，国家作用域没有 owner，会报 Invalid context switch 并让事件永不成立；已展开到 trigger 本体。
+            has_origin = origin_advanced_start_independent
+    }
+
+    immediate = {
+        every_owned_colony = {
+            if = {
+                limit = {
+                    planet = {
+                        NOR = {
+                            has_deposit = d_eci_United_States
+                            has_deposit = d_eci_Consortium
+                            has_deposit = d_eci_Wasteland_Federation
+                            has_deposit = d_eci_United_Kingdom
+                            has_deposit = d_eci_Warlord_Nations
+                        }
+                    }
+                }
+                remove_carrier_flag = planet_defended_forbid_colonization
+            }
+        }
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.501.a
+        add_monthly_resource_mult = {
+            resource = unity
+            value = 12
+            min = 3000
+        }
+    }
+}
+# on_colony_transfer / on_colony_conquer 的作用域是 Colony，但在方舟舰（arkship）
+# 等“航母型殖民地”上会以 ship 作用域触发；planet_event 不接受 ship，日志里
+# 每个存档会报十几条 "attempted to execute an event on an unsupported scope!"。
+# carrier_event 同时接受 planet / ship / colony，且 has_deposit 三者都支持。
+carrier_event = {
+    id = ethic_advanced_start_independent.6
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        OR = {
+            has_deposit = d_eci_United_States
+            has_deposit = d_eci_Consortium
+            has_deposit = d_eci_Wasteland_Federation
+            has_deposit = d_eci_United_Kingdom
+            has_deposit = d_eci_Warlord_Nations
+        }
+    }
+    immediate = {
+        save_event_target_as = advanced_start_independent_homeworld
+        FromFrom = {
+            country_event = { id = ethic_advanced_start_independent.7 }
+        }
+        From = {
+            country_event = { id = ethic_advanced_start_independent.8 }
+        }
+    }
+}
+country_event = {
+    id = ethic_advanced_start_independent.7
+    title = ethic_advanced_start_independent.7.name
+    desc = ethic_advanced_start_independent.7.desc
+    picture = GFX_evt_burning_city
+    location = event_target:advanced_start_independent_homeworld
+
+    is_triggered_only = yes
+
+    immediate = {
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.7.a
+    }
+}
+country_event = {
+    id = ethic_advanced_start_independent.8
+    title = ethic_advanced_start_independent.8.name
+    desc = ethic_advanced_start_independent.8.desc
+    picture = GFX_evt_burning_city
+    location = event_target:advanced_start_independent_homeworld
+
+    is_triggered_only = yes
+
+    immediate = {
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.8.a
+        event_target:advanced_start_independent_homeworld = {
+            remove_deposit = d_eci_United_States
+            remove_deposit = d_eci_Consortium
+            remove_deposit = d_eci_Wasteland_Federation
+            remove_deposit = d_eci_United_Kingdom
+            remove_deposit = d_eci_Warlord_Nations
+            remove_carrier_flag = planet_defended_forbid_colonization
+            add_modifier = { modifier = culture_shock_bronze_age years = 10 }
+            add_monthly_resource_mult = {
+                resource = society_research
+                value = 6
+            }
+        }
+    }
+}
+#热点事件#
+#重返太空#
+country_event = {
+    id = ethic_advanced_start_independent.9
+    title = ethic_advanced_start_independent.9.name
+    desc = ethic_advanced_start_independent.9.desc
+    picture = GFX_evt_early_space_age
+
+    is_triggered_only = yes
+
+    trigger = {
+        #【本模组修改 2026-10-26】原为 owner = { ... }，国家作用域没有 owner，会报 Invalid context switch 并让事件永不成立；已展开到 trigger 本体。
+            has_origin = origin_advanced_start_independent
+            any_owned_colony = {
+                has_deposit = d_eci_United_States
+            }
+    }
+
+    immediate = {
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.9.a
+        trigger = {
+            years_passed <= 30
+        }
+        add_monthly_resource_mult = {
+            resource = engineering_research
+            value = @tier1unityreward
+            min = @tier1unitymin
+            max = 3000
+        }
+        hidden_effect = {
+            country_event = { id = ethic_advanced_start_independent.9 years = 5 }
+        }
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.9.b
+        trigger = { years_passed > 30}
+        add_resource = { society_research = 3 }
+        hidden_effect = {
+            country_event = { id = ethic_advanced_start_independent.9 years = 5 }
+        }
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.9.c
+        trigger = { years_passed >= 60}
+    }
+}
+#王室特使#
+country_event = {
+    id = ethic_advanced_start_independent.10
+    title = ethic_advanced_start_independent.10.name
+    desc = ethic_advanced_start_independent.10.desc
+    picture = GFX_evt_acquire_asset
+
+    is_triggered_only = yes
+
+    trigger = {
+        #【本模组修改 2026-10-26】原为 owner = { ... }，国家作用域没有 owner，会报 Invalid context switch 并让事件永不成立；已展开到 trigger 本体。
+            has_origin = origin_advanced_start_independent
+            any_owned_colony = {
+                has_deposit = d_eci_United_Kingdom
+            }
+    }
+
+    immediate = {
+        set_country_flag = ethic_advanced_start_independent_10
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.10.a
+        add_monthly_resource_mult = {
+            resource = influence
+            value = 1
+            min = 1
+            max = 10
+        }
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.10.b
+        add_monthly_resource_mult = {
+            resource = alloys
+            value = -1
+            min = -600
+            max = -6
+        }
+        add_monthly_resource_mult = {
+            resource = consumer_goods
+            value = 1
+            min = 12
+            max = 1200
+        }
+    }
+}
+#越境者#
+country_event = {
+    id = ethic_advanced_start_independent.11
+    title = ethic_advanced_start_independent.11.name
+    desc = ethic_advanced_start_independent.11.desc
+    picture = GFX_evt_surrender
+
+    is_triggered_only = yes
+
+    trigger = {
+        #【本模组修改 2026-10-26】原为 owner = { ... }，国家作用域没有 owner，会报 Invalid context switch 并让事件永不成立；已展开到 trigger 本体。
+            has_origin = origin_advanced_start_independent
+            any_owned_colony = {
+                has_deposit = d_eci_United_States
+            }
+    }
+
+    immediate = {
+        set_country_flag = ethic_advanced_start_independent_11
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.11.a
+        hidden_effect = {
+            country_event = { id = ethic_advanced_start_independent.111 }
+        }
+    }
+}
+country_event = {
+    id = ethic_advanced_start_independent.111
+    title = ethic_advanced_start_independent.111.name
+    desc = ethic_advanced_start_independent.111.desc
+    picture = GFX_evt_surrender
+
+    is_triggered_only = yes
+
+    trigger = {
+        #【本模组修改 2026-10-26】原为 owner = { ... }，国家作用域没有 owner，会报 Invalid context switch 并让事件永不成立；已展开到 trigger 本体。
+            has_origin = origin_advanced_start_independent
+    }
+
+    immediate = {
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.111.a
+        add_monthly_resource_mult = {
+            resource = influence
+            value = -2
+            min = -200
+            max = -20
+        }
+        capital_scope = {
+            carrier = {
+                create_pop_group = {
+                    size = 42
+                    species = owner_main_species
+                }
+            }
+        }
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.111.b
+        add_monthly_resource_mult = {
+            resource = trade
+            value = -2
+            min = -2000
+            max = -200
+        }
+        capital_scope = {
+            create_pop_group = {
+                size = 42
+                species = owner_main_species
+            }
+        }
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.111.c
+        add_monthly_resource_mult = {
+            resource = unity
+            value = -1
+            min = -500
+            max = -50
+        }
+        add_monthly_resource_mult = {
+            resource = influence
+            value = 1
+            min = 10
+            max = 100
+        }
+    }
+}
+#人道责任#
+country_event = {
+    id = ethic_advanced_start_independent.12
+    title = ethic_advanced_start_independent.12.name
+    desc = ethic_advanced_start_independent.12.desc
+    picture = GFX_evt_undertaker
+
+    is_triggered_only = yes
+
+    trigger = {
+        #【本模组修改 2026-10-26】原为 owner = { ... }，国家作用域没有 owner，会报 Invalid context switch 并让事件永不成立；已展开到 trigger 本体。
+            has_origin = origin_advanced_start_independent
+            any_owned_colony = {
+                has_deposit = d_eci_Consortium
+            }
+    }
+
+    immediate = {
+        set_country_flag = ethic_advanced_start_independent_12
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.12.a
+        hidden_effect = {
+            country_event = { id = ethic_advanced_start_independent.121 }
+        }
+    }
+}
+country_event = {
+    id = ethic_advanced_start_independent.121
+    title = ethic_advanced_start_independent.121.name
+    desc = ethic_advanced_start_independent.121.desc
+    picture = GFX_evt_undertaker
+
+    is_triggered_only = yes
+
+    trigger = {
+        #【本模组修改 2026-10-26】原为 owner = { ... }，国家作用域没有 owner，会报 Invalid context switch 并让事件永不成立；已展开到 trigger 本体。
+            has_origin = origin_advanced_start_independent
+    }
+
+    immediate = {
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.121.a
+        add_monthly_resource_mult = {
+            resource = influence
+            value = -1
+            min = -100
+            max = -10
+        }
+        add_monthly_resource_mult = {
+            resource = unity
+            value = 1
+            min = 200
+            max = 2000
+        }
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.121.b
+        add_monthly_resource_mult = {
+            resource = unity
+            value = -3
+            min = -5000
+            max = -500
+        }
+        capital_scope = {
+            create_pop_group = {
+                size = 100
+                species = owner_main_species
+            }
+        }
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.121.c
+        capital_scope = {
+            create_pop_group = {
+                size = 200
+                species = owner_main_species
+            }
+        }
+        every_owned_colony = {
+            limit = { has_deposit = d_eci_Consortium }
+            add_modifier = { modifier = culture_shock_early_space_age years = 1 }
+        }
+    }
+}
+#警报#
+country_event = {
+    id = ethic_advanced_start_independent.13
+    title = ethic_advanced_start_independent.13.name
+    desc = ethic_advanced_start_independent.13.desc
+    picture = GFX_evt_cosmic_storms_hold_the_line
+
+    is_triggered_only = yes
+
+    trigger = {
+        #【本模组修改 2026-10-26】原为 owner = { ... }，国家作用域没有 owner，会报 Invalid context switch 并让事件永不成立；已展开到 trigger 本体。
+            has_origin = origin_advanced_start_independent
+            any_owned_colony = {
+                has_deposit = d_eci_Wasteland_Federation
+            }
+    }
+
+    immediate = {
+        set_country_flag = ethic_advanced_start_independent_13
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.13.a
+        hidden_effect = {
+            country_event = { id = ethic_advanced_start_independent.131 }
+        }
+    }
+}
+country_event = {
+    id = ethic_advanced_start_independent.131
+    title = ethic_advanced_start_independent.131.name
+    desc = ethic_advanced_start_independent.131.desc
+    picture = GFX_evt_cosmic_storms_hold_the_line
+
+    is_triggered_only = yes
+
+    trigger = {
+        #【本模组修改 2026-10-26】原为 owner = { ... }，国家作用域没有 owner，会报 Invalid context switch 并让事件永不成立；已展开到 trigger 本体。
+            has_origin = origin_advanced_start_independent
+    }
+
+    immediate = {
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.131.a
+        add_monthly_resource_mult = {
+            resource = influence
+            value = -1
+            min = -100
+            max = -10
+        }
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.131.b
+        every_owned_colony = {
+            limit = { has_deposit = d_eci_Wasteland_Federation }
+            add_planet_devastation = 5
+        }
+    }
+}
+#民选与将军#
+country_event = {
+    id = ethic_advanced_start_independent.14
+    title = ethic_advanced_start_independent.14.name
+    desc = ethic_advanced_start_independent.14.desc
+    picture = GFX_evt_partition
+
+    is_triggered_only = yes
+
+    trigger = {
+        #【本模组修改 2026-10-26】原为 owner = { ... }，国家作用域没有 owner，会报 Invalid context switch 并让事件永不成立；已展开到 trigger 本体。
+            has_origin = origin_advanced_start_independent
+            any_owned_colony = {
+                has_deposit = d_eci_Warlord_Nations
+            }
+    }
+
+    immediate = {
+        set_country_flag = ethic_advanced_start_independent_14
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.14.a
+        add_resource = { society_research = 3 }
+    }
+}
+#公海油火#
+country_event = {
+    id = ethic_advanced_start_independent.20
+    title = ethic_advanced_start_independent.20.name
+    desc = ethic_advanced_start_independent.20.desc
+    picture = GFX_evt_ocean
+
+    is_triggered_only = yes
+
+    trigger = {
+        #【本模组修改 2026-10-26】原为 owner = { ... }，国家作用域没有 owner，会报 Invalid context switch 并让事件永不成立；已展开到 trigger 本体。
+            has_origin = origin_advanced_start_independent
+            any_owned_colony = {
+                has_deposit = d_eci_United_States
+            }
+    }
+
+    immediate = {
+        set_country_flag = ethic_advanced_start_independent_20
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.20.a
+        add_monthly_resource_mult = {
+            resource = influence
+            value = -1
+            min = -100
+            max = -10
+        }
+        add_monthly_resource_mult = {
+            resource = unity
+            value = 1
+            min = 200
+            max = 2000
+        }
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.20.b
+        add_monthly_resource_mult = {
+            resource = unity
+            value = -1
+            min = -1000
+            max = -100
+        }
+        add_monthly_resource_mult = {
+            resource = society_research
+            value = 1
+            min = 200
+            max = 2000
+        }
+    }
+}
+#“环保”天幕#
+country_event = {
+    id = ethic_advanced_start_independent.21
+    title = ethic_advanced_start_independent.21.name
+    desc = ethic_advanced_start_independent.21.desc
+    picture = GFX_evt_optical_phenomena
+
+    is_triggered_only = yes
+
+    trigger = {
+        #【本模组修改 2026-10-26】原为 owner = { ... }，国家作用域没有 owner，会报 Invalid context switch 并让事件永不成立；已展开到 trigger 本体。
+            has_origin = origin_advanced_start_independent
+            any_owned_colony = {
+                has_deposit = d_eci_Consortium
+            }
+    }
+
+    immediate = {
+        set_country_flag = ethic_advanced_start_independent_21
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.21.a
+        add_monthly_resource_mult = {
+            resource = influence
+            value = -1
+            min = -100
+            max = -10
+        }
+        add_monthly_resource_mult = {
+            resource = unity
+            value = 1
+            min = 200
+            max = 2000
+        }
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.21.b
+        every_owned_colony = {
+            limit = { has_deposit = d_eci_Consortium }
+            add_planet_devastation = 10
+        }
+    }
+}
+#穿透帷幕的流言#
+country_event = {
+    id = ethic_advanced_start_independent.22
+    title = ethic_advanced_start_independent.22.name
+    desc = ethic_advanced_start_independent.22.desc
+    picture = GFX_evt_dark_alley
+
+    is_triggered_only = yes
+
+    trigger = {
+        #【本模组修改 2026-10-26】原为 owner = { ... }，国家作用域没有 owner，会报 Invalid context switch 并让事件永不成立；已展开到 trigger 本体。
+            has_origin = origin_advanced_start_independent
+            any_owned_colony = {
+                has_deposit = d_eci_Warlord_Nations
+            }
+    }
+
+    immediate = {
+        set_country_flag = ethic_advanced_start_independent_22
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.22.a
+        capital_scope = {
+            create_pop_group = {
+                size = 50
+                species = owner_main_species
+            }
+        }
+        add_monthly_resource_mult = {
+            resource = influence
+            value = -1
+            min = -100
+            max = -10
+        }
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.22.b
+        add_monthly_resource_mult = {
+            resource = influence
+            value = -1
+            min = -100
+            max = -10
+        }
+        add_monthly_resource_mult = {
+            resource = society_research
+            value = 1
+            min = 200
+            max = 2000
+        }
+    }
+}
+#末日争端#
+country_event = {
+    id = ethic_advanced_start_independent.23
+    title = ethic_advanced_start_independent.23.name
+    desc = ethic_advanced_start_independent.23.desc
+    picture = GFX_evt_outpost
+
+    is_triggered_only = yes
+
+    trigger = {
+        #【本模组修改 2026-10-26】原为 owner = { ... }，国家作用域没有 owner，会报 Invalid context switch 并让事件永不成立；已展开到 trigger 本体。
+            has_origin = origin_advanced_start_independent
+            any_owned_colony = {
+                has_deposit = d_eci_United_Kingdom
+            }
+    }
+
+    immediate = {
+        set_country_flag = ethic_advanced_start_independent_23
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.23.a
+        add_monthly_resource_mult = {
+            resource = influence
+            value = -1
+            min = -100
+            max = -10
+        }
+        add_monthly_resource_mult = {
+            resource = society_research
+            value = 1
+            min = 200
+            max = 2000
+        }
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.23.b
+        add_monthly_resource_mult = {
+            resource = unity
+            value = -1
+            min = -1000
+            max = -100
+        }
+        add_monthly_resource_mult = {
+            resource = society_research
+            value = 1
+            min = 200
+            max = 2000
+        }
+    }
+}
+#应许之地#
+country_event = {
+    id = ethic_advanced_start_independent.24
+    title = ethic_advanced_start_independent.24.name
+    desc = ethic_advanced_start_independent.24.desc
+    picture = GFX_evt_infiltration_failure
+
+    is_triggered_only = yes
+
+    trigger = {
+        #【本模组修改 2026-10-26】原为 owner = { ... }，国家作用域没有 owner，会报 Invalid context switch 并让事件永不成立；已展开到 trigger 本体。
+            has_origin = origin_advanced_start_independent
+            any_owned_colony = {
+                has_deposit = d_eci_United_States
+            }
+    }
+
+    immediate = {
+        set_country_flag = ethic_advanced_start_independent_24
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.24.a
+        add_monthly_resource_mult = {
+            resource = unity
+            value = -1
+            min = -1000
+            max = -100
+        }
+        add_monthly_resource_mult = {
+            resource = influence
+            value = 1
+            min = 20
+            max = 200
+        }
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.24.b
+        add_monthly_resource_mult = {
+            resource = influence
+            value = -1
+            min = -100
+            max = -10
+        }
+        add_monthly_resource_mult = {
+            resource = unity
+            value = 1
+            min = 200
+            max = 2000
+        }
+    }
+}
+#红色专线#
+country_event = {
+    id = ethic_advanced_start_independent.30
+    title = ethic_advanced_start_independent.30.name
+    desc = ethic_advanced_start_independent.30.desc
+    picture = GFX_evt_cosmic_storms_hold_the_line
+
+    is_triggered_only = yes
+
+    trigger = {
+        #【本模组修改 2026-10-26】原为 owner = { ... }，国家作用域没有 owner，会报 Invalid context switch 并让事件永不成立；已展开到 trigger 本体。
+            has_origin = origin_advanced_start_independent
+            any_owned_colony = {
+                has_deposit = d_eci_Wasteland_Federation
+            }
+    }
+
+    immediate = {
+        set_country_flag = ethic_advanced_start_independent_30
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.30.a
+        add_resource = {
+            food = -10
+            influence = 1
+        }
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.30.b
+        add_resource = {
+            influence = -1
+        }
+    }
+}
+#封存的巨兽#
+country_event = {
+    id = ethic_advanced_start_independent.31
+    title = ethic_advanced_start_independent.31.name
+    desc = ethic_advanced_start_independent.31.desc
+    picture = GFX_evt_bribery
+
+    is_triggered_only = yes
+
+    trigger = {
+        #【本模组修改 2026-10-26】原为 owner = { ... }，国家作用域没有 owner，会报 Invalid context switch 并让事件永不成立；已展开到 trigger 本体。
+            has_origin = origin_advanced_start_independent
+            any_owned_colony = {
+                has_deposit = d_eci_Wasteland_Federation
+            }
+    }
+
+    immediate = {
+        set_country_flag = ethic_advanced_start_independent_31
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.31.a
+        add_monthly_resource_mult = {
+            resource = food
+            value = -1
+            min = -100
+            max = -10
+        }
+        add_monthly_resource_mult = {
+            resource = consumer_goods
+            value = -1
+            min = -50
+            max = -5
+        }
+        add_monthly_resource_mult = {
+            resource = minerals
+            value = 1
+            min = 30
+            max = 300
+        }
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.31.b
+        add_monthly_resource_mult = {
+            resource = influence
+            value = -1
+            min = -100
+            max = -10
+        }
+        add_monthly_resource_mult = {
+            resource = society_research
+            value = 1
+            min = 200
+            max = 2000
+        }
+    }
+}
+#来自深渊的奏鸣曲#
+country_event = {
+    id = ethic_advanced_start_independent.32
+    title = ethic_advanced_start_independent.32.name
+    desc = ethic_advanced_start_independent.32.desc
+    picture = GFX_evt_friendly_infiltration
+
+    is_triggered_only = yes
+
+    trigger = {
+        #【本模组修改 2026-10-26】原为 owner = { ... }，国家作用域没有 owner，会报 Invalid context switch 并让事件永不成立；已展开到 trigger 本体。
+            has_origin = origin_advanced_start_independent
+            any_owned_colony = {
+                has_deposit = d_eci_Wasteland_Federation
+            }
+    }
+
+    immediate = {
+        set_country_flag = ethic_advanced_start_independent_32
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.32.a
+        add_monthly_resource_mult = {
+            resource = energy
+            value = -1
+            min = -1000
+            max = -100
+        }
+        add_monthly_resource_mult = {
+            resource = unity
+            value = 1
+            min = 200
+            max = 2000
+        }
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.32.b
+    }
+}
+#老兵不死#
+country_event = {
+    id = ethic_advanced_start_independent.33
+    title = ethic_advanced_start_independent.33.name
+    desc = ethic_advanced_start_independent.33.desc
+    picture = GFX_evt_cosmic_storms_shroud_storm
+
+    is_triggered_only = yes
+
+    trigger = {
+        #【本模组修改 2026-10-26】原为 owner = { ... }，国家作用域没有 owner，会报 Invalid context switch 并让事件永不成立；已展开到 trigger 本体。
+            has_origin = origin_advanced_start_independent
+            any_owned_colony = {
+                has_deposit = d_eci_Wasteland_Federation
+            }
+    }
+
+    immediate = {
+        set_country_flag = ethic_advanced_start_independent_33
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.33.a
+        add_monthly_resource_mult = {
+            resource = energy
+            value = -1
+            min = -500
+            max = -50
+        }
+        add_monthly_resource_mult = {
+            resource = unity
+            value = 1
+            min = 100
+            max = 1000
+        }
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.33.b
+    }
+}
+#未完成的公式#
+country_event = {
+    id = ethic_advanced_start_independent.34
+    title = ethic_advanced_start_independent.34.name
+    desc = ethic_advanced_start_independent.34.desc
+    picture = GFX_evt_glacial_tomb
+
+    is_triggered_only = yes
+
+    trigger = {
+        #【本模组修改 2026-10-26】原为 owner = { ... }，国家作用域没有 owner，会报 Invalid context switch 并让事件永不成立；已展开到 trigger 本体。
+            has_origin = origin_advanced_start_independent
+            any_owned_colony = {
+                has_deposit = d_eci_Wasteland_Federation
+            }
+    }
+
+    immediate = {
+        set_country_flag = ethic_advanced_start_independent_34
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.34.a
+        add_monthly_resource_mult = {
+            resource = unity
+            value = 1
+            min = 100
+            max = 1000
+        }
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.34.b
+        add_monthly_resource_mult = {
+            resource = physics_research
+            value = 1
+            min = 100
+            max = 1000
+        }
+    }
+}
+#良心疫苗#
+country_event = {
+    id = ethic_advanced_start_independent.40
+    title = ethic_advanced_start_independent.40.name
+    desc = ethic_advanced_start_independent.40.desc
+    picture = GFX_evt_gunrunning
+
+    is_triggered_only = yes
+
+    trigger = {
+        #【本模组修改 2026-10-26】原为 owner = { ... }，国家作用域没有 owner，会报 Invalid context switch 并让事件永不成立；已展开到 trigger 本体。
+            has_origin = origin_advanced_start_independent
+            any_owned_colony = {
+                has_deposit = d_eci_Consortium
+            }
+    }
+
+    immediate = {
+        set_country_flag = ethic_advanced_start_independent_40
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.40.a
+        add_monthly_resource_mult = {
+            resource = influence
+            value = -1
+            min = -100
+            max = -10
+        }
+        add_monthly_resource_mult = {
+            resource = unity
+            value = 1
+            min = 200
+            max = 2000
+        }
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.40.b
+        add_monthly_resource_mult = {
+            resource = unity
+            value = -1
+            min = -1000
+            max = -100
+        }
+        add_monthly_resource_mult = {
+            resource = society_research
+            value = 1
+            min = 200
+            max = 2000
+        }
+    }
+}
+#委员会的迷宫#
+country_event = {
+    id = ethic_advanced_start_independent.41
+    title = ethic_advanced_start_independent.41.name
+    desc = ethic_advanced_start_independent.41.desc
+    picture = GFX_evt_arguing_senate
+
+    is_triggered_only = yes
+
+    trigger = {
+        #【本模组修改 2026-10-26】原为 owner = { ... }，国家作用域没有 owner，会报 Invalid context switch 并让事件永不成立；已展开到 trigger 本体。
+            has_origin = origin_advanced_start_independent
+            any_owned_colony = {
+                has_deposit = d_eci_Consortium
+            }
+    }
+
+    immediate = {
+        set_country_flag = ethic_advanced_start_independent_41
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.41.a
+        add_monthly_resource_mult = {
+            resource = influence
+            value = -1
+            min = -100
+            max = -10
+        }
+        add_monthly_resource_mult = {
+            resource = society_research
+            value = 1
+            min = 200
+            max = 2000
+        }
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.41.b
+        add_monthly_resource_mult = {
+            resource = energy
+            value = -1
+            min = -1000
+            max = -100
+        }
+        add_monthly_resource_mult = {
+            resource = engineering_research
+            value = 1
+            min = 200
+            max = 2000
+        }
+    }
+}
+#电子公民权#
+country_event = {
+    id = ethic_advanced_start_independent.42
+    title = ethic_advanced_start_independent.42.name
+    desc = ethic_advanced_start_independent.42.desc
+    picture = GFX_evt_assembly_fight
+
+    is_triggered_only = yes
+
+    trigger = {
+        #【本模组修改 2026-10-26】原为 owner = { ... }，国家作用域没有 owner，会报 Invalid context switch 并让事件永不成立；已展开到 trigger 本体。
+            has_origin = origin_advanced_start_independent
+            any_owned_colony = {
+                has_deposit = d_eci_Consortium
+            }
+    }
+
+    immediate = {
+        set_country_flag = ethic_advanced_start_independent_42
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.42.a
+        add_monthly_resource_mult = {
+            resource = influence
+            value = -1
+            min = -100
+            max = -10
+        }
+        add_monthly_resource_mult = {
+            resource = unity
+            value = 1
+            min = 200
+            max = 2000
+        }
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.42.b
+        trigger = { has_policy_flag = robots_outlawed }
+        add_monthly_resource_mult = {
+            resource = influence
+            value = -1
+            min = -200
+            max = -20
+        }
+        add_monthly_resource_mult = {
+            resource = society_research
+            value = 1
+            min = 300
+            max = 3000
+        }
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.42.c
+        trigger = { has_policy_flag = ai_full_rights }
+        add_monthly_resource_mult = {
+            resource = unity
+            value = -1
+            min = -100
+            max = -10
+        }
+        add_monthly_resource_mult = {
+            resource = society_research
+            value = 1
+            min = 300
+            max = 3000
+        }
+    }
+}
+#碳排放赎罪券#
+country_event = {
+    id = ethic_advanced_start_independent.43
+    title = ethic_advanced_start_independent.43.name
+    desc = ethic_advanced_start_independent.43.desc
+    picture = GFX_evt_deficit
+
+    is_triggered_only = yes
+
+    trigger = {
+        #【本模组修改 2026-10-26】原为 owner = { ... }，国家作用域没有 owner，会报 Invalid context switch 并让事件永不成立；已展开到 trigger 本体。
+            has_origin = origin_advanced_start_independent
+            any_owned_colony = {
+                has_deposit = d_eci_Consortium
+            }
+    }
+
+    immediate = {
+        set_country_flag = ethic_advanced_start_independent_43
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.43.a
+        add_monthly_resource_mult = {
+            resource = trade
+            value = -1
+            min = -1000
+            max = -100
+        }
+        add_monthly_resource_mult = {
+            resource = influence
+            value = 1
+            min = 20
+            max = 200
+        }
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.43.b
+        add_monthly_resource_mult = {
+            resource = influence
+            value = -1
+            min = -100
+            max = -10
+        }
+        add_monthly_resource_mult = {
+            resource = society_research
+            value = 1
+            min = 200
+            max = 2000
+        }
+    }
+}
+#艺术品#
+country_event = {
+    id = ethic_advanced_start_independent.44
+    title = ethic_advanced_start_independent.44.name
+    desc = ethic_advanced_start_independent.44.desc
+    picture = GFX_evt_astral_rift_interdimensional_circus_2
+
+    is_triggered_only = yes
+
+    trigger = {
+        #【本模组修改 2026-10-26】原为 owner = { ... }，国家作用域没有 owner，会报 Invalid context switch 并让事件永不成立；已展开到 trigger 本体。
+            has_origin = origin_advanced_start_independent
+            any_owned_colony = {
+                has_deposit = d_eci_Consortium
+            }
+    }
+
+    immediate = {
+        set_country_flag = ethic_advanced_start_independent_44
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.44.a
+        add_monthly_resource_mult = {
+            resource = influence
+            value = -1
+            min = -100
+            max = -10
+        }
+        add_monthly_resource_mult = {
+            resource = society_research
+            value = 1
+            min = 200
+            max = 2000
+        }
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.44.b
+        add_monthly_resource_mult = {
+            resource = influence
+            value = -1
+            min = -200
+            max = -20
+        }
+        add_monthly_resource_mult = {
+            resource = unity
+            value = 1
+            min = 400
+            max = 4000
+        }
+    }
+}
+#垃圾桶王国#
+country_event = {
+    id = ethic_advanced_start_independent.50
+    title = ethic_advanced_start_independent.50.name
+    desc = ethic_advanced_start_independent.50.desc
+    picture = GFX_evt_junkheap
+
+    is_triggered_only = yes
+
+    trigger = {
+        #【本模组修改 2026-10-26】原为 owner = { ... }，国家作用域没有 owner，会报 Invalid context switch 并让事件永不成立；已展开到 trigger 本体。
+            has_origin = origin_advanced_start_independent
+            any_owned_colony = {
+                has_deposit = d_eci_Warlord_Nations
+            }
+    }
+
+    immediate = {
+        set_country_flag = ethic_advanced_start_independent_50
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.50.a
+        add_monthly_resource_mult = {
+            resource = influence
+            value = -1
+            min = -100
+            max = -10
+        }
+        add_monthly_resource_mult = {
+            resource = unity
+            value = 1
+            min = 200
+            max = 2000
+        }
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.50.b
+        add_monthly_resource_mult = {
+            resource = influence
+            value = -1
+            min = -100
+            max = -10
+        }
+        add_monthly_resource_mult = {
+            resource = society_research
+            value = 1
+            min = 200
+            max = 2000
+        }
+    }
+}
+#丛林中的考古学家#
+country_event = {
+    id = ethic_advanced_start_independent.51
+    title = ethic_advanced_start_independent.51.name
+    desc = ethic_advanced_start_independent.51.desc
+    picture = GFX_evt_obelisk_tourists
+
+    is_triggered_only = yes
+
+    trigger = {
+        #【本模组修改 2026-10-26】原为 owner = { ... }，国家作用域没有 owner，会报 Invalid context switch 并让事件永不成立；已展开到 trigger 本体。
+            has_origin = origin_advanced_start_independent
+            any_owned_colony = {
+                has_deposit = d_eci_Warlord_Nations
+            }
+    }
+
+    immediate = {
+        set_country_flag = ethic_advanced_start_independent_51
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.51.a
+        add_monthly_resource_mult = {
+            resource = unity
+            value = 1
+            min = 100
+            max = 1000
+        }
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.51.b
+        add_monthly_resource_mult = {
+            resource = society_research
+            value = 1
+            min = 100
+            max = 1000
+        }
+    }
+}
+#“神”的降临#
+country_event = {
+    id = ethic_advanced_start_independent.52
+    title = ethic_advanced_start_independent.52.name
+    desc = ethic_advanced_start_independent.52.desc
+    picture = GFX_evt_atmospheric_entry
+
+    is_triggered_only = yes
+
+    trigger = {
+        #【本模组修改 2026-10-26】原为 owner = { ... }，国家作用域没有 owner，会报 Invalid context switch 并让事件永不成立；已展开到 trigger 本体。
+            has_origin = origin_advanced_start_independent
+            any_owned_colony = {
+                has_deposit = d_eci_Warlord_Nations
+            }
+    }
+
+    immediate = {
+        set_country_flag = ethic_advanced_start_independent_52
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.52.a
+        add_monthly_resource_mult = {
+            resource = influence
+            value = 1
+            min = 5
+            max = 10
+        }
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.52.b
+        add_monthly_resource_mult = {
+            resource = society_research
+            value = 1
+            min = 100
+            max = 1000
+        }
+    }
+}
+#甚至不是为了钱#
+country_event = {
+    id = ethic_advanced_start_independent.53
+    title = ethic_advanced_start_independent.53.name
+    desc = ethic_advanced_start_independent.53.desc
+    picture = GFX_evt_interior_battle
+
+    is_triggered_only = yes
+
+    trigger = {
+        #【本模组修改 2026-10-26】原为 owner = { ... }，国家作用域没有 owner，会报 Invalid context switch 并让事件永不成立；已展开到 trigger 本体。
+            has_origin = origin_advanced_start_independent
+            any_owned_colony = {
+                has_deposit = d_eci_Warlord_Nations
+            }
+    }
+
+    immediate = {
+        set_country_flag = ethic_advanced_start_independent_53
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.53.a
+        add_monthly_resource_mult = {
+            resource = energy
+            value = -1
+            min = -500
+            max = -50
+        }
+        add_monthly_resource_mult = {
+            resource = unity
+            value = 1
+            min = 100
+            max = 1000
+        }
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.53.b
+        add_monthly_resource_mult = {
+            resource = influence
+            value = -1
+            min = -50
+            max = -5
+        }
+        add_monthly_resource_mult = {
+            resource = society_research
+            value = 1
+            min = 100
+            max = 1000
+        }
+    }
+}
+#雷区球赛#
+country_event = {
+    id = ethic_advanced_start_independent.54
+    title = ethic_advanced_start_independent.54.name
+    desc = ethic_advanced_start_independent.54.desc
+    picture = GFX_evt_gladiators
+
+    is_triggered_only = yes
+
+    trigger = {
+        #【本模组修改 2026-10-26】原为 owner = { ... }，国家作用域没有 owner，会报 Invalid context switch 并让事件永不成立；已展开到 trigger 本体。
+            has_origin = origin_advanced_start_independent
+            any_owned_colony = {
+                has_deposit = d_eci_Warlord_Nations
+            }
+    }
+
+    immediate = {
+        set_country_flag = ethic_advanced_start_independent_54
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.54.a
+        add_monthly_resource_mult = {
+            resource = society_research
+            value = 1
+            min = 100
+            max = 1000
+        }
+    }
+}
+#失效的心脏#
+country_event = {
+    id = ethic_advanced_start_independent.60
+    title = ethic_advanced_start_independent.60.name
+    desc = ethic_advanced_start_independent.60.desc
+    picture = GFX_evt_emergency_workers
+
+    is_triggered_only = yes
+
+    trigger = {
+        #【本模组修改 2026-10-26】原为 owner = { ... }，国家作用域没有 owner，会报 Invalid context switch 并让事件永不成立；已展开到 trigger 本体。
+            has_origin = origin_advanced_start_independent
+            any_owned_colony = {
+                has_deposit = d_eci_United_States
+            }
+    }
+
+    immediate = {
+        set_country_flag = ethic_advanced_start_independent_60
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.60.a
+        add_monthly_resource_mult = {
+            resource = trade
+            value = -1
+            min = -1000
+            max = -100
+        }
+        add_monthly_resource_mult = {
+            resource = influence
+            value = 1
+            min = 20
+            max = 200
+        }
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.60.b
+        add_monthly_resource_mult = {
+            resource = society_research
+            value = 1
+            min = 100
+            max = 1000
+        }
+    }
+}
+#非自愿的物资再分配#
+country_event = {
+    id = ethic_advanced_start_independent.61
+    title = ethic_advanced_start_independent.61.name
+    desc = ethic_advanced_start_independent.61.desc
+    picture = GFX_evt_sentry_guns
+
+    is_triggered_only = yes
+
+    trigger = {
+        #【本模组修改 2026-10-26】原为 owner = { ... }，国家作用域没有 owner，会报 Invalid context switch 并让事件永不成立；已展开到 trigger 本体。
+            has_origin = origin_advanced_start_independent
+            any_owned_colony = {
+                has_deposit = d_eci_United_States
+            }
+    }
+
+    immediate = {
+        set_country_flag = ethic_advanced_start_independent_61
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.61.a
+        add_monthly_resource_mult = {
+            resource = influence
+            value = -1
+            min = -100
+            max = -10
+        }
+        add_monthly_resource_mult = {
+            resource = trade
+            value = 1
+            min = 200
+            max = 2000
+        }
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.61.b
+        add_monthly_resource_mult = {
+            resource = trade
+            value = -1
+            min = -1000
+            max = -100
+        }
+        add_monthly_resource_mult = {
+            resource = society_research
+            value = 1
+            min = 200
+            max = 2000
+        }
+    }
+}
+#占领使馆区#
+country_event = {
+    id = ethic_advanced_start_independent.62
+    title = ethic_advanced_start_independent.62.name
+    desc = ethic_advanced_start_independent.62.desc
+    picture = GFX_evt_conclave
+
+    is_triggered_only = yes
+
+    trigger = {
+        #【本模组修改 2026-10-26】原为 owner = { ... }，国家作用域没有 owner，会报 Invalid context switch 并让事件永不成立；已展开到 trigger 本体。
+            has_origin = origin_advanced_start_independent
+            any_owned_colony = {
+                has_deposit = d_eci_United_States
+            }
+    }
+
+    immediate = {
+        set_country_flag = ethic_advanced_start_independent_62
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.62.a
+        add_monthly_resource_mult = {
+            resource = influence
+            value = -1
+            min = -100
+            max = -10
+        }
+        add_monthly_resource_mult = {
+            resource = unity
+            value = 1
+            min = 200
+            max = 2000
+        }
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.62.b
+        add_monthly_resource_mult = {
+            resource = influence
+            value = -1
+            min = -100
+            max = -10
+        }
+        add_monthly_resource_mult = {
+            resource = society_research
+            value = 1
+            min = 200
+            max = 2000
+        }
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.62.c
+        trigger = {
+            any_owned_leader = {
+                is_ruler = yes
+                has_total_skill > 3
+            }
+        }
+        capital_scope = {
+            create_pop_group = {
+                size = 20
+                species = owner_main_species
+            }
+        }
+    }
+}
+#基因专利流氓#
+country_event = {
+    id = ethic_advanced_start_independent.63
+    title = ethic_advanced_start_independent.63.name
+    desc = ethic_advanced_start_independent.63.desc
+    picture = GFX_evt_smear_campaign
+
+    is_triggered_only = yes
+
+    trigger = {
+        #【本模组修改 2026-10-26】原为 owner = { ... }，国家作用域没有 owner，会报 Invalid context switch 并让事件永不成立；已展开到 trigger 本体。
+            has_origin = origin_advanced_start_independent
+            any_owned_colony = {
+                has_deposit = d_eci_United_States
+            }
+    }
+
+    immediate = {
+        set_country_flag = ethic_advanced_start_independent_63
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.63.a
+        add_monthly_resource_mult = {
+            resource = influence
+            value = -1
+            min = -200
+            max = -20
+        }
+        add_monthly_resource_mult = {
+            resource = unity
+            value = 1
+            min = 300
+            max = 3000
+        }
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.63.b
+        add_monthly_resource_mult = {
+            resource = trade
+            value = -1
+            min = -2000
+            max = -200
+        }
+        add_monthly_resource_mult = {
+            resource = society_research
+            value = 1
+            min = 300
+            max = 3000
+        }
+    }
+}
+#算法止损#
+country_event = {
+    id = ethic_advanced_start_independent.64
+    title = ethic_advanced_start_independent.64.name
+    desc = ethic_advanced_start_independent.64.desc
+    picture = GFX_evt_astral_rift_advisor_evil
+
+    is_triggered_only = yes
+
+    trigger = {
+        #【本模组修改 2026-10-26】原为 owner = { ... }，国家作用域没有 owner，会报 Invalid context switch 并让事件永不成立；已展开到 trigger 本体。
+            has_origin = origin_advanced_start_independent
+            any_owned_colony = {
+                has_deposit = d_eci_United_States
+            }
+    }
+
+    immediate = {
+        set_country_flag = ethic_advanced_start_independent_64
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.64.a
+        add_monthly_resource_mult = {
+            resource = influence
+            value = -1
+            min = -100
+            max = -10
+        }
+        add_monthly_resource_mult = {
+            resource = unity
+            value = 1
+            min = 200
+            max = 2000
+        }
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.64.b
+        add_monthly_resource_mult = {
+            resource = trade
+            value = -1
+            min = -1000
+            max = -100
+        }
+        add_monthly_resource_mult = {
+            resource = society_research
+            value = 1
+            min = 200
+            max = 2000
+        }
+    }
+}
+#血统论证#
+country_event = {
+    id = ethic_advanced_start_independent.70
+    title = ethic_advanced_start_independent.70.name
+    desc = ethic_advanced_start_independent.70.desc
+    picture = GFX_evt_legendary_leader
+
+    is_triggered_only = yes
+
+    trigger = {
+        #【本模组修改 2026-10-26】原为 owner = { ... }，国家作用域没有 owner，会报 Invalid context switch 并让事件永不成立；已展开到 trigger 本体。
+            has_origin = origin_advanced_start_independent
+            any_owned_colony = {
+                has_deposit = d_eci_United_Kingdom
+            }
+    }
+
+    immediate = {
+        set_country_flag = ethic_advanced_start_independent_70
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.70.a
+        add_monthly_resource_mult = {
+            resource = unity
+            value = -1
+            min = -1000
+            max = -100
+        }
+        add_monthly_resource_mult = {
+            resource = influence
+            value = 1
+            min = 20
+            max = 200
+        }
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.70.b
+        add_monthly_resource_mult = {
+            resource = influence
+            value = -1
+            min = -100
+            max = -10
+        }
+        add_monthly_resource_mult = {
+            resource = unity
+            value = 1
+            min = 200
+            max = 2000
+        }
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.70.c
+        trigger = { is_imperial_authority = yes }
+        add_monthly_resource_mult = {
+            resource = influence
+            value = -1
+            min = -400
+            max = -40
+        }
+        add_monthly_resource_mult = {
+            resource = unity
+            value = 1
+            min = 200
+            max = 2000
+        }
+        add_monthly_resource_mult = {
+            resource = society_research
+            value = 1
+            min = 200
+            max = 2000
+        }
+    }
+}
+#最后的骑士#
+country_event = {
+    id = ethic_advanced_start_independent.71
+    title = ethic_advanced_start_independent.71.name
+    desc = ethic_advanced_start_independent.71.desc
+    picture = GFX_evt_observation
+
+    is_triggered_only = yes
+
+    trigger = {
+        #【本模组修改 2026-10-26】原为 owner = { ... }，国家作用域没有 owner，会报 Invalid context switch 并让事件永不成立；已展开到 trigger 本体。
+            has_origin = origin_advanced_start_independent
+            any_owned_colony = {
+                has_deposit = d_eci_United_Kingdom
+            }
+    }
+
+    immediate = {
+        set_country_flag = ethic_advanced_start_independent_71
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.71.a
+        capital_scope = {
+            create_pop_group = {
+                size = 1
+                species = owner_main_species
+            }
+        }
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.71.b
+        add_resource = { society_research = 1 }
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.71.c
+        trigger = { is_imperial_authority = yes }
+        add_resource = { consumer_goods = -1 }
+        add_resource = { influence = 5 }
+    }
+}
+#虚荣的加急定单#
+country_event = {
+    id = ethic_advanced_start_independent.72
+    title = ethic_advanced_start_independent.72.name
+    desc = ethic_advanced_start_independent.72.desc
+    picture = GFX_evt_knights
+
+    is_triggered_only = yes
+
+    trigger = {
+        #【本模组修改 2026-10-26】原为 owner = { ... }，国家作用域没有 owner，会报 Invalid context switch 并让事件永不成立；已展开到 trigger 本体。
+            has_origin = origin_advanced_start_independent
+            any_owned_colony = {
+                has_deposit = d_eci_United_Kingdom
+            }
+    }
+
+    immediate = {
+        set_country_flag = ethic_advanced_start_independent_72
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.72.a
+        add_monthly_resource_mult = {
+            resource = minerals
+            value = -1
+            min = -100
+            max = -10
+        }
+        add_monthly_resource_mult = {
+            resource = trade
+            value = 1
+            min = 20
+            max = 200
+        }
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.72.b
+        add_monthly_resource_mult = {
+            resource = influence
+            value = -1
+            min = -100
+            max = -10
+        }
+        add_monthly_resource_mult = {
+            resource = society_research
+            value = 1
+            min = 200
+            max = 2000
+        }
+    }
+}
+#最后的体面#
+country_event = {
+    id = ethic_advanced_start_independent.73
+    title = ethic_advanced_start_independent.73.name
+    desc = ethic_advanced_start_independent.73.desc
+    picture = GFX_evt_enlightenment_failure
+
+    is_triggered_only = yes
+
+    trigger = {
+        #【本模组修改 2026-10-26】原为 owner = { ... }，国家作用域没有 owner，会报 Invalid context switch 并让事件永不成立；已展开到 trigger 本体。
+            has_origin = origin_advanced_start_independent
+            any_owned_colony = {
+                has_deposit = d_eci_United_Kingdom
+            }
+    }
+
+    immediate = {
+        set_country_flag = ethic_advanced_start_independent_73
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.73.a
+        add_monthly_resource_mult = {
+            resource = minerals
+            value = -1
+            min = -1000
+            max = -100
+        }
+        add_monthly_resource_mult = {
+            resource = minor_artifacts
+            value = 1
+            min = 10
+            max = 100
+        }
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.73.b
+        trigger = { has_policy_flag = ai_full_rights }
+        add_monthly_resource_mult = {
+            resource = influence
+            value = -1
+            min = -50
+            max = -5
+        }
+        add_monthly_resource_mult = {
+            resource = unity
+            value = 1
+            min = 200
+            max = 2000
+        }
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.73.c
+        trigger = { has_valid_civic = civic_liberator }
+        add_monthly_resource_mult = {
+            resource = influence
+            value = -2
+            min = -200
+            max = -20
+        }
+        capital_scope = {
+            create_pop_group = {
+                size = 100
+                species = owner_main_species
+            }
+        }
+    }
+}
+#泥泞中的“荣光”#
+country_event = {
+    id = ethic_advanced_start_independent.74
+    title = ethic_advanced_start_independent.74.name
+    desc = ethic_advanced_start_independent.74.desc
+    picture = GFX_evt_derelict_interior
+
+    is_triggered_only = yes
+
+    trigger = {
+        #【本模组修改 2026-10-26】原为 owner = { ... }，国家作用域没有 owner，会报 Invalid context switch 并让事件永不成立；已展开到 trigger 本体。
+            has_origin = origin_advanced_start_independent
+            any_owned_colony = {
+                has_deposit = d_eci_United_Kingdom
+            }
+    }
+
+    immediate = {
+        set_country_flag = ethic_advanced_start_independent_74
+    }
+
+    option = {
+        name = ethic_advanced_start_independent.74.a
+        add_monthly_resource_mult = {
+            resource = society_research
+            value = 1
+            min = 50
+            max = 500
+        }
+    }
+}
+
+# 异星歧途
+namespace = ethic_true_yuht_start
+colony_event = {
+    id = ethic_true_yuht_start.0
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        if = {
+            limit = { owner = { has_origin = origin_true_yuht } }
+            create_fleet = {
+                set_take_point = yes
+                effect = {
+                    set_owner = root.owner
+                    while = {
+                        count = 17
+                        create_ship = {
+                            name = random
+                            random_existing_design = corvette
+                        }
+                    }
+                    set_location = root.owner.capital_star
+                }
+            }
+        }
+    }
+}
+
+# 回到未来
+namespace = ethic_thirteen_monkeys
+event = {
+    id = ethic_thirteen_monkeys.0
+    hide_window = yes
+    is_triggered_only = yes
+
+    immediate = {
+        every_country = {
+            limit = { has_origin = origin_thirteen_monkeys }
+            if = {
+                limit = {
+                    NOT = { has_modifier = time_syndrome_country }
+                }
+                add_modifier = { modifier = time_syndrome_country years = 10 }
+                while = {
+                    count = 10
+                    add_random_research_option = {
+                        add_progress = 0.6
+                        ignore_prereqs = yes
+                        ignore_rare = no
+                        area = engineering
+                        tier = 1
+                        fail_effects = {
+                            add_random_research_option = {
+                                add_progress = 0.6
+                                ignore_prereqs = yes
+                                ignore_rare = no
+                                area = engineering
+                                tier = 2
+                                fail_effects = {
+                                    add_random_research_option = {
+                                        add_progress = 0.6
+                                        ignore_prereqs = yes
+                                        ignore_rare = no
+                                        area = engineering
+                                        tier = 3
+                                        fail_effects = {
+                                            add_random_research_option = {
+                                                add_progress = 0.6
+                                                ignore_prereqs = yes
+                                                ignore_rare = no
+                                                area = engineering
+                                                tier = 4
+                                                fail_effects = {
+                                                    add_random_research_option = {
+                                                        add_progress = 0.6
+                                                        ignore_prereqs = yes
+                                                        ignore_rare = no
+                                                        area = engineering
+                                                        tier = 5
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    add_random_research_option = {
+                        add_progress = 0.6
+                        ignore_prereqs = yes
+                        ignore_rare = no
+                        area = physics
+                        tier = 1
+                        fail_effects = {
+                            add_random_research_option = {
+                                add_progress = 0.6
+                                ignore_prereqs = yes
+                                ignore_rare = no
+                                area = physics
+                                tier = 2
+                                fail_effects = {
+                                    add_random_research_option = {
+                                        add_progress = 0.6
+                                        ignore_prereqs = yes
+                                        ignore_rare = no
+                                        area = physics
+                                        tier = 3
+                                        fail_effects = {
+                                            add_random_research_option = {
+                                                add_progress = 0.6
+                                                ignore_prereqs = yes
+                                                ignore_rare = no
+                                                area = physics
+                                                tier = 4
+                                                fail_effects = {
+                                                    add_random_research_option = {
+                                                        add_progress = 0.6
+                                                        ignore_prereqs = yes
+                                                        ignore_rare = no
+                                                        area = physics
+                                                        tier = 5
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    add_random_research_option = {
+                        add_progress = 0.6
+                        ignore_prereqs = yes
+                        ignore_rare = no
+                        area = society
+                        tier = 1
+                        fail_effects = {
+                            add_random_research_option = {
+                                add_progress = 0.6
+                                ignore_prereqs = yes
+                                ignore_rare = no
+                                area = society
+                                tier = 2
+                                fail_effects = {
+                                    add_random_research_option = {
+                                        add_progress = 0.6
+                                        ignore_prereqs = yes
+                                        ignore_rare = no
+                                        area = society
+                                        tier = 3
+                                        fail_effects = {
+                                            add_random_research_option = {
+                                                add_progress = 0.6
+                                                ignore_prereqs = yes
+                                                ignore_rare = no
+                                                area = society
+                                                tier = 4
+                                                fail_effects = {
+                                                    add_random_research_option = {
+                                                        add_progress = 0.6
+                                                        ignore_prereqs = yes
+                                                        ignore_rare = no
+                                                        area = society
+                                                        tier = 5
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            every_owned_colony = {
+                if = {
+                    limit = {
+                        NOT = { has_modifier = time_syndrome }
+                    }
+                    add_modifier = { modifier = time_syndrome years = 10 }
+                    create_pop_group = {
+                        species = owner_main_species
+                        ethos = random
+                        size = 1000
+                    }
+                }
+            }
+        }
+    }
+}
+country_event = {
+    id = ethic_thirteen_monkeys.1
+    hide_window = yes
+    is_triggered_only = yes
+
+    trigger = {
+        has_origin = origin_thirteen_monkeys
+        any_owned_colony = { has_modifier = time_syndrome }
+    }
+
+    immediate = {
+        every_owned_colony = {
+            limit = { has_modifier = time_syndrome }
+            random_owned_pop_group = {
+                kill_single_pop = yes
+            }
+        }
+    }
+}
+
+# 星空铁幕
+namespace = eci_origin_galaxy_iron_curtain
+country_event = {
+    id = eci_origin_galaxy_iron_curtain.0
+    hide_window = yes
+
+    is_triggered_only = yes
+
+    trigger = {
+        owner = { has_origin = origin_galaxy_iron_curtain }
+    }
+
+    immediate = {
+        set_country_type = primitive
+        remove_pre_ftl_flags = yes
+        set_pre_ftl_age = atomic_age
+        set_country_flag = atomic_age
+        set_country_flag = recently_advanced
+        # 【bug 修复】原版 primitive 国家没有任何太空资产。若保留星港或舰队，别国舰船一进星系
+        # 就会“发现”本国并开启第一次接触站点；而 primitive 在 vanilla 的
+        # set_first_contact_starting_stage 里没有对应 path，站点拿不到阶段，
+        # 会卡在第一步反复触发 first_contact.1（第一次接触无限循环）。
+        # 星港按原版 make_system_ownerless_effect 的写法销毁（见 common/scripted_effects/nomads_effects.txt）。
+        every_owned_starbase = { ship = { destroy_fleet = this } }
+        every_owned_fleet = { delete_fleet = this }
+
+        capital_scope = {
+            remove_all_buildings = yes
+            add_building = building_primitive_capital
+            add_building = building_commercial_zone
+            add_building = building_luxury_residence
+            add_building = building_luxury_residence
+            add_building = building_luxury_residence
+            add_building = building_luxury_residence
+            add_deposit = d_decrepit_dwellings
+            add_deposit = d_failing_infrastructure
+        }
+        add_modifier = { modifier = patent_protection years = 99 }
+        add_modifier = { modifier = energy_revolution years = 99 }
+        add_modifier = { modifier = agriculturala_monopoly years = 99 }
+        add_modifier = { modifier = mineral_finance years = 99 }
+        add_modifier = { modifier = consumer_oligarch years = 99 }
+        add_modifier = { modifier = steel_tycoon years = 99 }
+    }
+}
+country_event = {
+    id = eci_origin_galaxy_iron_curtain.1
+    title = eci_origin_galaxy_iron_curtain.1.name
+    desc = eci_origin_galaxy_iron_curtain.1.desc
+    picture = GFX_evt_burning_city
+
+    is_triggered_only = yes
+
+    trigger = {
+        owner = {
+            has_origin = origin_galaxy_iron_curtain
+            is_authoritarian = no
+            NOT = { has_country_flag = not_capitalism }
+        }
+    }
+
+    immediate = {
+        set_country_flag = not_capitalism
+    }
+
+    option = {
+        name = eci_origin_galaxy_iron_curtain.1.a
+        every_owned_colony = { add_planet_devastation = 15 }
+        add_research_option = tech_planetary_government
+        remove_modifier = energy_revolution
+        remove_modifier = agriculturala_monopoly
+        remove_modifier = mineral_finance
+    }
+
+    option = {
+        name = eci_origin_galaxy_iron_curtain.1.b
+        every_owned_colony = { add_planet_devastation = 50 }
+        shift_ethic = ethic_fanatic_egalitarian
+        add_research_option = tech_planetary_government
+        remove_modifier = patent_protection
+        remove_modifier = energy_revolution
+        remove_modifier = agriculturala_monopoly
+        remove_modifier = mineral_finance
+        remove_modifier = consumer_oligarch
+        remove_modifier = steel_tycoon
+        hidden_effect = {
+            if = {
+                limit = { is_direct_democracy = yes }
+                force_add_civic = civic_debug
+                force_remove_civic = civic_debug
+            }
+        }
+    }
+
+    option = {
+        name = eci_origin_galaxy_iron_curtain.1.c
+        every_owned_colony = { add_planet_devastation = 5 }
+        shift_ethic = ethic_fanatic_authoritarian
+        add_research_option = tech_planetary_government
+        hidden_effect = {
+            every_owned_pop_group = {
+                random_list = {
+                    9 = { }
+                    1 = {
+                        kill_single_pop = yes
+                    }
+                }
+            }
+        }
+    }
+}
+country_event = {
+    id = eci_origin_galaxy_iron_curtain.2
+    title = eci_origin_galaxy_iron_curtain.2.name
+    desc = eci_origin_galaxy_iron_curtain.2.desc
+    picture = GFX_evt_early_space_age
+
+    is_triggered_only = yes
+
+    trigger = {
+        owner = {
+            has_origin = origin_galaxy_iron_curtain
+            has_technology = tech_planetary_government
+            OR = {
+                has_technology = tech_warp_drive_1
+                has_technology = tech_hyper_drive_1
+            }
+        }
+    }
+
+    immediate = {
+        set_country_type = default
+        remove_pre_ftl_flags = yes
+        remove_country_flag = recently_advanced
+        capital_scope = {
+            remove_building = building_primitive_capital
+            add_building = building_capital
+            solar_system = {
+                create_starbase = {
+                    size = starbase_outpost
+                    owner = root.owner
+                }
+            }
+        }
+        set_origin = origin_default
+        remove_modifier = patent_protection
+        if = {
+            limit = { is_egalitarian = yes }
+            remove_modifier = energy_revolution
+            remove_modifier = agriculturala_monopoly
+            remove_modifier = mineral_finance
+            remove_modifier = consumer_oligarch
+            remove_modifier = steel_tycoon
+        }
+        if = {
+            limit = { is_direct_democracy = yes }
+            force_add_civic = civic_debug
+            force_remove_civic = civic_debug
+        }
+    }
+
+    option = {
+        name = eci_origin_galaxy_iron_curtain.2.a
+        add_modifier = { modifier = look_into_the_future years = 15 }
+    }
+}
+
+# 赡养上帝
+namespace = taking_care_of_god
+country_event = {
+    id = taking_care_of_god.0
+    title = taking_care_of_god.0.name
+    desc = taking_care_of_god.0.desc
+    picture = GFX_evt_acquire_asset
+    is_triggered_only = yes
+    trigger = { has_origin = origin_taking_care_of_god }
+    immediate = {
+        set_country_type = eci_primitive
+        start_situation = { type = taking_care_of_god }
+        # 【bug 修复】同 origin_galaxy_iron_curtain：原版 primitive / 本模组 eci_primitive 国家都不应拥有太空资产。
+        # 若保留星港或舰队，别国舰船一进星系就会“发现”本国并开启第一次接触站点；而这两种国家类型
+        # 在 vanilla 的 set_first_contact_starting_stage 里都没有对应 path，站点拿不到阶段，
+        # 会卡在第一步反复触发 first_contact.1（第一次接触无限循环）。
+        # 星港按原版 make_system_ownerless_effect 的写法销毁（见 common/scripted_effects/nomads_effects.txt）。
+        every_owned_starbase = { ship = { destroy_fleet = this } }
+        every_owned_fleet = { delete_fleet = this }
+        if = {
+            limit = { is_ai = no }
+            give_physics_research_option_tier_5_effect = yes
+            give_engineering_research_option_tier_5_effect = yes
+            give_society_research_option_tier_5_effect = yes
+        }
+        else_if = {
+            limit = { is_ai = yes }
+            add_modifier = { modifier = red_dawn_database_boot days = -1 }
+            while = {
+                count = 15
+                add_random_research_option = {
+                    add_progress = 0.6
+                    ignore_prereqs = yes
+                    area = engineering
+                    tier = 1
+                    fail_effects = {
+                        add_random_research_option = {
+                            add_progress = 0.6
+                            ignore_prereqs = yes
+                            area = engineering
+                            tier = 2
+                            fail_effects = {
+                                add_random_research_option = {
+                                    add_progress = 0.6
+                                    ignore_prereqs = yes
+                                    area = engineering
+                                    tier = 3
+                                    fail_effects = {
+                                        add_random_research_option = {
+                                            add_progress = 0.6
+                                            ignore_prereqs = yes
+                                            area = engineering
+                                            tier = 4
+                                            fail_effects = {
+                                                add_random_research_option = {
+                                                    add_progress = 0.6
+                                                    ignore_prereqs = yes
+                                                    area = engineering
+                                                    tier = 5
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                add_random_research_option = {
+                    add_progress = 0.6
+                    ignore_prereqs = yes
+                    area = physics
+                    tier = 1
+                    fail_effects = {
+                        add_random_research_option = {
+                            add_progress = 0.6
+                            ignore_prereqs = yes
+                            area = physics
+                            tier = 2
+                            fail_effects = {
+                                add_random_research_option = {
+                                    add_progress = 0.6
+                                    ignore_prereqs = yes
+                                    area = physics
+                                    tier = 3
+                                    fail_effects = {
+                                        add_random_research_option = {
+                                            add_progress = 0.6
+                                            ignore_prereqs = yes
+                                            area = physics
+                                            tier = 4
+                                            fail_effects = {
+                                                add_random_research_option = {
+                                                    add_progress = 0.6
+                                                    ignore_prereqs = yes
+                                                    area = physics
+                                                    tier = 5
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                add_random_research_option = {
+                    add_progress = 0.6
+                    ignore_prereqs = yes
+                    area = society
+                    tier = 1
+                    fail_effects = {
+                        add_random_research_option = {
+                            add_progress = 0.6
+                            ignore_prereqs = yes
+                            area = society
+                            tier = 2
+                            fail_effects = {
+                                add_random_research_option = {
+                                    add_progress = 0.6
+                                    ignore_prereqs = yes
+                                    area = society
+                                    tier = 3
+                                    fail_effects = {
+                                        add_random_research_option = {
+                                            add_progress = 0.6
+                                            ignore_prereqs = yes
+                                            area = society
+                                            tier = 4
+                                            fail_effects = {
+                                                add_random_research_option = {
+                                                    add_progress = 0.6
+                                                    ignore_prereqs = yes
+                                                    area = society
+                                                    tier = 5
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    option = {
+        name = "taking_care_of_god.0.a"
+    }
+}
+situation_event = {
+    id = taking_care_of_god.1
+    title = taking_care_of_god.1.name
+    desc = taking_care_of_god.1.desc
+    picture = GFX_evt_aggressive_flora
+    is_triggered_only = yes
+    immediate = {
+        owner = {
+            capital_scope = {
+                add_modifier = { modifier = cost_of_freedom_12_b days = 1800 }
+            }
+        }
+    }
+    option = {
+        name = "taking_care_of_god.1.a"
+    }
+    option = {
+        name = "taking_care_of_god.1.b"
+        hidden_effect = { owner = { set_country_flag = ethic_raising_the_elderly } }
+    }
+}
+situation_event = {
+    id = taking_care_of_god.2
+    title = taking_care_of_god.2.name
+    desc = taking_care_of_god.2.desc
+    picture = GFX_evt_necrophage
+    is_triggered_only = yes
+    immediate = {
+        owner = {
+            capital_scope = {
+                add_modifier = { modifier = broken_shackles_homeworld_found_08 days = 1800 }
+            }
+        }
+    }
+    option = {
+        name = "taking_care_of_god.2.a"
+    }
+    option = {
+        name = "taking_care_of_god.2.b"
+        hidden_effect = { owner = { set_country_flag = ethic_raising_the_elderly } }
+    }
+}
+situation_event = {
+    id = taking_care_of_god.3
+    title = taking_care_of_god.3.name
+    desc = taking_care_of_god.3.desc
+    picture = GFX_evt_shroudwalker_teachers
+    is_triggered_only = yes
+    immediate = {
+        owner = {
+            give_technology = { message = no tech = tech_planetary_government message = no }
+            give_technology = { message = no tech = tech_holo_entertainment message = no }
+        }
+    }
+    option = {
+        name = "taking_care_of_god.3.a"
+    }
+    option = {
+        name = "taking_care_of_god.3.b"
+        hidden_effect = { owner = { set_country_flag = ethic_economic_problem } }
+    }
+}
+situation_event = {
+    id = taking_care_of_god.4
+    title = taking_care_of_god.4.name
+    desc = taking_care_of_god.4.desc
+    picture = GFX_evt_early_space_age
+    is_triggered_only = yes
+    immediate = {
+        owner = {
+            give_technology = { message = no tech = tech_sublight_drive message = no }
+            give_technology = { message = no tech = tech_space_construction message = no }
+            give_technology = { message = no tech = tech_ship_armor_1 message = no }
+            give_technology = { message = no tech = tech_starbase_2 message = no }
+            create_fleet = {
+                name = "NAME_Space_Station"
+                effect = {
+                    set_owner = root.owner
+                    create_ship = {
+                        name = "NAME_ISS_II"
+                        design = "NAME_Space_Station"
+                    }
+                    set_location = root.owner.capital_scope
+                }
+            }
+            create_fleet = {
+                effect = {
+                    set_owner = prev
+
+                    create_ship = {
+                        name = random
+                        random_existing_design = science
+                    }
+
+                    # 【本模组修改】刚给完科技 / 刚 set_country_type = default 的同一天，科研船/工程船的设计可能还没生成，create_ship 会失败并留下一个 0 船舰队；下面先判舰队里是否真的有船：
+                    # 有船才设置姿态/位置/领袖；没船就把这个空舰队删掉，避免后续对空舰队做操作（原效果保留，未删改）。
+                    if = {
+                        limit = { is_ship_class = shipclass_science_ship }
+                        set_fleet_stance = evasive
+                        set_location = prev.capital_scope.star
+
+                        owner = {
+                            create_leader = {
+                                class = scientist
+                                sub_type = survey
+                                name = random
+                                species = owner_main_species
+                            }
+                        }
+                        set_leader = last_created_leader
+                    }
+                    else = {
+                        delete_fleet = this
+                    }
+                }
+            }
+            # 【bug 修复】stage 5 已经建起轨道站与科研船；只要还是 eci_primitive，
+            # 别国发现这些资产后建立的第一次接触站点就没有可走的 path，会卡死循环
+            # （见 taking_care_of_god.0 的说明）。本阶段文本已写明“准备好探索宇宙”，
+            # 提前切回 default，让站点按 default_stage_1 正常推进；.5 里的同名切换保留不动。
+            set_country_type = default
+        }
+    }
+    option = {
+        name = "taking_care_of_god.4.a"
+    }
+}
+situation_event = {
+    id = taking_care_of_god.5
+    title = taking_care_of_god.5.name
+    desc = taking_care_of_god.5.desc
+    picture = GFX_evt_ship_travel
+    is_triggered_only = yes
+    immediate = {
+        owner = {
+            set_country_type = default
+            give_technology = { message = no tech = tech_space_exploration message = no }
+            give_technology = { message = no tech = tech_colonization_1 message = no }
+            give_technology = { message = no tech = tech_assault_armies message = no }
+            capital_scope = {
+                solar_system = {
+                    create_starbase = {
+                        size = starbase_outpost
+                        owner = root.owner
+                    }
+                }
+            }
+            create_fleet = {
+                effect = {
+                    set_owner = prev
+
+                    create_ship = {
+                        name = random
+                        random_existing_design = science
+                    }
+
+                    # 【本模组修改】刚给完科技 / 刚 set_country_type = default 的同一天，科研船/工程船的设计可能还没生成，create_ship 会失败并留下一个 0 船舰队；下面先判舰队里是否真的有船：
+                    # 有船才设置姿态/位置/领袖；没船就把这个空舰队删掉，避免后续对空舰队做操作（原效果保留，未删改）。
+                    if = {
+                        limit = { is_ship_class = shipclass_science_ship }
+                        set_fleet_stance = evasive
+                        #set_location = prev.capital_star
+                        set_location = prev.capital_scope.star
+
+                        owner = {
+                            create_leader = {
+                                class = scientist
+                                sub_type = survey
+                                name = random
+                                species = owner_main_species
+                            }
+                        }
+                        set_leader = last_created_leader
+                    }
+                    else = {
+                        delete_fleet = this
+                    }
+                }
+            }
+            create_fleet = {
+                effect = {
+                    set_owner = prev
+
+                    create_ship = {
+                        name = random
+                        random_existing_design = constructor
+                    }
+
+                    # 【本模组修改】同上：没有工程船设计时 create_ship 会失败，避免留下 0 船舰队。
+                    if = {
+                        limit = { is_ship_class = shipclass_constructor }
+                        set_fleet_stance = evasive
+                        set_location = prev.capital_star
+                    }
+                    else = {
+                        delete_fleet = this
+                    }
+                }
+            }
+        }
+    }
+    option = {
+        name = "taking_care_of_god.5.a"
+    }
+}
+country_event = {
+    id = taking_care_of_god.100
+    is_triggered_only = yes
+    title = taking_care_of_god.100.name
+    desc = taking_care_of_god.100.desc
+    picture = GFX_evt_overt_indoctrination
+
+    trigger = { NOT = { has_country_flag = taking_care_of_god_end } }
+
+    immediate = {
+        owner = {
+            set_country_flag = taking_care_of_god_end
+            give_technology = { message = no tech = tech_warp_drive_1 message = no }
+            give_technology = { message = no tech = tech_shields_1 message = no }
+            every_owned_colony = {
+                every_owned_pop_group = {
+                    limit = {
+                        has_trait = trait_fallen_god
+                    }
+                    modify_species = {
+                        species = this
+                        remove_trait = trait_fallen_god
+                        add_trait = trait_erudite
+                    }
+                }
+            }
+        }
+        create_fleet = {
+            name = "NAME_Payback_Warship_GOD"
+            effect = {
+                set_owner = root
+                create_ship = {
+                    name = "NAME_Payback_Warship_GOD"
+                    design = "NAME_Payback_Warship_GOD"
+                    graphical_culture = "slaver_01"
+                    upgradable = no
+                }
+                set_location = root.capital_scope.star
+            }
+            settings = {
+                spawn_debris = no
+                can_upgrade = no
+                can_change_composition = no
+                uses_naval_capacity = no
+            }
+        }
+        create_fleet = {
+            name = "NAME_Payback_Warship_GOD"
+            effect = {
+                set_owner = root
+                create_ship = {
+                    name = "NAME_Payback_Warship_GOD"
+                    design = "NAME_Payback_Warship_GOD"
+                    graphical_culture = "slaver_01"
+                    upgradable = no
+                }
+                set_location = root.capital_scope.star
+            }
+            settings = {
+                spawn_debris = no
+                can_upgrade = no
+                can_change_composition = no
+                uses_naval_capacity = no
+            }
+        }
+        create_fleet = {
+            name = "NAME_Payback_Warship_GOD"
+            effect = {
+                set_owner = root
+                create_ship = {
+                    name = "NAME_Payback_Warship_GOD"
+                    design = "NAME_Payback_Warship_GOD"
+                    graphical_culture = "slaver_01"
+                    upgradable = no
+                }
+                set_location = root.capital_scope.star
+            }
+            settings = {
+                spawn_debris = no
+                can_upgrade = no
+                can_change_composition = no
+                uses_naval_capacity = no
+            }
+        }
+    }
+
+    option = {
+        name = taking_care_of_god.100.a
+    }
+}
+country_event = {
+    id = taking_care_of_god.200
+    is_triggered_only = yes
+    title = taking_care_of_god.200.name
+    desc = taking_care_of_god.200.desc
+    picture = GFX_evt_payback
+
+    trigger = { NOT = { has_country_flag = taking_care_of_god_end } }
+
+    option = {
+        name = taking_care_of_god.200.a
+        hidden_effect = { country_event = { id = taking_care_of_god.201 } }
+    }
+}
+country_event = {
+    id = taking_care_of_god.201
+    is_triggered_only = yes
+    diplomatic = yes
+    title = taking_care_of_god.201.name
+    desc = taking_care_of_god.201.desc
+
+    picture_event_data = {
+        portrait = root
+        room = ethic_spaceship_room
+    }
+
+    immediate = {
+        hidden_effect = {
+            set_country_type = default
+            capital_scope = {
+                solar_system = {
+                    create_starbase = {
+                        size = starbase_outpost
+                        owner = root.owner
+                    }
+                }
+                save_event_target_as = spawn_god_ship_planet
+                solar_system = {
+                    spawn_god_habitat = yes
+                }
+            }
+        }
+    }
+
+    option = {
+        name = taking_care_of_god.201.a
+        response_text = taking_care_of_god.201.a.response
+        is_dialog_only = yes
+    }
+    option = {
+        name = taking_care_of_god.201.b
+        response_text = taking_care_of_god.201.b.response
+        is_dialog_only = yes
+    }
+    option = {
+        name = taking_care_of_god.201.c
+        response_text = taking_care_of_god.201.c.response
+        is_dialog_only = yes
+    }
+    option = {
+        name = taking_care_of_god.201.d
+        response_text = taking_care_of_god.201.d.response
+        is_dialog_only = yes
+    }
+    option = {
+        name = taking_care_of_god.201.e
+        response_text = taking_care_of_god.201.e.response
+        is_dialog_only = yes
+    }
+    option = {
+        name = taking_care_of_god.201.f
+        response_text = taking_care_of_god.201.f.response
+        hidden_effect = {
+            set_country_flag = taking_care_of_god_end
+            owner = {
+                every_owned_colony = {
+                    every_owned_pop_group = {
+                        limit = {
+                            has_trait = trait_fallen_god
+                        }
+                        kill_single_pop = yes
+                    }
+                }
+            }
+        }
+    }
+}
+
+# 长夜余火
+namespace = zarqlanism_idea_evt
+country_event = {
+    id = zarqlanism_idea_evt.0
+    hide_window = yes
+
+    is_triggered_only = yes
+
+    trigger = { has_origin = origin_zarqlanism_idea }
+
+    immediate = {
+        if = {
+            limit = {
+                NOT = {
+                    any_country = {
+                        OR = {
+                            is_country_type = fallen_empire
+                            is_country_type = awakened_fallen_empire
+                        }
+                        is_spiritualist = yes
+                    }
+                }
+            }
+            random_system = {
+                limit = { has_owner = no }
+                spawn_system = { initializer = "scion_fallen_2" }
+            }
+            add_extra_hyperlane_to_spawned_system_effect = yes
+        }
+    }
+}
+
+# 流浪星球
+namespace = ethic_wander_planet
+country_event = {
+    id = ethic_wander_planet.0
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        has_origin = origin_wandering_planet
+        NOT = { has_global_flag = FBCIV_enable }
+    }
+    immediate = {
+        create_fleet = {
+            name = wandering_planet
+            effect = {
+                set_owner = root
+                create_ship = {
+                    name = wandering_planet
+                    design = NAME_WANDERING_PLANET
+                    effect = {
+                        initialize_arkship_starbase_effect = yes
+                        owner = {
+                            create_leader = {
+                                class = commander
+                                name = random
+                                species = owner_main_species
+                                randomize_traits = no
+                                traits = {
+                                    1 = random_common
+                                }
+                            }
+                        }
+                        fleet = {
+                            set_leader = last_created_leader
+                        }
+                        colony = {
+                            if = {
+                                limit = {
+                                    owner = { is_valid_coalition_government = yes }
+                                }
+                                set_variable = { which = msi_dsai_ms_owner value = 0 }
+                                add_modifier = { modifier = msi_dsai_pm_ms_joint }
+                            }
+                        }
+                        set_carrier_flag = home_arkship
+                        set_ship_flag = home_wandering_planet
+                    }
+                }
+                set_location = root.capital_scope
+            }
+            settings = {
+                is_boss = no
+                can_disband = no
+                can_change_composition = no
+                uses_naval_capacity = no
+            }
+        }
+        # 建完后再确认一次舰队归属，避免创建顺序或读档时舰队短暂处于无主状态，
+        # 导致联机探测范围舰队校验（COUNTRY_FLEETS_IN_SENSOR_RANGE）不同步。
+        last_created_fleet = {
+            set_owner = root
+        }
+        last_created_fleet = {
+            every_owned_ship = {
+                set_name = {
+                    key = ECIwanderplanet_home
+                    variable_string = "[root.capital_scope.GetName]"
+                }
+            }
+        }
+        while = {
+            count = 2
+            create_fleet = {
+                effect = {
+                    set_owner = root
+                    create_ship = {
+                        name = random
+                        random_existing_design = science
+                    }
+                    set_fleet_stance = passive
+                    set_location = root.capital_scope
+                    owner = {
+                        create_leader = {
+                            class = scientist
+                            sub_type = survey
+                            name = random
+                            species = owner_main_species
+                        }
+                    }
+                    last_created_leader = {
+                        add_trait = {
+                            trait = trait_ruler_home_in_the_sky
+                        }
+                    }
+                    set_leader = last_created_leader
+                }
+            }
+        }
+        create_fleet = {
+            effect = {
+                set_owner = root
+                create_ship = {
+                    name = random
+                    random_existing_design = constructor
+                }
+                set_fleet_stance = evasive
+                set_location = root.capital_scope
+            }
+        }
+        capital_scope = {
+            remove_planet = yes
+            solar_system = {
+                every_fleet_in_system = {
+                    limit = {
+                        OR = {
+                            is_normal_starbase = yes
+                            is_ship_size = starbase_starport
+                        }
+                    }
+                    delete_fleet = this
+                }
+            }
+        }
+        country_event = { id = ethic_wander_planet.1 }
+    }
+}
+country_event = {
+    id = ethic_wander_planet.001
+    hide_window = yes
+    is_triggered_only = yes
+
+    trigger = {
+        has_origin = origin_wandering_planet
+    }
+
+    immediate = {
+        random_owned_colony = {
+            limit = {
+                is_planet_class = pc_wandering_planet
+            }
+            clear_blockers = yes
+            remove_all_buildings = yes
+            remove_all_districts = yes
+            while = {
+                count = 5
+                add_deposit = d_wanderplanet_engine
+            }
+            while = {
+                count = 5
+                add_deposit = d_underground_city
+            }
+            create_pop_group = {
+                species = owner_main_species
+                size = 3200
+            }
+            generate_start_buildings_and_districts = yes
+            while = {
+                count = 2
+                add_district = district_mining
+            }
+        }
+    }
+}
+country_event = {
+    id = ethic_wander_planet.1
+    title = ethic_wander_planet.1
+    desc = ethic_wander_planet.1.desc
+    picture = GFX_evt_wandering_planet
+    is_triggered_only = yes
+    immediate = {
+        capital_star = {
+            save_global_event_target_as = ECIwandering_planethomestar
+        }
+        country_event = {
+            id = ethic_wander_planet.2
+            days = 9000
+        }
+    }
+    option = {
+        name = ethic_wander_planet.1.a
+        custom_tooltip = ethic_wander_planet.1.a_tooltip
+    }
+}
+country_event = {
+    id = ethic_wander_planet.2
+    title = ethic_wander_planet.2
+    desc = ethic_wander_planet.2.desc
+    picture = GFX_evt_star_neutron
+    is_triggered_only = yes
+    immediate = {
+        event_target:ECIwandering_planethomestar = {
+            solar_system = {
+                # 氦闪先吞掉恒星系内的流浪星球：在删除舰船之前于原地留下破碎星球
+                every_ship_in_system = {
+                    limit = {
+                        OR = { is_ship_size = wandering_planet is_ship_size = msi_wp_city is_ship_size = msi_wp_fort }
+                    }
+                    save_event_target_as = msi_dsai_wander_shatter_origin
+                    solar_system = {
+                        spawn_planet = {
+                            class = pc_shattered
+                            location = event_target:msi_dsai_wander_shatter_origin
+                            size = 20
+                        }
+                    }
+                }
+                # 删除恒星系内的所有舰船
+                every_fleet_in_system = {
+                    delete_fleet = this
+                }
+                destroy_star_system = yes
+                set_star_class = sc_neutron_star
+                every_system_planet = {
+                    limit = {
+                        is_planet_class = pc_black_hole
+                    }
+                    change_pc = pc_neutron_star
+                }
+            }
+        }
+        # 母星被恒星吞没后，若已无任何殖民地则灭国（同 ethic_wander_planet.4）
+        if = {
+            limit = {
+                num_owned_colonies = 0
+                is_nomadic = no
+            }
+            destroy_country = yes
+        }
+    }
+    option = {
+        name = ethic_wander_planet.2.a
+    }
+}
+ship_event = {
+    id = ethic_wander_planet.3
+    title = ethic_wander_planet.3
+    desc = ethic_wander_planet.3.desc
+    picture = GFX_evt_wandering_planet
+    is_triggered_only = yes
+    trigger = {
+        OR = { is_ship_size = wandering_planet is_ship_size = msi_wp_city is_ship_size = msi_wp_fort }
+        fromfrom = {
+            NOT = {
+                has_country_flag = ECIwandering_planet_tanguole
+            }
+            has_origin = origin_wandering_planet
+        }
+        from = {
+            NOT = {
+                is_same_value = event_target:ECIwandering_planethomestar.solar_system
+            }
+        }
+    }
+    immediate = {
+        owner = {
+            set_country_flag = ECIwandering_planet_tanguole
+        }
+    }
+    option = {
+        name = ethic_wander_planet.3.a
+        custom_tooltip = ethic_wander_planet.3.a_tooltip
+        hidden_effect = {
+            root.owner = {
+                set_country_flag = ECIhomewanderplanet_shiptoplanet
+                set_country_flag = msi_dsai_wander_settle_unlocked
+            }
+        }
+    }
+    option = {
+        name = ethic_wander_planet.3.b
+        custom_tooltip = ethic_wander_planet.3.b_tooltip
+        hidden_effect = {
+            owner = {
+                country_event = {
+                    id = ethic_wander_planet.5
+                }
+            }
+        }
+    }
+}
+country_event = {
+    id = ethic_wander_planet.4
+    title = ethic_wander_planet.4
+    desc = ethic_wander_planet.4.desc
+    picture = GFX_evt_exploding_planet
+    is_triggered_only = yes
+    trigger = {
+        has_origin = origin_wandering_planet
+        fromfrom = {
+            OR = { is_ship_size = wandering_planet is_ship_size = msi_wp_city is_ship_size = msi_wp_fort }
+            has_ship_flag = home_wandering_planet
+        }
+    }
+    immediate = {
+        solar_system = {
+            spawn_planet = {
+                class = pc_shattered
+                location = fromfrom
+                size = 20
+            }
+        }
+        if = {
+            limit = {
+                num_owned_colonies = 0
+                any_owned_ship = {
+                    NOR = {
+                        is_arkship_ship = yes
+                    }
+                }
+            }
+            destroy_country = yes
+        }
+    }
+    option = {
+        name = ethic_wander_planet.4.a
+    }
+}
+country_event = {
+    id = ethic_wander_planet.5
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        has_origin = origin_wandering_planet
+    }
+    immediate = {
+        set_country_as_nomad_effect = { IS_NOMAD = yes }
+        country_event = {
+            id = nomads.20
+        }
+        set_resource_converter = nomadic_operational_reserves
+        set_variable = { which = contract_completed value = 0 }
+        give_technology = {
+            message = no
+            tech = tech_waystation_1
+        }
+    }
+}
+# Only the lethal outcomes of arkship.1020 for our three hulls. No polling or global wreck replacement.
+ship_event = {
+    id = ethic_wander_planet.6
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = {
+        OR = {
+            is_ship_size = wandering_planet
+            is_ship_size = msi_wp_city
+            is_ship_size = msi_wp_fort
+        }
+        exists = owner
+        OR = {
+            NOT = { exists = from }
+            from.owner = {
+                OR = {
+                    is_crisis_faction = yes
+                    AND = {
+                        is_homicidal = yes
+                        OR = {
+                            is_at_war_with = root.owner
+                            is_hostile = root.owner
+                            is_guardian_country = yes
+                            is_space_critter_country = yes
+                        }
+                    }
+                }
+            }
+        }
+    }
+    immediate = {
+        ship_event = { id = arkship.1023 }
+        if = {
+            limit = { is_ship_size = wandering_planet }
+            create_ambient_object = { type = msi_wp_wreck_ice is_wreck = yes }
+        }
+        else_if = {
+            limit = { is_ship_size = msi_wp_city }
+            create_ambient_object = { type = msi_wp_wreck_city is_wreck = yes }
+        }
+        else_if = {
+            limit = { is_ship_size = msi_wp_fort }
+            create_ambient_object = { type = msi_wp_wreck_fort is_wreck = yes }
+        }
+        if = {
+            limit = { exists = from }
+            if = {
+                limit = { from.owner = { is_homicidal = yes is_country_type = default } }
+                last_created_ambient_object = {
+                    set_variable = { which = arkship_debris_tier value = 3 }
+                    enable_special_project = {
+                        name = ARKSHIP_DEBRIS
+                        location = this
+                        owner = root.from.owner
+                    }
+                }
+            }
+            if = {
+                limit = { owner = { is_at_war_with = root.from.owner } }
+                colony = { save_event_target_as = msi_wp_lost_colony }
+                owner = {
+                    add_static_war_exhaustion = {
+                        attacker = root.from.owner
+                        location = event_target:msi_wp_lost_colony
+                        value_for_planet_destruction = 0.5
+                    }
+                }
+            }
+            owner = { country_event = { id = arkship.1010 scopes = { from = from.owner fromfrom = root fromfromfrom = from } } }
+            from.owner = { country_event = { id = arkship.1000 scopes = { from = root.owner fromfrom = from fromfromfrom = root } } }
+        }
+        else = {
+            owner = { country_event = { id = arkship.1010 scopes = { fromfrom = root } } }
+        }
+        destroy_ship = this
+    }
+}
+# ROOT 始终为发起决议的舰船。同一国家多艘战舰同时完工也不会串位。
+ship_event = {
+    id = ethic_wander_planet.7
+    title = ethic_wander_planet.7.name
+    desc = ethic_wander_planet.7.desc
+    picture = GFX_evt_wandering_planet
+    is_triggered_only = yes
+    trigger = {
+        is_ship_size = msi_wp_fort
+        owner? = { is_country_type = default has_technology = tech_msi_dsai_magic_fleet }
+    }
+    immediate = { set_timed_ship_flag = { flag = msi_wp_bore_pending days = 360 } }
+
+    option = {
+        name = ethic_wander_planet.7.devastator
+        allow = {
+            custom_tooltip = {
+                fail_text = msi_wp_bore_current
+                starbase = { NOT = { has_starbase_flag = msi_wp_bore_MSI_WP_ARKSHIP_DEVASTATOR_WEAPON } }
+            }
+        }
+        custom_tooltip = msi_wp_bore_devastator_tt
+        hidden_effect = { starbase = { msi_wp_set_bore = { GUN = MSI_WP_ARKSHIP_DEVASTATOR_WEAPON } } }
+        ai_chance = { factor = 0 }
+    }
+
+    option = {
+        name = ethic_wander_planet.7.time_stop
+        allow = {
+            owner = {
+                custom_tooltip = {
+                    fail_text = msi_wp_bore_school_req
+                    msi_wp_can_cast_bore = yes
+                }
+                has_technology = tech_msi_dsai_time_stop
+            }
+            custom_tooltip = {
+                fail_text = msi_wp_bore_current
+                starbase = { NOT = { has_starbase_flag = msi_wp_bore_MSI_DSAI_COMPONENT_METAMAGIC_TIME_STOP } }
+            }
+        }
+        custom_tooltip = msi_wp_bore_time_stop_tt
+        hidden_effect = { starbase = { msi_wp_set_bore = { GUN = MSI_DSAI_COMPONENT_METAMAGIC_TIME_STOP } } }
+        ai_chance = { factor = 0 }
+    }
+
+    option = {
+        name = ethic_wander_planet.7.blade_of_disaster
+        allow = {
+            owner = {
+                custom_tooltip = {
+                    fail_text = msi_wp_bore_school_req
+                    msi_wp_can_cast_bore = yes
+                }
+                has_technology = tech_msi_dsai_blade_of_disaster
+            }
+            custom_tooltip = {
+                fail_text = msi_wp_bore_current
+                starbase = { NOT = { has_starbase_flag = msi_wp_bore_MSI_DSAI_COMPONENT_METAMAGIC_BLADE_OF_DISASTER } }
+            }
+        }
+        custom_tooltip = msi_wp_bore_blade_of_disaster_tt
+        hidden_effect = { starbase = { msi_wp_set_bore = { GUN = MSI_DSAI_COMPONENT_METAMAGIC_BLADE_OF_DISASTER } } }
+        ai_chance = { factor = 0 }
+    }
+
+    option = {
+        name = ethic_wander_planet.7.disjunction
+        allow = {
+            owner = {
+                custom_tooltip = {
+                    fail_text = msi_wp_bore_school_req
+                    msi_wp_can_cast_bore = yes
+                }
+                has_technology = tech_msi_dsai_disjunction
+            }
+            custom_tooltip = {
+                fail_text = msi_wp_bore_current
+                starbase = { NOT = { has_starbase_flag = msi_wp_bore_MSI_DSAI_COMPONENT_METAMAGIC_DISJUNCTION } }
+            }
+        }
+        custom_tooltip = msi_wp_bore_disjunction_tt
+        hidden_effect = { starbase = { msi_wp_set_bore = { GUN = MSI_DSAI_COMPONENT_METAMAGIC_DISJUNCTION } } }
+        ai_chance = { factor = 0 }
+    }
+
+    option = {
+        name = ethic_wander_planet.7.ravenous_void
+        allow = {
+            owner = {
+                custom_tooltip = {
+                    fail_text = msi_wp_bore_school_req
+                    msi_wp_can_cast_bore = yes
+                }
+                has_technology = tech_msi_dsai_ravenous_void
+            }
+            custom_tooltip = {
+                fail_text = msi_wp_bore_current
+                starbase = { NOT = { has_starbase_flag = msi_wp_bore_MSI_DSAI_COMPONENT_METAMAGIC_RAVENOUS_VOID } }
+            }
+        }
+        custom_tooltip = msi_wp_bore_ravenous_void_tt
+        hidden_effect = { starbase = { msi_wp_set_bore = { GUN = MSI_DSAI_COMPONENT_METAMAGIC_RAVENOUS_VOID } } }
+        ai_chance = { factor = 0 }
+    }
+
+    option = {
+        name = ethic_wander_planet.7.cancel
+        ai_chance = { factor = 1 }
+    }
+    after = { remove_ship_flag = msi_wp_bore_pending }
+}
+# 一次性迁移旧档固定主炮，并将曾改装为普通泰坦炮的战舰恢复为毁灭者大炮。
+event = {
+    id = ethic_wander_planet.8
+    hide_window = yes
+    is_triggered_only = yes
+    fire_only_once = yes
+    immediate = {
+        every_country = {
+            every_owned_colony = {
+                limit = {
+                    is_planet_class = pc_msi_wp_fort
+                    ship? = {
+                        is_ship_size = msi_wp_fort
+                        starbase = {
+                            OR = {
+                                NOT = { has_starbase_flag = msi_wp_bore_installed }
+                                has_starbase_flag = msi_wp_bore_PERDITION_BEAM_TITAN
+                                has_starbase_flag = msi_wp_bore_ARCHAEO_TITAN
+                            }
+                        }
+                    }
+                }
+                ship = {
+                    starbase = {
+                        if = {
+                            limit = { NOT = { has_starbase_flag = msi_wp_bore_installed } }
+                            set_starbase_size = msi_wp_fort
+                        }
+                        msi_wp_set_bore = { GUN = MSI_WP_ARKSHIP_DEVASTATOR_WEAPON }
+                    }
+                }
+            }
+        }
+    }
+}
+
+# 金属基石
+namespace = ethic_metal_cornerstone
+country_event = {
+    id = ethic_metal_cornerstone.0
+    hide_window = yes
+    is_triggered_only = yes
+
+    trigger = {
+        has_origin = origin_metal_cornerstone
+    }
+
+    immediate = {
+        if = {
+            limit = {
+                has_machine_age_dlc = yes
+            }
+            country_event = { id = cyber.1 }
+        }
+    }
+}
+
+# 星汉灿烂
+namespace = ethic_galaxy_ethnicity
+country_event = {
+    id = ethic_galaxy_ethnicity.0
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { has_origin = origin_galaxy_ethnicity }
+    immediate = {
+        add_modifier = {
+            modifier = galaxy_ethnicity
+            days = 1
+        }
+        capital_scope = {
+            solar_system = {
+                every_neighbor_system = {
+                    set_surveyed = {
+                        surveyed = yes
+                        surveyor = FROM
+                    }
+                    every_neighbor_system = {
+                        set_surveyed = {
+                            surveyed = yes
+                            surveyor = FROM
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+# 源启
+namespace = ethic_the_source_of_life
+country_event = {
+    id = ethic_the_source_of_life.0
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { has_origin = origin_the_source_of_life }
+    immediate = {
+        capital_scope = {
+            save_event_target_as = the_source_of_life
+            if = {
+                limit = {
+                    root = { is_gestalt = no }
+                }
+                add_district_and_planet_size_if_needed_effect = {
+                    district = district_city
+                }
+            }
+            if = {
+                limit = {
+                    root = { is_gestalt = yes }
+                }
+                add_district_and_planet_size_if_needed_effect = {
+                    district = district_hive
+                }
+            }
+            while = {
+                count = 4
+                add_district_and_planet_size_if_needed_effect = {
+                    district = district_generator
+                }
+            }
+            while = {
+                count = 4
+                add_district_and_planet_size_if_needed_effect = {
+                    district = district_mining
+                }
+            }
+            if = {
+                limit = {
+                    root = { country_uses_food = yes }
+                }
+                while = {
+                    count = 4
+                    add_district_and_planet_size_if_needed_effect = {
+                        district = district_farming
+                    }
+                }
+            }
+            if = {
+                limit = {
+                    root = { country_uses_food = no }
+                }
+                while = {
+                    count = 4
+                    add_district_and_planet_size_if_needed_effect = {
+                        district = district_mining
+                    }
+                }
+            }
+        }
+        every_galaxy_species = {
+            limit = {
+                NOR = {
+                    has_trait = trait_source_of_life
+                    OR = {
+                        is_species_class = MACHINE
+                        is_species_class = ROBOT
+                    }
+                }
+
+            }
+            set_species_homeworld = event_target:the_source_of_life
+        }
+    }
+}
+
+# 天父地母
+namespace = ethic_im_your_father
+country_event = {
+    id = ethic_im_your_father.0
+    hide_window = yes
+
+    is_triggered_only = yes
+
+    trigger = { has_origin = origin_im_your_father }
+
+    immediate = {
+        set_country_flag = first_contact_event
+        set_country_flag = Story2 # Already encountered spacefarers
+        # Spawn mini-FE if player turned off Fallen Empires but picked this Origin anyway...
+        if = {
+            limit = {
+                NOT = {
+                    any_country = {
+                        OR = {
+                            is_country_type = fallen_empire
+                            is_country_type = awakened_fallen_empire
+                        }
+                        is_spiritualist = yes
+                    }
+                }
+            }
+            random_system = {
+                limit = { has_owner = no }
+                spawn_system = { initializer = "scion_fallen_2" }
+            }
+            add_extra_hyperlane_to_spawned_system_effect = yes
+        }
+
+        country_event = { id = ethic_im_your_father.1 }
+    }
+}
+country_event = {
+    id = ethic_im_your_father.1
+    hide_window = yes
+
+    is_triggered_only = yes
+
+    immediate = {
+        save_event_target_as = space_israel
+        every_country = {
+            limit = {
+                OR = {
+                    is_country_type = fallen_empire
+                    is_country_type = awakened_fallen_empire
+                }
+                is_spiritualist = yes
+            }
+            set_subject_of = {
+                who = event_target:space_israel
+                preset = preset_subsidiary
+            }
+            add_opinion_modifier = {
+                who = event_target:space_israel
+                modifier = opinion_scion
+            }
+            add_opinion_modifier = {
+                who = event_target:space_israel
+                modifier = opinion_common_ground
+            }
+            add_opinion_modifier = {
+                who = event_target:space_israel
+                modifier = opinion_nurtured
+            }
+            add_opinion_modifier = {
+                who = event_target:space_israel
+                modifier = opinion_emperor_supported_member
+            }
+            add_opinion_modifier = {
+                who = event_target:space_israel
+                modifier = opinion_war_in_heaven_ally
+            }
+            add_opinion_modifier = {
+                who = event_target:space_israel
+                modifier = opinion_worships_our_holy_world
+            }
+
+        }
+        every_system = {
+            add_claims = {
+                who = event_target:space_israel
+                num_of_claims = 1
+                show_notification = yes
+            }
+        }
+    }
+}
+
+# 银河之光
+namespace = ethic_galaxy_light
+country_event = {
+    id = ethic_galaxy_light.0
+    is_triggered_only = yes
+    hide_window = yes
+
+    trigger = {
+        has_origin = origin_galactic_empire
+    }
+
+    immediate = {
+        every_owned_starbase = {
+            limit = {
+                solar_system = {
+                    any_neighbor_system = {
+                        has_owner = no
+                    }
+                }
+            }
+            solar_system = {
+                every_neighbor_system = {
+                    limit = {
+                        has_owner = no
+                        NOT = {
+                            any_fleet_in_system = {
+                                system_star.owner = {
+                                    is_hostile = root
+                                }
+                            }
+                        }
+                        NOT = {
+                            any_neighbor_system = {
+                                this.owner = {
+                                    has_ai_personality = fallen_empire_xenophobe
+                                }
+                            }
+                        }
+                        NOT = { has_star_flag = wg_event_system }
+                    }
+                    create_starbase = {
+                        owner = root
+                        size = starbase_outpost
+                    }
+                    every_neighbor_system = {
+                        limit = {
+                            has_owner = no
+                            NOT = {
+                                any_fleet_in_system = {
+                                    system_star.owner = {
+                                        is_hostile = root
+                                    }
+                                }
+                            }
+                            NOT = {
+                                any_neighbor_system = {
+                                    this.owner = {
+                                        has_ai_personality = fallen_empire_xenophobe
+                                    }
+                                }
+                            }
+                            NOT = { has_star_flag = wg_event_system }
+                        }
+                        create_starbase = {
+                            owner = root
+                            size = starbase_outpost
+                        }
+                        every_neighbor_system = {
+                            limit = {
+                                has_owner = no
+                                NOT = {
+                                    any_fleet_in_system = {
+                                        system_star.owner = {
+                                            is_hostile = root
+                                        }
+                                    }
+                                }
+                                NOT = {
+                                    any_neighbor_system = {
+                                        this.owner = {
+                                            has_ai_personality = fallen_empire_xenophobe
+                                        }
+                                    }
+                                }
+                                NOT = { has_star_flag = wg_event_system }
+                            }
+                            create_starbase = {
+                                owner = root
+                                size = starbase_outpost
+                            }
+                            every_neighbor_system = {
+                                limit = {
+                                    has_owner = no
+                                    NOT = {
+                                        any_fleet_in_system = {
+                                            system_star.owner = {
+                                                is_hostile = root
+                                            }
+                                        }
+                                    }
+                                    NOT = {
+                                        any_neighbor_system = {
+                                            this.owner = {
+                                                has_ai_personality = fallen_empire_xenophobe
+                                            }
+                                        }
+                                    }
+                                    NOT = { has_star_flag = wg_event_system }
+                                }
+                                create_starbase = {
+                                    owner = root
+                                    size = starbase_outpost
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+# 常識改變
+namespace = ethic_common_sense_changes
+country_event = {
+    id = ethic_common_sense_changes.0
+    hide_window = yes
+    is_triggered_only = yes
+
+    trigger = {
+        has_origin = origin_common_sense_changes
+    }
+
+    immediate = {
+        every_owned_leader = {
+            limit = { is_ruler = yes }
+            set_leader_flag = ethic_common_sense_changes
+        }
+    }
+}
+country_event = {
+    id = ethic_common_sense_changes.1
+    title = "ethic_common_sense_changes.1.name"
+    desc = "ethic_common_sense_changes.1.desc"
+    picture = GFX_evt_news_room
+    show_sound = event_life_support_fail
+    is_triggered_only = yes
+
+    trigger = {
+        exists = from
+        from = {
+            has_leader_flag = ethic_common_sense_changes
+        }
+        this = { has_origin = origin_common_sense_changes }
+    }
+
+    option = {
+        name = distar.1056.a
+        set_origin = origin_common_sense_changes_leader_death
+    }
+}
+
+# 星际迷航
+namespace = ethic_planet_arkship
+country_event = {
+    id = ethic_planet_arkship.0
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        has_origin = origin_planet_arkship
+    }
+    immediate = {
+        create_fleet = {
+            name = NAME_SEER
+            effect = {
+                set_location = root.capital_scope
+                set_owner = root
+                create_ship = {
+                    random_existing_design = civilian_arkship_tier_1
+                    name = random
+                    effect = {
+                        initialize_arkship_starbase_effect = yes
+                        upgrade_colony_shelter = yes
+                        origin_planet_arkship_start = yes
+                        owner = {
+                            create_leader = {
+                                class = commander
+                                name = random
+                                species = owner_main_species
+                                randomize_traits = no
+                                traits = {
+                                    1 = random_common
+                                }
+                            }
+                        }
+                        fleet = {
+                            set_leader = last_created_leader
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+# 星舟永嗣
+namespace = ethic_arkship_alliance
+country_event = {
+    id = ethic_arkship_alliance.0
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        has_origin = origin_arkship_alliance
+    }
+    immediate = {
+        create_fleet = {
+            name = NAME_Overlord_Empire
+            effect = {
+                set_location = {
+                    target = root.capital_scope.star
+                    distance = 20
+                    angle = random
+                }
+                set_owner = root
+                create_ship = {
+                    random_existing_design = military_arkship_tier_1
+                    name = random
+                    effect = {
+                        initialize_arkship_starbase_effect = yes
+                        home_arkship_initial_setup = yes
+                        colony = {
+                            upgrade_colony_shelter = yes
+                            generate_start_buildings_and_districts = yes
+                            generate_start_pops = yes
+                        }
+                    }
+                }
+            }
+        }
+        create_fleet = {
+            name = NAME_Overlord_Enforcers
+            effect = {
+                set_location = {
+                    target = root.capital_scope.star
+                    distance = 50
+                    angle = random
+                }
+                set_owner = root
+                create_ship = {
+                    random_existing_design = military_arkship_tier_1
+                    name = random
+                    effect = {
+                        initialize_arkship_starbase_effect = yes
+                        home_arkship_initial_setup = yes
+                        colony = {
+                            upgrade_colony_shelter = yes
+                            generate_start_buildings_and_districts = yes
+                            generate_start_pops = yes
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+# 兄弟阋墙
+namespace = ethic_contradiction_theory
+country_event = {
+    id = ethic_contradiction_theory.0
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        has_origin = origin_contradiction_theory
+    }
+    immediate = {
+        save_event_target_as = contradiction_theory_country
+        capital_scope = {
+            save_event_target_as = contradiction_theory_planet
+            set_owner = last_created_country
+        }
+        set_country_as_nomad_effect = { IS_NOMAD = yes }
+        country_event = {
+            id = nomads.20
+        }
+        set_resource_converter = nomadic_operational_reserves
+        set_variable = { which = contract_completed value = 0 }
+        # Arkship Random Event Director
+        country_event = {
+            id = arkship.1
+            random = 1800
+        }
+        set_faction_properties = {
+            needs_border_access = no
+        }
+        give_technology = { tech = tech_science_arkship }
+        give_technology = { tech = tech_waystation_1 }
+        refresh_auto_generated_ship_designs = yes
+        create_fleet = {
+            effect = {
+                set_owner = prev
+                create_ship = {
+                    random_existing_design = science_arkship_tier_1
+                    effect = {
+                        save_event_target_as = embarking_arkship
+                        set_carrier_flag = home_arkship
+                        initialize_arkship_starbase_effect = yes
+                        home_arkship_initial_setup = yes
+                        colony = {
+                            upgrade_colony_shelter = yes
+                            generate_start_buildings_and_districts = yes
+                            generate_start_pops = yes
+                        }
+                    }
+                }
+                set_location = {
+                    target = root.capital_scope
+                    distance = 0
+                    angle = random
+                }
+            }
+        }
+        capital_scope = {
+            solar_system = {
+                every_fleet_in_system = {
+                    limit = {
+                        OR = {
+                            is_normal_starbase = yes
+                            is_ship_size = starbase_starport
+                        }
+                    }
+                    delete_fleet = this
+                }
+            }
+        }
+        create_fleet = {
+            effect = {
+                set_owner = prev
+                create_ship = {
+                    name = random
+                    random_existing_design = nomads_constructor
+                }
+                set_fleet_stance = evasive
+                set_location = {
+                    target = root.capital_scope
+                    distance = 10
+                    angle = 200
+                }
+            }
+        }
+        create_fleet = {
+            effect = {
+                set_owner = prev
+                create_ship = {
+                    name = random
+                    random_existing_design = science
+                }
+                set_fleet_stance = evasive
+                set_location = {
+                    target = root.capital_scope
+                    distance = 10
+                    angle = 100
+                }
+            }
+        }
+        every_owned_fleet = {
+            limit = {
+                OR = {
+                    is_ship_size = constructor
+                    is_ship_size = engineer_vessel
+                }
+            }
+            destroy_fleet = this
+        }
+        event_target:contradiction_theory_planet = {
+            create_country = {
+                name = random
+                authority = random
+                ethos = {
+                    ethic = ethic_fanatic_authoritarian
+                    ethic = ethic_xenophobe
+                }
+                authority = from
+                civics = {
+                    civic = civic_increasing_urbanization
+                    civic = civic_atmospheric_pollution
+                }
+                species = event_target:contradiction_theory_country.species
+                flag = {
+                    icon = {
+                        category = "pre_ftl"
+                        file = "preftl_early_space_age.dds"
+                    }
+                    background= {
+                        category = "backgrounds"
+                        file = "new_dawn.dds"
+                    }
+                    colors={
+                        "grey"
+                        "dark_grey"
+                        "null"
+                        "null"
+                    }
+                }
+                origin = "origin_default_pre_ftl"
+                type = primitive
+                effect = {
+                    set_country_flag = early_space_age
+                    set_pre_ftl_age = early_space_age
+                }
+            }
+            set_owner = last_created_country
+            remove_all_buildings = yes
+            remove_all_districts = yes
+            add_primitive_farm_or_mine = yes
+            add_building = building_primitive_capital
+            add_building = building_primitive_factory
+            add_building = building_primitive_mine
+            add_building = building_primitive_power_plant
+            add_building = building_urban_dwellings
+            if = {
+                limit = {
+                    owner = { is_valid_coalition_government = yes }
+                }
+                set_variable = { which = msi_dsai_ms_owner value = 0 }
+                add_modifier = { modifier = msi_dsai_pm_ms_joint }
+            }
+        }
+    }
+}
+
+# 龙裔
+namespace = ethic_behemoth_arkship
+country_event = {
+    id = ethic_behemoth_arkship.0
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        has_origin = origin_behemoth_arkship
+    }
+    immediate = {
+        # 把开局那艘方舟「原地」换成龙之残躯：
+        # 原版换方舟船体（common/scripted_effects/02_machine_age_effects.txt 的天灾方舟升阶）就是
+        #   fleet → starbase? → set_starbase_size，不新建舰队、不删旧方舟、殖民地对象始终是同一个。
+        # 具体实现在 events/msi_dsai_behemoth_arkship_events.txt 的 ethic_behemoth_arkship.1
+        country_event = { id = ethic_behemoth_arkship.1 }
+        # 帝国初始化期间可能还查不到首都方舟的星港，隔一天兜底再试一次
+        country_event = { id = ethic_behemoth_arkship.1 days = 1 }
+        give_starting_resources_effect = yes
+        give_starting_resources_effect = yes
+        give_starting_resources_effect = yes
+        give_starting_resources_effect = yes
+        give_starting_resources_effect = yes
+    }
+}

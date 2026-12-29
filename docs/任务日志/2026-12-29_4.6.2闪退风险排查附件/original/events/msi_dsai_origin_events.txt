@@ -1,0 +1,859 @@
+# ============================================================================
+# 起源类事件 —— msi_dsai_origin_events.txt
+# 合并自：msi_dsai_behemoth_arkship_events.txt / msi_dsai_seed_plan_events.txt / msi_dsai_ley_rift_jobs_events.txt
+# 归档规则：events 按事件大类归档；单文件超过 5000 行时新开 msi_dsai_<分类>_events_2.txt，
+#           不再往旧文件里写；未完代码块也要严格按照格式迁移至新文件。
+# ============================================================================
+
+
+# ============================================================================
+# 来源文件：msi_dsai_behemoth_arkship_events.txt
+# ============================================================================
+
+# ============================================================================
+# 龙裔起源（origin_behemoth_arkship）：把开局那艘方舟「原地」变成龙之残躯
+#
+# 做法完全照原版方舟升阶（common/scripted_effects/02_machine_age_effects.txt 的天灾方舟升阶段）：
+#   random_owned_fleet = {
+#       limit = { is_arkship_fleet = yes  starbase? = { colony? = { is_capital = yes } } }
+#       starbase = { set_starbase_size = <新船体>  …  colony = { … } }
+#   }
+# 原版换方舟船体就是改 starbase 的 size，不新建舰队、不删旧方舟、也不动殖民地载体，
+# 殖民地对象自始至终是同一个。
+#
+# 注意：不再另造一艘舰、也不再删旧方舟。此前所有闪退都出在「销毁带殖民地的方舟」这条路上
+# （详见 docs/任务日志/2026-12-10_龙裔起源第二天闪退修复.md）。
+#
+# 触发：events/origin_events.txt 的 ethic_behemoth_arkship.0 调两次
+#   一次立即、一次 days = 1 兜底（开局帝国初始化期间可能还查不到首都方舟的星港）
+# ============================================================================
+namespace = ethic_behemoth_arkship
+
+country_event = {
+    id = ethic_behemoth_arkship.1
+    hide_window = yes
+    is_triggered_only = yes
+
+    trigger = {
+        has_origin = origin_behemoth_arkship
+    }
+
+    immediate = {
+        # 找首都方舟（原版天灾升阶用的是同一套 limit）
+        every_owned_fleet = {
+            limit = {
+                is_arkship_fleet = yes
+                starbase? = {
+                    colony? = {
+                        is_capital = yes
+                    }
+                }
+            }
+            save_event_target_as = behemoth_arkship_fleet
+            starbase = {
+                save_event_target_as = behemoth_arkship_starbase
+                if = {
+                    limit = {
+                        NOT = { has_starbase_size = behemoth_03_arkship }
+                    }
+                    # 原版换方舟船体的唯一写法
+                    set_starbase_size = behemoth_03_arkship
+                }
+            }
+        }
+
+        if = {
+            limit = {
+                exists = event_target:behemoth_arkship_starbase
+            }
+            event_target:behemoth_arkship_starbase = {
+                # 换设计：龙之残躯的船体声明了 required_component_set，
+                # 用自带设计补齐核心组件（原版 biogenesis_crisis_events.txt 换设计同款写法）
+                ship? = {
+                    set_ship_design = {
+                        design = NAME_behemoth_arkship
+                    }
+                    # 船体声明的模块实体是 military_arkship_* 那一套
+                    set_graphical_culture = military_arkship
+                }
+                colony = {
+                    save_event_target_as = behemoth_arkship_colony
+                    # 殖民地换成龙躯行星类（district_set 同为 nomad，原版 change_pc 支持 ship/colony 作用域）
+                    if = {
+                        limit = {
+                            NOT = { is_planet_class = pc_behemoth_03_arkship }
+                        }
+                        change_pc = pc_behemoth_03_arkship
+                    }
+                    # 龙裔：开局的区划按相当于两艘方舟布置（查漏补缺，不会重复添加）
+                    msi_dsai_behemoth_arkship_start_layout = yes
+                    if = {
+                        limit = {
+                            owner = { is_valid_coalition_government = yes }
+                        }
+                        set_variable = { which = msi_dsai_ms_owner value = 0 }
+                        add_modifier = { modifier = msi_dsai_pm_ms_joint }
+                    }
+                }
+            }
+        }
+    }
+}
+
+
+# ============================================================================
+# 来源文件：msi_dsai_seed_plan_events.txt
+# ============================================================================
+
+# ============================================================================
+# 火种计划（origin_seed_plan）事件
+#
+# 钩子（common/on_actions/msi_dsai_on_actions.txt）：
+#   on_game_start_country   -> msi_dsai_seed_plan.1
+#   on_yearly_pulse_country -> msi_dsai_seed_plan.10
+#
+# 事件链：
+#   .1  开局：延迟一天启动 .2（调度在 scripted effects 里）
+#   .2  撒下 5 支同族火种（生成逻辑在 msi_dsai_seed_plan_effects.txt）
+#   .10 每年：初次联络，按专长调用 .20 / .23 / .24 / .25 / .26
+#   .11 每年：合邦条件检查
+#   .20 智识火种联络   .23 工业火种联络   .24 军事火种联络
+#   .25 商贸火种联络   .26 文化火种联络
+#   .21 求援：火种方舟缺能源
+#   .22 摩擦：两支火种交火，波及母舰航线
+#   .30 合邦：脚本附庸 + 立刻合并附庸
+#
+# 事件定义内只保留 trigger / desc / option；
+# 事件调用与 from 作用域效果全部放进 msi_dsai_seed_plan_effects.txt，
+# 避免事件解析器把 effect 内的 country_event 误当成新事件定义。
+# ============================================================================
+
+namespace = msi_dsai_seed_plan
+
+###################################
+# 开局：延迟一天，等方舟与初始化完成
+###################################
+country_event = {
+	id = msi_dsai_seed_plan.1
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		has_origin = origin_seed_plan
+		is_ai = no
+	}
+
+	immediate = {
+		log = "MSI_SEED_PLAN: event 1 fired"
+		msi_dsai_seed_plan_start = yes
+		owner_species = { save_event_target_as = msi_dsai_seed_species }
+		if = {
+			limit = { is_human_prescripted_empire = yes }
+			msi_dsai_seed_plan_schedule_nomads_1580 = yes
+		}
+		if = {
+			limit = {
+				NOT = { is_human_prescripted_empire = yes }
+				NOT = { has_country_flag = prescripted_blorg }
+			}
+			msi_dsai_seed_plan_create_pre_ftl_homeworld = yes
+		}
+	}
+}
+
+###################################
+# 开局：撒下 5 支火种
+###################################
+country_event = {
+	id = msi_dsai_seed_plan.2
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		has_origin = origin_seed_plan
+		is_ai = no
+	}
+
+	immediate = {
+		log = "MSI_SEED_PLAN: event 2 fired"
+		msi_dsai_seed_plan_spawn_seeds_effect = yes
+	}
+}
+
+###################################
+# 临时诊断：确认玩家是否带火种计划起源
+###################################
+country_event = {
+	id = msi_dsai_seed_plan.99
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		is_ai = no
+	}
+
+	immediate = {
+		if = {
+			limit = { has_origin = origin_seed_plan }
+			log = "MSI_SEED_PLAN: player has origin"
+		}
+		else = {
+			log = "MSI_SEED_PLAN: player lacks origin"
+		}
+	}
+}
+
+###################################
+# 每年：初次联络
+###################################
+country_event = {
+	id = msi_dsai_seed_plan.10
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		has_origin = origin_seed_plan
+		is_ai = no
+	}
+
+	immediate = {
+		msi_dsai_seed_plan_contact_roll = yes
+	}
+}
+
+###################################
+# 每年：合邦条件检查
+###################################
+country_event = {
+	id = msi_dsai_seed_plan.11
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		has_origin = origin_seed_plan
+		is_ai = no
+	}
+
+	immediate = {
+		msi_dsai_seed_plan_merge_check = yes
+	}
+}
+
+###################################
+# 初次联络：智识火种
+###################################
+country_event = {
+	id = msi_dsai_seed_plan.20
+	title = msi_dsai_seed_plan.20.name
+	picture = GFX_evt_arkship_in_transit
+	is_triggered_only = yes
+
+	trigger = {
+		has_origin = origin_seed_plan
+		exists = from
+		from = {
+			has_country_flag = msi_dsai_seed_plan_seed
+			has_communications = root
+		}
+	}
+
+	desc = msi_dsai_seed_plan.20.desc
+
+	immediate = {
+		add_modifier = {
+			modifier = msi_dsai_seed_plan_research
+			days = 3600
+		}
+		msi_dsai_seed_plan_contact_outcome = yes
+	}
+
+	option = {
+		name = msi_dsai_seed_plan.20.a
+	}
+}
+
+###################################
+# 初次联络：工业火种
+###################################
+country_event = {
+	id = msi_dsai_seed_plan.21
+	title = msi_dsai_seed_plan.21.name
+	picture = GFX_evt_arkship_in_transit
+	is_triggered_only = yes
+
+	trigger = {
+		has_origin = origin_seed_plan
+		exists = from
+		from = {
+			has_country_flag = msi_dsai_seed_plan_seed
+			has_communications = root
+		}
+	}
+
+	desc = msi_dsai_seed_plan.21.desc
+
+	immediate = {
+		add_modifier = {
+			modifier = msi_dsai_seed_plan_industry
+			days = 3600
+		}
+		msi_dsai_seed_plan_contact_outcome = yes
+	}
+
+	option = {
+		name = msi_dsai_seed_plan.20.a
+	}
+}
+
+###################################
+# 初次联络：军事火种
+###################################
+country_event = {
+	id = msi_dsai_seed_plan.22
+	title = msi_dsai_seed_plan.22.name
+	picture = GFX_evt_arkship_in_transit
+	is_triggered_only = yes
+
+	trigger = {
+		has_origin = origin_seed_plan
+		exists = from
+		from = {
+			has_country_flag = msi_dsai_seed_plan_seed
+			has_communications = root
+		}
+	}
+
+	desc = msi_dsai_seed_plan.22.desc
+
+	immediate = {
+		add_modifier = {
+			modifier = msi_dsai_seed_plan_military
+			days = 3600
+		}
+		msi_dsai_seed_plan_contact_outcome = yes
+	}
+
+	option = {
+		name = msi_dsai_seed_plan.20.a
+	}
+}
+
+###################################
+# 初次联络：商贸火种
+###################################
+country_event = {
+	id = msi_dsai_seed_plan.23
+	title = msi_dsai_seed_plan.23.name
+	picture = GFX_evt_arkship_in_transit
+	is_triggered_only = yes
+
+	trigger = {
+		has_origin = origin_seed_plan
+		exists = from
+		from = {
+			has_country_flag = msi_dsai_seed_plan_seed
+			has_communications = root
+		}
+	}
+
+	desc = msi_dsai_seed_plan.23.desc
+
+	immediate = {
+		add_modifier = {
+			modifier = msi_dsai_seed_plan_commerce
+			days = 3600
+		}
+		msi_dsai_seed_plan_contact_outcome = yes
+	}
+
+	option = {
+		name = msi_dsai_seed_plan.20.a
+	}
+}
+
+###################################
+# 初次联络：文化火种
+###################################
+country_event = {
+	id = msi_dsai_seed_plan.24
+	title = msi_dsai_seed_plan.24.name
+	picture = GFX_evt_arkship_in_transit
+	is_triggered_only = yes
+
+	trigger = {
+		has_origin = origin_seed_plan
+		exists = from
+		from = {
+			has_country_flag = msi_dsai_seed_plan_seed
+			has_communications = root
+		}
+	}
+
+	desc = msi_dsai_seed_plan.24.desc
+
+	immediate = {
+		add_modifier = {
+			modifier = msi_dsai_seed_plan_culture
+			days = 3600
+		}
+		msi_dsai_seed_plan_contact_outcome = yes
+	}
+
+	option = {
+		name = msi_dsai_seed_plan.20.a
+	}
+}
+
+###################################
+# 求援：火种方舟缺能源
+###################################
+country_event = {
+	id = msi_dsai_seed_plan.25
+	title = msi_dsai_seed_plan.25.name
+	picture = GFX_evt_arkship_in_orbit
+	is_triggered_only = yes
+
+	trigger = {
+		has_origin = origin_seed_plan
+		exists = from
+		from = {
+			has_country_flag = msi_dsai_seed_plan_seed
+			is_country_type = default
+			has_communications = root
+		}
+	}
+
+	desc = msi_dsai_seed_plan.25.desc
+
+	option = {
+		name = msi_dsai_seed_plan.25.a
+		allow = {
+			resource_stockpile_compare = {
+				resource = energy
+				value >= 500
+			}
+		}
+		hidden_effect = {
+			msi_dsai_seed_plan_aid_outcome = yes
+		}
+	}
+
+	option = {
+		name = msi_dsai_seed_plan.25.b
+	}
+}
+
+###################################
+# 摩擦：两支火种在母舰航线附近交火
+###################################
+country_event = {
+	id = msi_dsai_seed_plan.26
+	title = msi_dsai_seed_plan.26.name
+	picture = GFX_evt_arkship_in_orbit
+	is_triggered_only = yes
+
+	trigger = {
+		has_origin = origin_seed_plan
+		exists = from
+		from = {
+			has_country_flag = msi_dsai_seed_plan_seed
+			is_country_type = default
+			has_communications = root
+		}
+	}
+
+	desc = msi_dsai_seed_plan.26.desc
+
+	option = {
+		name = msi_dsai_seed_plan.26.a
+		allow = {
+			resource_stockpile_compare = {
+				resource = influence
+				value >= 50
+			}
+		}
+		hidden_effect = {
+			msi_dsai_seed_plan_mediate_outcome = yes
+		}
+	}
+
+	option = {
+		name = msi_dsai_seed_plan.26.b
+		hidden_effect = {
+			msi_dsai_seed_plan_reject_outcome = yes
+		}
+	}
+}
+
+###################################
+# 合邦：脚本附庸 + 立刻合并附庸
+###################################
+country_event = {
+	id = msi_dsai_seed_plan.30
+	title = msi_dsai_seed_plan.30.name
+	picture = GFX_evt_arkship_life
+	is_triggered_only = yes
+
+	trigger = {
+		has_origin = origin_seed_plan
+		exists = from
+		from = {
+			has_country_flag = msi_dsai_seed_plan_seed
+			is_country_type = default
+			has_communications = root
+			NOT = { is_subject = yes }
+		}
+	}
+
+	desc = msi_dsai_seed_plan.30.desc
+
+	option = {
+		name = msi_dsai_seed_plan.30.a
+		allow = {
+			resource_stockpile_compare = {
+				resource = influence
+				value >= 100
+			}
+		}
+		custom_tooltip = msi_dsai_seed_plan.30.a.tt
+		hidden_effect = {
+			msi_dsai_seed_plan_absorb_event = yes
+		}
+	}
+
+	option = {
+		name = msi_dsai_seed_plan.30.b
+		hidden_effect = {
+			msi_dsai_seed_plan_refuse_outcome = yes
+		}
+	}
+}
+
+###################################
+# 人类预设开局：漂流救生舱（触发 nomads.1580 流浪公主）
+###################################
+country_event = {
+	id = msi_dsai_seed_plan.50
+	title = msi_dsai_seed_plan.50.name
+	desc = msi_dsai_seed_plan.50.desc
+	picture = GFX_evt_arkship_life
+	is_triggered_only = yes
+
+	trigger = {
+		has_origin = origin_seed_plan
+		is_human_prescripted_empire = yes
+	}
+
+	option = {
+		name = msi_dsai_seed_plan.50.a
+		hidden_effect = { msi_dsai_seed_plan_trigger_nomads_1580 = yes }
+	}
+}
+
+
+# ============================================================================
+# 来源文件：msi_dsai_ley_rift_jobs_events.txt
+# ============================================================================
+
+namespace = msi_dsai_ley_rift_jobs
+
+# ROOT 为国家。每年按符合条件的国家检查一次裂隙列表，而非按殖民地检查。
+# 拥有魔能裂隙（ley_rift）的殖民地，按帝国境内星界裂隙数量获得额外的岗位产出加成。
+country_event = {
+	id = msi_dsai_ley_rift_jobs.1
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		any_owned_colony = {
+			OR = {
+				msi_dsai_ley_rift_jobs_has_source = yes
+				has_modifier = msi_dsai_ley_rift_jobs_bonus
+			}
+		}
+	}
+
+	immediate = {
+		# astral_rift 迭代器不包含星界细缝。按星系归属统计，
+		# 与探索过该裂隙的国家及其完成状态无关。
+		set_variable = { which = msi_dsai_ley_rift_jobs_count value = 0 }
+		every_astral_rift = {
+			limit = {
+				solar_system = {
+					exists = owner
+					is_owned_by = root
+				}
+			}
+			root = { change_variable = { which = msi_dsai_ley_rift_jobs_count value = 1 } }
+		}
+
+		# 仅在星界裂隙数量变化时重置额外加成。
+		if = {
+			limit = { NOT = { is_variable_set = msi_dsai_ley_rift_jobs_previous } }
+			set_variable = { which = msi_dsai_ley_rift_jobs_previous value = -1 }
+		}
+		if = {
+			limit = {
+				NOT = { check_variable = { which = msi_dsai_ley_rift_jobs_previous value = msi_dsai_ley_rift_jobs_count } }
+			}
+			every_owned_colony = {
+				limit = { has_modifier = msi_dsai_ley_rift_jobs_bonus }
+				remove_modifier = msi_dsai_ley_rift_jobs_bonus
+			}
+			set_variable = { which = msi_dsai_ley_rift_jobs_previous value = msi_dsai_ley_rift_jobs_count }
+		}
+
+		# 新殖民地以及 ley_rift 的变化在数量不变时也要处理。
+		every_owned_colony = {
+			if = {
+				limit = {
+					root = { check_variable = { which = msi_dsai_ley_rift_jobs_count value > 0 } }
+					msi_dsai_ley_rift_jobs_has_source = yes
+				}
+				if = {
+					limit = { NOT = { has_modifier = msi_dsai_ley_rift_jobs_bonus } }
+					add_modifier = {
+						modifier = msi_dsai_ley_rift_jobs_bonus
+						multiplier = root.msi_dsai_ley_rift_jobs_count
+						days = -1
+						clear_on_owner_change = yes
+					}
+				}
+			}
+			else_if = {
+				limit = { has_modifier = msi_dsai_ley_rift_jobs_bonus }
+				remove_modifier = msi_dsai_ley_rift_jobs_bonus
+			}
+		}
+		clear_variable = msi_dsai_ley_rift_jobs_count
+	}
+}
+
+# ============================================================================
+# 当那一天来临（origin_when_that_day_comes）
+# 开局：革命传统全树 + 启动“通向未来之路”局势 + 主力舰队 + 一支轨道空降部队
+# 触发源：on_game_start_country
+# 作用域：this = country
+# ============================================================================
+namespace = msi_dsai_when_day
+
+country_event = {
+	id = msi_dsai_when_day.1
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		has_origin = origin_when_that_day_comes
+		NOT = { has_country_flag = msi_dsai_when_day_started }
+	}
+
+	immediate = {
+		set_country_flag = msi_dsai_when_day_started
+
+		# 开局完成革命传统树
+		add_tradition = tr_revolution_adopt
+		add_tradition = tr_revolution_army_of_freedom
+		add_tradition = tr_revolution_army_of_democracy
+		add_tradition = tr_revolution_army_of_peoples
+		add_tradition = tr_revolution_revolutionary_spirit
+		add_tradition = tr_revolution_revolutionary_propaganda
+		add_tradition = tr_revolution_finish
+
+		# 开局启动“通向未来之路”局势（building_communism）
+		# 设 towards_communism 防止 ethic_communist_society.0 再开一次
+		set_country_flag = towards_communism
+		start_situation = {
+			type = building_communism
+			target = this
+		}
+
+		# 额外一支主力舰队
+		create_fleet_from_naval_cap = 1
+		last_created_fleet = {
+			set_location = {
+				target = root.capital_scope
+			}
+		}
+
+		# 一支轨道空降部队（普通突击军，运输舰队）
+		create_fleet = {
+			effect = {
+				set_owner = root
+				create_army_transport = {
+					ship_name = random
+					army_type = assault_army
+					species = owner_species
+				}
+				set_location = {
+					target = root.capital_scope
+				}
+			}
+		}
+	}
+}
+
+
+# ============================================================================
+# 银河苦行（origin_galactic_asceticism）
+# 开局：人口压到 1200；补产业建筑与舰队；在邻近星系生成同源平等主义文明
+# 触发源：on_game_start_country
+# 作用域：this = country
+# ============================================================================
+namespace = msi_dsai_galactic_asceticism
+
+country_event = {
+	id = msi_dsai_galactic_asceticism.1
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		has_origin = origin_galactic_asceticism
+		NOT = { has_country_flag = msi_dsai_galactic_asceticism_started }
+	}
+
+	immediate = {
+		set_country_flag = msi_dsai_galactic_asceticism_started
+
+		# 开局人口固定为 1200
+		# 参照原版 01_start_of_game_effects 的开局人口写法：while 必须在星球作用域内，
+		# create_pop_group / random_owned_pop_group 都作用于当前星球；原先放在国家作用域
+		# 会报 “Wrong scope for effect 'create_pop_group'”，且循环条件永远不满足时可能空转。
+		capital_scope = {
+			while = {
+				limit = { pop_amount > 1200 }
+				random_owned_pop_group = {
+					remove_pop_amount = 100
+				}
+			}
+			while = {
+				limit = { pop_amount < 1200 }
+				create_pop_group = {
+					species = owner_main_species
+				}
+			}
+		}
+
+		# 产业基础：在首都补造合金厂；默认已有消费品工厂时不重复添加
+		if = {
+			limit = { is_nomadic = no }
+			capital_scope = {
+				if = {
+					limit = {
+						NOT = { has_building = building_foundry_1 }
+					}
+					add_building = building_foundry_1
+				}
+				if = {
+					limit = {
+						owner = { country_uses_consumer_goods = yes }
+						NOT = { has_building = building_factory_1 }
+					}
+					add_building = building_factory_1
+				}
+			}
+		}
+
+		# 一支还算精锐的舰队：额外获得约半支海军容量的舰队
+		create_fleet_from_naval_cap = 0.5
+		last_created_fleet = {
+			set_location = {
+				target = root.capital_scope
+			}
+		}
+
+		# 在邻近星域生成同源物种的平等主义文明
+		capital_scope = {
+			solar_system = {
+				spawn_system = {
+					min_distance = 10
+					max_distance = 30
+					max_jumps = 0
+					hyperlane = yes
+					initializer = msi_dsai_galactic_asceticism_system_init
+				}
+				if = {
+					limit = {
+						last_created_system = { NOT = { has_hyperlane_to = prev } }
+					}
+					add_hyperlane = {
+						from = this
+						to = last_created_system
+					}
+				}
+				last_created_system = {
+					save_event_target_as = msi_dsai_galactic_asceticism_neighbor_system
+				}
+			}
+		}
+
+		event_target:msi_dsai_galactic_asceticism_neighbor_system = {
+			random_system_planet = {
+				limit = { is_planet_class = pc_gaia }
+				save_event_target_as = msi_dsai_galactic_asceticism_neighbor_planet
+			}
+		}
+
+		event_target:msi_dsai_galactic_asceticism_neighbor_planet = {
+			create_country = {
+				name = random
+				type = default
+				species = root.species
+				authority = auth_democratic
+				civics = random
+				ethos = {
+					ethic = ethic_fanatic_egalitarian
+				}
+				flag = random
+				origin = origin_default
+				ignore_initial_colony_error = yes
+				effect = {
+					save_event_target_as = msi_dsai_galactic_asceticism_neighbor_country
+					set_country_flag = msi_dsai_galactic_asceticism_neighbor
+					establish_communications_no_message = root
+				}
+			}
+			set_owner = last_created_country
+			set_capital = yes
+			while = {
+				count = 6
+				create_pop_group = {
+					species = root.species
+				}
+			}
+			# 所有建筑均被损毁：拆除全部建筑，只保留最基础的殖民地庇护所
+			remove_all_buildings = yes
+			add_building = building_colony_shelter
+			# 保留一个基础城市区划，供这批人口居住
+			add_district = district_city
+		}
+
+		event_target:msi_dsai_galactic_asceticism_neighbor_country = {
+			clear_resources = yes
+			# 这个文明的首都视为自己的母星
+			owner_species = {
+				set_species_homeworld = event_target:msi_dsai_galactic_asceticism_neighbor_planet
+			}
+		}
+	}
+}
+
+namespace = msi_dsai_wizarding_tech
+
+# 魔网起源：完成灵能理论研究后，自动获得心灵感应的永久研究选项
+# hidden event; scope: this = country
+country_event = {
+	id = msi_dsai_wizarding_tech.1
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		has_origin = origin_wizarding_world
+		last_increased_tech = tech_psionic_theory
+		NOT = { has_technology = tech_telepathy }
+		NOT = { has_tech_option = tech_telepathy }
+	}
+
+	immediate = {
+		add_research_option = tech_telepathy
+	}
+}

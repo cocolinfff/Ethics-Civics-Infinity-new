@@ -321,70 +321,93 @@ decision_msi_dsai_wandering_planet_settle = {
 
 	effect = {
 		hidden_effect = {
-			save_event_target_as = msi_dsai_wp_old_colony
-			owner = { set_country_flag = msi_dsai_wandering_settling }
-			owner = { save_event_target_as = msi_dsai_wp_country }
-			solar_system = { save_event_target_as = msi_dsai_wp_system }
-			ship? = { save_event_target_as = msi_dsai_wp_arkship }
-			# 原地生成遗落星球
-			solar_system = {
-				spawn_planet = {
-					class = pc_relic
-					size = 25
-					location = event_target:msi_dsai_wp_arkship
-					init_effect = {
-						save_event_target_as = msi_dsai_wp_new_planet
-						set_carrier_flag = home_arkship
-						set_name = {
-							key = msi_dsai_wandering_settle_name
-							variable_string = "\\[event_target:msi_dsai_wp_old_colony.GetName]"
-						}
-						if = {
-							limit = {
-								owner = { is_valid_coalition_government = yes }
+			if = {
+				limit = {
+					carrier_is_type = ship
+					exists = ship
+					exists = owner
+					exists = solar_system
+					ship = { exists = fleet is_arkship_ship = yes }
+					owner = {
+						has_origin = origin_wandering_planet
+						has_country_flag = msi_dsai_wander_settle_unlocked
+						NOT = { has_country_flag = msi_dsai_wandering_settling }
+					}
+				}
+				save_event_target_as = msi_dsai_wp_old_colony
+				owner = { set_country_flag = msi_dsai_wandering_settling }
+				owner = { save_event_target_as = msi_dsai_wp_country }
+				solar_system = { save_event_target_as = msi_dsai_wp_system }
+				ship? = { save_event_target_as = msi_dsai_wp_arkship }
+				# 原地生成遗落星球
+				solar_system = {
+					spawn_planet = {
+						class = pc_relic
+						size = 25
+						location = event_target:msi_dsai_wp_arkship
+						init_effect = {
+							save_event_target_as = msi_dsai_wp_new_planet
+							set_carrier_flag = home_arkship
+							set_name = {
+								key = msi_dsai_wandering_settle_name
+								variable_string = "\\[event_target:msi_dsai_wp_old_colony.GetName]"
 							}
-							set_variable = { which = msi_dsai_ms_owner value = 0 }
-							add_modifier = { modifier = msi_dsai_pm_ms_joint }
+							if = {
+								limit = {
+									event_target:msi_dsai_wp_country = { is_valid_coalition_government = yes }
+								}
+								set_variable = { which = msi_dsai_ms_owner value = 0 }
+								add_modifier = { modifier = msi_dsai_pm_ms_joint }
+							}
 						}
 					}
 				}
-			}
-			# 原版方舟定居机制：把方舟殖民地（人口/建筑/区划/地块）整体转移给新行星
-			event_target:msi_dsai_wp_new_planet = {
-				transfer_carrier = {
-					source = event_target:msi_dsai_wp_arkship
-					target = this
-					transfer_ownership = yes
-					transfer_controller = yes
-					merge_pops = yes
-					destroy_colony = yes
+				# 原版方舟定居机制：把方舟殖民地（人口/建筑/区划/地块）整体转移给新行星
+				event_target:msi_dsai_wp_new_planet? = {
+					transfer_carrier = {
+						source = event_target:msi_dsai_wp_arkship
+						target = this
+						transfer_ownership = yes
+						transfer_controller = yes
+						merge_pops = yes
+						destroy_colony = yes
+					}
 				}
-				# 停泊后的遗落星球不再保留军用行星防卫区划 deposit：
-				# 它不是普通行星地产，也不应继续给国家提供 shipsize_wandering_planet_* 加成。
-				while = {
-					limit = { has_deposit = msi_dsai_deposit_wandering_military }
-					remove_deposit = msi_dsai_deposit_wandering_military
+				# 新殖民地就绪且旧舰体不再承载殖民地后，才能拆除空方舟。
+				if = {
+					limit = {
+						exists = event_target:msi_dsai_wp_new_planet
+						event_target:msi_dsai_wp_new_planet = {
+							is_colony = yes
+							is_owned_by = event_target:msi_dsai_wp_country
+						}
+						NOT = { exists = event_target:msi_dsai_wp_arkship.colony }
+					}
+					event_target:msi_dsai_wp_new_planet = {
+						export_trigger_value_to_variable = {
+							trigger = count_deposits
+							parameters = { type = msi_dsai_deposit_wandering_military }
+							variable = msi_wp_settled_defenses
+						}
+						while = {
+							count = msi_wp_settled_defenses
+							remove_deposit = msi_dsai_deposit_wandering_military
+						}
+						clear_variable = msi_wp_settled_defenses
+						set_planet_flag = msi_dsai_wandering_settled
+					}
+					event_target:msi_dsai_wp_arkship? = {
+						remove_ship_flag = home_wandering_planet
+						fleet? = { destroy_fleet = { target = this kill_leader = no } }
+					}
+					event_target:msi_dsai_wp_country = {
+						remove_country_flag = msi_dsai_wander_settle_unlocked
+						remove_country_flag = ECIhomewanderplanet_shiptoplanet
+						add_research_option = tech_colonization_1
+						add_tech_progress = { tech = tech_colonization_1 progress = 0.5 }
+					}
 				}
-				set_planet_flag = msi_dsai_wandering_settled
-			}
-			# 摧毁方舟舰队
-			event_target:msi_dsai_wp_arkship.fleet? = {
-				destroy_fleet = {
-					target = this
-					kill_leader = no
-				}
-			}
-			event_target:msi_dsai_wp_country = {
-				remove_country_flag = msi_dsai_wander_settle_unlocked
-				remove_country_flag = ECIhomewanderplanet_shiptoplanet
-				remove_country_flag = msi_dsai_wandering_settling
-			}
-			owner = {
-				add_research_option = tech_colonization_1
-				add_tech_progress = {
-					tech = tech_colonization_1
-					progress = 0.5
-				}
+				event_target:msi_dsai_wp_country = { remove_country_flag = msi_dsai_wandering_settling }
 			}
 		}
 	}
@@ -534,7 +557,7 @@ decision_msi_dsai_wandering_underground_expand = {
 	resources = {
 		category = decisions
 		cost = {
-			minerals = 3000
+			minerals = 6000
 			energy = 2000
 		}
 	}
@@ -574,6 +597,56 @@ decision_msi_dsai_wandering_underground_expand = {
 	}
 }
 
+# 扩建行星发动机
+decision_wanderplanet_engine_expand = {
+	owned_planets_only = yes
+	sound = event_administrative_work
+	icon = decision_arcology_project
+	enactment_time = 720
+
+	resources = {
+		category = decisions
+		cost = {
+			alloys = 3000
+			energy = 2000
+		}
+	}
+
+	potential = {
+		OR = {
+			is_planet_class = pc_wandering_planet
+			is_planet_class = pc_msi_wp_city
+			is_planet_class = pc_msi_wp_fort
+		}
+		carrier_is_type = ship
+		owner? = { has_origin = origin_wandering_planet }
+		msi_wp_can_expand_engine = yes
+	}
+
+	allow = {
+		owner = { NOT = { has_country_flag = msi_dsai_wandering_settling } }
+		NOT = { has_carrier_flag = msi_wp_engine_queued }
+	}
+
+	on_queued = { set_carrier_flag = msi_wp_engine_queued }
+	on_unqueued = { remove_carrier_flag = msi_wp_engine_queued }
+
+	effect = {
+		custom_tooltip = msi_wp_engine_expand_tt
+		hidden_effect = {
+			remove_carrier_flag = msi_wp_engine_queued
+			if = {
+				limit = { msi_wp_can_expand_engine = yes }
+				add_deposit = d_wanderplanet_engine
+			}
+		}
+	}
+
+	ai_weight = {
+		weight = 20
+	}
+}
+
 decision_msi_wp_city = {
     owned_planets_only = yes
     important = yes
@@ -598,7 +671,8 @@ decision_msi_wp_city = {
     potential = {
         is_planet_class = pc_wandering_planet
         carrier_is_type = ship
-        ship? = { is_ship_size = wandering_planet }
+        exists = ship
+        ship = { is_ship_size = wandering_planet exists = starbase }
         owner? = {
 			has_origin = origin_wandering_planet
 			has_ascension_perk = ap_arcology_project
@@ -620,7 +694,9 @@ decision_msi_wp_city = {
             if = {
                 limit = {
 					is_planet_class = pc_wandering_planet
-					ship? = { is_ship_size = wandering_planet }
+					carrier_is_type = ship
+					exists = ship
+					ship = { is_ship_size = wandering_planet exists = starbase }
 				}
                 msi_wp_urbanize = yes
             }
@@ -651,7 +727,8 @@ decision_msi_wp_fort = {
     potential = {
         is_planet_class = pc_msi_wp_city
         carrier_is_type = ship
-        ship? = { is_ship_size = msi_wp_city }
+        exists = ship
+        ship = { is_ship_size = msi_wp_city exists = starbase }
         owner? = {
 			has_origin = origin_wandering_planet
 			has_ascension_perk = ap_arcology_project
@@ -667,7 +744,9 @@ decision_msi_wp_fort = {
             if = {
                 limit = {
 					is_planet_class = pc_msi_wp_city
-					ship? = { is_ship_size = msi_wp_city }
+					carrier_is_type = ship
+					exists = ship
+					ship = { is_ship_size = msi_wp_city exists = starbase }
 				}
                 msi_wp_fortify = yes
             }
