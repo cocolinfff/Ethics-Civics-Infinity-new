@@ -210,3 +210,27 @@ carrier_event = { id = CVB_WQ_event.002  is_triggered_only = yes  hide_window = 
 6. 不要整文件覆盖原版（本 mod 已覆盖 29 个 `ship_sizes/00_*.txt` 等，冲突面很大）；新增内容另建 `CVB_*.txt`。
 7. 事件加 `is_triggered_only = yes`，挂 `on_actions`，不要每日轮询。
 8. 发布前把 `_quarantine/`、`_fix_backup/`、`废弃/`、美术源文件（*.png 同名、*.xcf/*.psd/*.bak）移出包。
+
+## 四、联合政府会议的事件式 UI 实现
+
+### 4.1 操作按钮要让事件生命周期完整闭合
+
+联合政府会议的操作入口使用事件 `option`，不再用 `effectButtonType` 直接承载进入子菜单的操作。原因是 `effectButtonType` 执行效果后不会自动关闭原事件窗口，旧窗口会与子窗口叠加，之后的刷新也可能落在已经失效的窗口上。
+
+推荐的事件链是“会议事件 → 选择事件 → 执行效果 → `after` 返回会议事件”。进入选择事件前先结束当前会议，选择事件完成或取消后只重新打开一份会议。入口增加 `has_active_event` 检查，避免同一国家重复打开会议。自定义 GUI 仍需保留原版事件窗口的固定控件和可见关闭按钮。
+
+### 4.2 动态本地化可以读取会议所在国的国家变量
+
+主权移交界面由 `carrier_event` 保存当前星球目标，由会议所在国保存殖民地统计。打开选择界面时先调用 `msi_dsai_ms_recount_colonies = yes`，再让本地化显示各个主权的当前殖民地数量，并读取 `[Root.Owner.msi_dsai_ms_planets_1]` 到 `[Root.Owner.msi_dsai_ms_planets_8]`，联合政府直辖使用 `[Root.Owner.msi_dsai_ms_planets_joint]`。
+
+选项可以写成下面的形式。国家名称仍由本地化引用提供，数量由作用域变量提供。
+
+```yml
+msi_dsai_ms_revoke_opt_1:0 "收回$msi_dsai_desc_name_1$的星球主权（该主权殖民地：§Y[Root.Owner.msi_dsai_ms_planets_1]§!）"
+```
+
+中文和英文文件必须同步新增或修改这些键。分页时把 `seen`、`count`、`total` 和 `offset` 分开维护，星球选项名称从 `event_target` 读取实际星球名，不能复用成员国数量变量作为星球索引。
+
+### 4.3 主权修正需要先清理再添加
+
+每次移交、收回、行星易主或旧存档修复，都先删除联合政府直辖修正和八个成员国主权修正，再按 `msi_dsai_ms_owner` 添加唯一的当前修正。这样可以把重复修正和前任主权残留压缩为幂等的同步操作。非法归属、缺失归属和超出八个成员国范围的值统一按联合政府直辖处理。
