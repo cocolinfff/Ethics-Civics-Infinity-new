@@ -4275,6 +4275,36 @@ country_event = {
         }
     }
 }
+# 军事民主：维持现状（含全面战争，且含强制维持现状）结束时同样结算战争完成
+country_event = {
+    id = ethic_collective_wisdom.2
+    hide_window = yes
+    is_triggered_only = yes
+
+    immediate = {
+        fromfromfromfrom = {
+            every_war_participant = {
+                limit = {
+                    has_valid_civic = civic_collective_wisdom
+                    NOT = { has_country_flag = msi_dsai_collective_wisdom_status_quo_counted }
+                }
+                change_variable = {
+                    which = collective_wisdom_war_win
+                    value = 1
+                }
+                add_modifier = {
+                    modifier = collective_wisdom_war
+                    multiplier = collective_wisdom_war_win
+                    clear_on_owner_change = yes
+                }
+                set_timed_country_flag = {
+                    flag = msi_dsai_collective_wisdom_status_quo_counted
+                    days = 1
+                }
+            }
+        }
+    }
+}
 
 # 量子社会学
 namespace = ethic_quantum_sociology
@@ -4370,7 +4400,7 @@ country_event = {
         is_at_war = yes
         any_war = {
             any_defender = {
-                NOT = { is_same_value = this }
+                is_same_value = this
             }
         }
     }
@@ -4396,7 +4426,7 @@ country_event = {
         is_at_war = yes
         any_war = {
             any_defender = {
-                NOT = { is_same_value = this }
+                is_same_value = this
             }
         }
     }
@@ -4432,6 +4462,45 @@ country_event = {
                 modifier = eci_civic_adversity_rejuvenates_the_nation_lost_war
                 multiplier = adversity_rejuvenates_the_nation_war_lost
                 clear_on_owner_change = yes
+            }
+        }
+    }
+}
+# 多难兴邦：全面战争以维持现状结束，防守方阵营的参战国记一次战败
+country_event = {
+    id = ethic_adversity_rejuvenates_the_nation.4
+    hide_window = yes
+    is_triggered_only = yes
+
+    trigger = {
+        fromfromfromfrom = { is_total_war = yes }
+    }
+
+    immediate = {
+        fromfromfromfrom = {
+            save_event_target_as = msi_dsai_adversity_total_war
+            every_war_participant = {
+                limit = {
+                    is_war_participant = {
+                        war = event_target:msi_dsai_adversity_total_war
+                        side = defenders
+                    }
+                    has_valid_civic = civic_adversity_rejuvenates_the_nation
+                    NOT = { has_country_flag = msi_dsai_adversity_total_war_lost_counted }
+                }
+                change_variable = {
+                    which = adversity_rejuvenates_the_nation_war_lost
+                    value = 1
+                }
+                add_modifier = {
+                    modifier = eci_civic_adversity_rejuvenates_the_nation_lost_war
+                    multiplier = adversity_rejuvenates_the_nation_war_lost
+                    clear_on_owner_change = yes
+                }
+                set_timed_country_flag = {
+                    flag = msi_dsai_adversity_total_war_lost_counted
+                    days = 1
+                }
             }
         }
     }
