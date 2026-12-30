@@ -1096,3 +1096,191 @@ country_event = {
 		}
 	}
 }
+
+# 怀名者（civic_huai_ming）—— 领袖达到 8 级后记录神圣古名。
+# 触发源：on_leader_level_up（this = country，from = leader）
+country_event = {
+	id = msi_dsai.40
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		has_valid_civic = civic_huai_ming
+		exists = from
+		from = {
+			has_base_skill >= 8
+			NOT = { has_leader_flag = msi_dsai_huai_ming_ancestral_name }
+		}
+	}
+
+	immediate = {
+		from = {
+			set_leader_flag = msi_dsai_huai_ming_ancestral_name
+		}
+	}
+}
+
+# 怀名者（civic_huai_ming）—— 神圣古名领袖去世后，有 25% 概率克隆其名字与特质。
+# 触发源：on_leader_death（this = country，from = dead leader）
+# clone_leader 在未覆盖 traits 时会复制原领袖的特质选择。
+country_event = {
+	id = msi_dsai.41
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		has_valid_civic = civic_huai_ming
+		exists = from
+		from = {
+			has_leader_flag = msi_dsai_huai_ming_ancestral_name
+		}
+	}
+
+	immediate = {
+		from = {
+			save_event_target_as = msi_dsai_huai_ming_dead_leader
+		}
+		random = {
+			chance = 25
+			clone_leader = {
+				target = event_target:msi_dsai_huai_ming_dead_leader
+				effect = {
+					set_leader_flag = msi_dsai_huai_ming_ancestral_name
+				}
+			}
+		}
+	}
+}
+
+# 经济学人（civic_economist）：每月刷新相邻国、宿敌与企业分部宿主的经济外交权重惩罚。
+# 目标修正持续 40 天，覆盖 28–31 天的月度间隔；失去理念后自然到期。
+country_event = {
+	id = msi_dsai.42
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		has_valid_civic = civic_economist
+	}
+
+	immediate = {
+		every_country = {
+			limit = {
+				NOT = { is_same_value = root }
+				OR = {
+					is_neighbor_of = root
+					is_rival = root
+					any_owned_colony = {
+						has_branch_office = yes
+						branch_office_owner = { is_same_value = root }
+					}
+				}
+			}
+			add_modifier = {
+				modifier = msi_dsai_economist_diplo_penalty
+				days = 40
+			}
+		}
+	}
+}
+
+# 滴血原则（civic_blood_principle）：给非本族领袖专属产出特质，并使 9 级以上本族领袖改换为帝国内其他物种。
+# 同时扫描在任领袖与候选池；找不到其他帝国内物种时，变种暂缓至出现可选物种。
+country_event = {
+	id = msi_dsai.43
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		OR = {
+			has_valid_civic = civic_blood_principle
+			has_country_flag = msi_dsai_blood_principle_active
+		}
+	}
+
+	immediate = {
+		if = {
+			limit = { has_valid_civic = civic_blood_principle }
+			set_country_flag = msi_dsai_blood_principle_active
+			every_owned_leader = {
+				if = {
+					limit = {
+						has_base_skill >= 9
+						is_same_species = root.owner_main_species
+					}
+					root = {
+						random_owned_species = {
+							limit = { NOT = { is_same_species = root.owner_main_species } }
+							save_event_target_as = msi_dsai_blood_principle_other_species
+						}
+					}
+					if = {
+						limit = { exists = event_target:msi_dsai_blood_principle_other_species }
+						change_species = event_target:msi_dsai_blood_principle_other_species
+					}
+				}
+				if = {
+					limit = {
+						NOT = { is_same_species = root.owner_main_species }
+						NOT = { has_trait = leader_trait_msi_dsai_blood_principle }
+					}
+					add_trait = { trait = leader_trait_msi_dsai_blood_principle show_message = no }
+				}
+				if = {
+					limit = {
+						is_same_species = root.owner_main_species
+						has_trait = leader_trait_msi_dsai_blood_principle
+					}
+					remove_trait = leader_trait_msi_dsai_blood_principle
+				}
+			}
+			every_pool_leader = {
+				if = {
+					limit = {
+						has_base_skill >= 9
+						is_same_species = root.owner_main_species
+					}
+					root = {
+						random_owned_species = {
+							limit = { NOT = { is_same_species = root.owner_main_species } }
+							save_event_target_as = msi_dsai_blood_principle_other_species
+						}
+					}
+					if = {
+						limit = { exists = event_target:msi_dsai_blood_principle_other_species }
+						change_species = event_target:msi_dsai_blood_principle_other_species
+					}
+				}
+				if = {
+					limit = {
+						NOT = { is_same_species = root.owner_main_species }
+						NOT = { has_trait = leader_trait_msi_dsai_blood_principle }
+					}
+					add_trait = { trait = leader_trait_msi_dsai_blood_principle show_message = no }
+				}
+				if = {
+					limit = {
+						is_same_species = root.owner_main_species
+						has_trait = leader_trait_msi_dsai_blood_principle
+					}
+					remove_trait = leader_trait_msi_dsai_blood_principle
+				}
+			}
+		}
+		else = {
+			every_owned_leader = {
+				if = {
+					limit = { has_trait = leader_trait_msi_dsai_blood_principle }
+					remove_trait = leader_trait_msi_dsai_blood_principle
+				}
+			}
+			every_pool_leader = {
+				if = {
+					limit = { has_trait = leader_trait_msi_dsai_blood_principle }
+					remove_trait = leader_trait_msi_dsai_blood_principle
+				}
+			}
+			remove_country_flag = msi_dsai_blood_principle_active
+		}
+	}
+}

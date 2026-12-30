@@ -43,6 +43,7 @@ const events = load('events/origin_events')
 const event = i => events.c.find(n => val(n, 'id') === 'ethic_wander_planet.' + i)
 const actions = load('common/on_actions/事件触发器')
 const decisions = load('common/decisions/msi_dsai_decisions')
+const memberEvents = load('events/msi_dsai_member_events')
 const data = dir => load('common/' + dir + '/msi_dsai_wandering_planet')
 const effects = data('scripted_effects')
 const start = child(event(0), 'immediate')
@@ -65,6 +66,28 @@ test('start, arrival and loss use the expected on-action scopes', () => {
   const model = designs.c.find(n => val(n, 'name') === val(design, 'design'))
   assert.equal(val(model, 'ship_size'), hulls[0])
   assert.equal('event_target:' + val(child(design, 'effect'), 'save_event_target_as'), carrier)
+})
+
+test('the starting arkship is marked before colonization setup and remains under joint sovereignty', () => {
+  const ship = all(start, 'create_ship').find(n => val(n, 'design') === 'NAME_WANDERING_PLANET')
+  assert.ok(ship)
+  const effect = child(ship, 'effect')
+  const mark = effect.c.find(n => n.k === 'set_carrier_flag' && n.v === 'home_arkship')
+  const initialize = one(effect, 'initialize_arkship_starbase_effect')
+  assert.ok(mark && mark.line < initialize.line)
+
+  const joint = child(effect, 'colony')
+  const condition = child(joint, 'if')
+  assert.equal(val(child(child(condition, 'limit'), 'owner'), 'is_valid_coalition_government'), 'yes')
+  assert.equal(val(one(condition, 'set_variable'), 'which'), 'msi_dsai_ms_owner')
+  assert.equal(val(one(condition, 'set_variable'), 'value'), '0')
+  assert.equal(val(one(condition, 'add_modifier'), 'modifier'), 'msi_dsai_pm_ms_joint')
+  assert.equal(one(condition, 'set_planet_flag').v, 'msi_dsai_ms_wandering_start_joint')
+
+  const prompt = memberEvents.c.find(n => val(n, 'id') === 'msi_ms.20')
+  const exclusions = all(child(prompt, 'trigger'), 'NOT').map(n => n.c[0])
+  assert.ok(exclusions.some(n => n.k === 'has_carrier_flag' && n.v === 'home_arkship'))
+  assert.ok(exclusions.some(n => n.k === 'has_planet_flag' && n.v === 'msi_dsai_ms_wandering_start_joint'))
 })
 
 test('failed creation or capital handoff keeps the old planet and skips the flash timer', () => {
